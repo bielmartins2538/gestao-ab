@@ -22,13 +22,14 @@
   function seloStatus(res) { const s = store.status(res); return `<span class="selo selo-${s.id}"><span aria-hidden="true">${s.icone}</span>${s.rotulo}</span>`; }
   const corMargem = res => !res.valido ? '' : res.prejuizo ? 'cor-ruim' : (res.margemBaixa != null ? res.margemBaixa : res.abaixoMeta) ? 'cor-atencao' : 'cor-ok';
   /* Imagem do prato: foto do usuário, senão a foto ilustrativa que combina com o nome, senão o ícone */
+  const emojiPrato = item => FT.pratos ? FT.pratos.emojiDe(item) : (item.emoji || '🍽️');
   const imgPrato = item => { const id = FT.pratos && FT.pratos.modeloDe(item); return id ? FT.pratos.src(id) : null; };
   const tagImg = (src, alt) => `<img class="pimg" src="${src}" alt="${alt}" loading="lazy" decoding="async">`;
   function fotoHtml(item, classe = 'foto-prato') {
     const t = item.foto ? null : imgPrato(item);
-    return `<div class="${classe}${t ? ' tem-img' : ''}">${item.foto ? `<img src="${esc(item.foto)}" alt="Foto de ${esc(item.nome)}">` : t ? tagImg(t, 'Foto ilustrativa de ' + esc(item.nome)) : `<span class="prato-base"></span><span class="emoji" aria-hidden="true">${esc(item.emoji || '🍽️')}</span>`}</div>`;
+    return `<div class="${classe}${t ? ' tem-img' : ''}">${item.foto ? `<img src="${esc(item.foto)}" alt="Foto de ${esc(item.nome)}">` : t ? tagImg(t, 'Foto ilustrativa de ' + esc(item.nome)) : `<span class="prato-base"></span><span class="emoji" aria-hidden="true">${esc(emojiPrato(item))}</span>`}</div>`;
   }
-  function miniFoto(item) { const t = item.foto ? null : imgPrato(item); return `<span class="mini${t ? ' tem-img' : ''}">${item.foto ? `<img src="${esc(item.foto)}" alt="">` : t ? tagImg(t, '') : esc(item.emoji || '🍽️')}</span>`; }
+  function miniFoto(item) { const t = item.foto ? null : imgPrato(item); return `<span class="mini${t ? ' tem-img' : ''}">${item.foto ? `<img src="${esc(item.foto)}" alt="">` : t ? tagImg(t, '') : esc(emojiPrato(item))}</span>`; }
 
   /* Reduz a foto para no máximo 640 px e salva como JPEG, para caber no armazenamento do navegador */
   function lerFoto(file) {

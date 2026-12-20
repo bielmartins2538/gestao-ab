@@ -238,10 +238,10 @@
         <div class="grade">
           <section class="card">
             <div class="foto-edit">
-              <div id="fotoBox">${fotoHtml(f)}</div>
+              <div id="fotoBox">${fotoHtml(f)}${f.foto ? '' : '<span class="small muted aviso-foto">' + (FT.pratos && FT.pratos.modeloDe(f) ? 'Foto ilustrativa. Coloque a foto do seu prato.' : 'Sem foto ainda.') + '</span>'}</div>
               <div class="grade" style="gap:.6rem">
                 <div class="campo"><label for="eNome">Nome do prato</label><input class="input" id="eNome" data-f="nome" value="${esc(f.nome)}"></div>
-                <div class="ferramentas"><label class="btn btn-claro btn-sm">📷 ${f.foto ? 'Trocar foto' : 'Adicionar foto'}<input type="file" accept="image/*" hidden id="eFoto"></label>${f.foto ? '<button class="btn btn-fantasma btn-sm" id="eSemFoto">Remover foto</button>' : ''}</div>
+                <div class="ferramentas"><label class="btn btn-claro btn-sm">📷 ${f.foto ? 'Trocar foto' : 'Colocar foto'}<input type="file" accept="image/*" hidden id="eFoto"></label>${f.foto ? '<button class="btn btn-fantasma btn-sm" id="eSemFoto">Remover foto</button>' : ''}</div>
               </div>
             </div>
             <div class="campos" style="margin-top:1rem">
@@ -415,7 +415,7 @@
           $('#cardGrid', el).innerHTML = itens.length ? itens.map(({ f, r }) => `
             <article class="card prato ${r.prejuizo ? 'ruim' : r.abaixoMeta ? 'abaixo' : ''}">
               <div style="position:relative">${fotoHtml(f)}<span class="selo-sobre">${seloStatus(r)}</span>
-                <label class="btn btn-claro btn-sm trocar" title="Trocar foto">📷<span class="sr-only">Foto de ${esc(f.nome)}</span><input type="file" accept="image/*" hidden data-foto="${f.id}"></label></div>
+                <label class="btn btn-claro btn-sm trocar${f.foto ? '' : ' colocar'}" title="${f.foto ? 'Trocar foto' : 'Colocar a foto do prato'}">📷${f.foto ? '' : ' Colocar foto'}<span class="sr-only"> de ${esc(f.nome)}</span><input type="file" accept="image/*" hidden data-foto="${f.id}"></label></div>
               <div><h3>${esc(f.nome)}</h3><span class="small muted">${esc(f.categoria || '')} · ${esc(f.porcaoDesc || '')}</span></div>
               <div class="preco">${r.vende ? fmt.brl(r.preco) : '<span class="small muted">Sem preço no ' + nomeCanal(filtroCard.canal).toLowerCase() + '</span>'}</div>
               <div class="mets num"><div><span class="muted">Custo</span><b>${fmt.brl(r.cmv)}</b></div><div><span class="muted">Lucro</span><b class="${r.lucro < 0 ? 'cor-ruim' : ''}">${fmt.brl(r.lucro)}</b></div>

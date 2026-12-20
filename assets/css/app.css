@@ -343,3 +343,8 @@
 .faixa-suporte b { color: #0B2A4D; }
 .faixa-suporte #estadoSuporte { margin-left: auto; font-weight: 600; }
 .selo-suporte { background: #1F5FA8; color: #fff; border-radius: 999px; padding: .15rem .6rem; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+
+/* Prato sem foto própria: botão "Colocar foto" visível */
+.prato .trocar.colocar { font-weight: 600; box-shadow: 0 2px 8px rgba(11, 21, 48, .15); }
+.foto-edit .aviso-foto { display: block; margin-top: .35rem; text-align: center; max-width: 120px; line-height: 1.25; }
+@media print { .prato .trocar, .foto-edit .aviso-foto { display: none !important; } }

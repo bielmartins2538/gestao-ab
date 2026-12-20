@@ -49,13 +49,15 @@
       if (!UN_COMPRA.includes(i.unidade)) i.unidade = 'un';
       i.preco = numOu(i.preco, 0); i.gUn = numOu(i.gUn, null);
       const t = Number.isInteger(i.tacoId) && FT.TACO && FT.TACO.get(i.tacoId) ? i.tacoId : null;
-      i.tacoId = t; if (!['exata', 'aproximada', 'manual', 'nenhuma'].includes(i.tacoMatch)) i.tacoMatch = t ? 'manual' : 'nenhuma';
+      i.tacoId = t; if (!['exata', 'aproximada', 'automatica', 'manual', 'nenhuma'].includes(i.tacoMatch)) i.tacoMatch = t ? 'manual' : 'nenhuma';
       if (i.rotulo) {
         const r = i.rotulo, ok = r && typeof r === 'object' && numOu(r.base, 0) > 0 && r.v && typeof r.v === 'object';
         if (!ok) delete i.rotulo;
         else { const v = {}; FT.calc.ROT_KEYS.forEach(k => { v[k] = numOu(r.v[k], null); }); i.rotulo = { base: r.base, v }; if (v.kcal == null) delete i.rotulo; }
       }
     });
+    /* Insumos ainda sem TACO: liga ao alimento mais parecido (marcado como automático; o cliente pode trocar) */
+    if (FT.tacoAuto) FT.tacoAuto.aplicar(D.insumos);
     const linhas = l => (Array.isArray(l) ? l : []).filter(x => x && typeof x === 'object').map(x => { x.qtd = numOu(x.qtd, 0); if (x.perda !== undefined) x.perda = numOu(x.perda, 0); if (x.unidade !== undefined && !UN_USO.includes(x.unidade)) delete x.unidade; return x; });
     D.fichas.forEach(f => {
       if (f.foto != null && !(typeof f.foto === 'string' && FOTO_OK.test(f.foto))) f.foto = null;

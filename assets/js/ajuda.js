@@ -130,6 +130,7 @@
     correspondencia: { t: 'Correspondência na TACO', h: () => `<ul>
       <li><b>Exata</b>: o insumo é o mesmo alimento da TACO.</li>
       <li><b>Aproximada</b>: alimento parecido (por exemplo, arroz japonês ligado a arroz tipo 1). Os valores podem variar um pouco.</li>
+      <li><b>Aproximação automática</b>: o app escolheu sozinho o alimento da TACO com o nome mais parecido (por exemplo, tilápia ligada a pescada branca crua, porque a TACO não tem tilápia). Confira: se não for o mesmo alimento, troque no cadastro do insumo, em Correspondência na TACO. A sua escolha nunca é trocada pelo app.</li>
       <li><b>Escolhida por você</b>: você ligou o insumo a esse alimento.</li>
       <li><b>Rótulo da embalagem</b>: o insumo usa os valores que você digitou do rótulo, no lugar da TACO.</li>
       <li><b>Sem correspondência</b>: o insumo não entra na soma da tabela nutricional.</li></ul>` },

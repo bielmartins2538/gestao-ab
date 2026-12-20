@@ -8,6 +8,7 @@
   const MATCH = {
     exata: ['selo-ok', 'correspondência exata'],
     aproximada: ['selo-atencao', 'correspondência aproximada'],
+    automatica: ['selo-atencao', 'aproximação automática, confira'],
     manual: ['selo-azul', 'vínculo escolhido por você'],
     nenhuma: ['selo-ruim', 'sem correspondência na TACO']
   };
@@ -53,6 +54,16 @@
       aoAbrir: dlg => { const ajusta = () => { $('#iGunBox', dlg).hidden = $('#iUn', dlg).value !== 'un'; }; $('#iUn', dlg).onchange = ajusta; ajusta();
         const base = () => { $('#iRotPorcBox', dlg).hidden = $('#iRotBase', dlg).value === '100'; }; $('#iRotBase', dlg).onchange = base; base();
         const busca = $('#iTacoBusca', dlg), selT = $('#iTaco', dlg);
+        /* Sugestão automática enquanto digita o nome (só se o cliente ainda não escolheu na lista) */
+        let tocou = !novo && !['automatica', 'nenhuma'].includes(d.tacoMatch || 'nenhuma');
+        if (d.tacoMatch === 'automatica' && d.tacoId) selT.dataset.auto = String(d.tacoId);
+        selT.addEventListener('change', () => { tocou = true; });
+        $('#iNome', dlg).addEventListener('input', () => {
+          if (tocou || !FT.tacoAuto || $('#iTipo', dlg).value === 'embalagem') return;
+          const s = FT.tacoAuto.sugerir($('#iNome', dlg).value);
+          selT.innerHTML = opcoesTaco(s ? s.id : '', ''); busca.value = ''; selT.dataset.auto = s ? String(s.id) : '';
+          $('#iTacoAjuda', dlg).textContent = s ? `Sugestão automática: ${s.nome}. Confira e troque se não for o mesmo alimento.` : 'Nenhum alimento parecido na TACO. Você pode buscar acima ou usar o rótulo da embalagem.';
+        });
         busca.oninput = () => { const atual = selT.value; selT.innerHTML = opcoesTaco(atual, busca.value); const n = selT.querySelectorAll('option[value]:not([value=""])').length; $('#iTacoAjuda', dlg).textContent = busca.value ? (n ? `${n} alimento${n === 1 ? '' : 's'} encontrado${n === 1 ? '' : 's'}. Escolha na lista abaixo.` : 'Nada encontrado. A TACO não tem todos os produtos (por exemplo cream cheese, alga nori e tilápia). Tente outra palavra ou deixe sem correspondência.') : 'Escolha só se o alimento for o mesmo (cru ou cozido também conta). Na dúvida, deixe sem correspondência.'; }; $('#iNome', dlg).focus(); },
       aoConfirmar: f => {
         const nome = $('#iNome', f).value.trim();
@@ -74,8 +85,9 @@
           nome, tipo: $('#iTipo', f).value, categoria: $('#iCat', f).value.trim(), unidade: usado ? d.unidade : $('#iUn', f).value, preco,
           gUn: fmt.parse($('#iGun', f).value) || null
         });
-        if (tacoNovo !== (d.tacoId || null)) { o.tacoId = tacoNovo; o.tacoMatch = tacoNovo ? 'manual' : 'nenhuma'; }
+        if (tacoNovo !== (d.tacoId || null)) { o.tacoId = tacoNovo; o.tacoMatch = !tacoNovo ? 'nenhuma' : String(tacoNovo) === $('#iTaco', f).dataset.auto ? 'automatica' : 'manual'; }
         else if (novo) { o.tacoId = null; o.tacoMatch = 'nenhuma'; }
+        o.tacoAuto = 1;
         if (rotulo) o.rotulo = rotulo; else delete o.rotulo;
         store.upsert('insumos', o); salvo = o;
       }

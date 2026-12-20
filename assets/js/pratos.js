@@ -34,7 +34,25 @@
     const r = REGRAS.find(([re]) => re.test(n));
     return r ? r[1] : null;
   }
+  /* Ícone do prato quando não há foto: o escolhido pelo usuário ou, se for o genérico, um pelo nome e pela categoria */
+  const EMOJIS = [
+    [/sobremesa|sorvete|a[çc]a[ií]|petit|pudim|mousse|brigadeiro|doce\b|pizza doce/, '🍨'], [/pizza/, '🍕'],
+    [/temaki|uramaki|hoss?omaki|niguiri|nigueri|sashimi|sushi|gunkan|\bjoe\b|hot ?(roll|holl|filad)|combinado|combo|kioto/, '🍣'],
+    [/drink|caipi|absolut|vodka|gin\b|whisk|rum\b|tequila|sake|saqu[eê]|batida|coquetel/, '🍹'], [/cerveja|chopp?/, '🍺'], [/vinho/, '🍷'],
+    [/refri|suco|limonada|[aá]gua|bebida|coca|guaran[aá]|lata/, '🥤'], [/caf[eé]|cappuccino|expresso/, '☕'],
+    [/hamb[uú]rguer|burger|\bx-|lanche|sandu[ií]che/, '🍔'], [/hot ?dog|cachorro/, '🌭'], [/fritas|batata/, '🍟'], [/salada|sunomono/, '🥗'],
+    [/coxinha|pastel|salgad|empada|kibe|quibe|esfiha|bolinho/, '🥟'], [/camar[aã]o|ebi|tempur[aá]/, '🍤'], [/salm[aã]o|peixe|til[aá]pia|atum|ceviche|lula|polvo/, '🐟'],
+    [/frango|galinha/, '🍗'], [/fil[eé]|carne|picanha|alcatra|bife|patinho|cox[aã]o|maminha|costela|parmegiana|chapa|\bjk\b|pf\b/, '🥩'],
+    [/macarr[aã]o|massa|espaguete|lasanha|nhoque|yakisoba|l[aá]men|ramen/, '🍝'], [/sopa|caldo|missoshiro|miss[oô]/, '🍲'],
+    [/shiitake|shimeji|cogumelo/, '🍄'], [/ovo|omelete/, '🍳'], [/p[aã]o|torrada/, '🍞'], [/bolo|torta/, '🍰'], [/tepan|chapa|prato|executivo|por[çc][aã]o|petisco|entrada/, '🍽️']
+  ];
+  function emojiDe(item) {
+    if (item && item.emoji && item.emoji !== '🍽️') return item.emoji;
+    const n = (String(item && item.nome || '') + ' ' + String(item && item.categoria || '')).toLowerCase();
+    const r = EMOJIS.find(([re]) => re.test(n));
+    return r ? r[1] : '🍽️';
+  }
   const src = id => existe(id) ? 'assets/img/pratos/' + id + '.webp' : null;
 
-  FT.pratos = { MODELOS, modeloDe, src, existe };
+  FT.pratos = { MODELOS, modeloDe, src, existe, emojiDe };
 })();
