@@ -176,7 +176,7 @@
     }).then(v => v || 'nuvem');
   }
   function secaoConta() {
-    const botoesLocais = '<button class="btn btn-claro btn-sm" data-acao="sem-demo">Apagar exemplos e começar do zero</button>';
+    const botoesLocais = '<button class="btn btn-claro btn-sm" data-acao="importar">📥 Importar fichas de um arquivo</button><button class="btn btn-claro btn-sm" data-acao="sem-demo">Apagar exemplos e começar do zero</button>';
     if (!N || !N.ativo) return `<section class="card"><div class="card-titulo"><h2>Dados deste navegador</h2></div>
         <p class="muted small">Ainda não há contas. Tudo fica no armazenamento local do navegador.</p>
         <div class="ferramentas">${botoesLocais}<button class="btn btn-perigo btn-sm" id="apagarTudo">Apagar todos os dados</button></div></section>`;
@@ -292,6 +292,7 @@
   document.addEventListener('click', async e => {
     const a = e.target.closest('[data-acao]'); if (!a) return;
     if (a.dataset.acao === 'mais') abrirMais();
+    if (a.dataset.acao === 'importar' && FT.importar) FT.importar.abrir();
     if (a.dataset.acao === 'sem-demo') {
       if (await confirmar('Começar do zero?', 'Todos os dados de demonstração (fichas, insumos, compras, combos e despesas) serão apagados deste navegador. Suas metas e taxas continuam.', 'Apagar exemplos e começar', 'btn-perigo')) {
         store.semDemo(); toast('Pronto: tudo limpo. Comece cadastrando seus insumos em Compras.'); ir('compras/insumos');
