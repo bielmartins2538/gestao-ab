@@ -10,7 +10,7 @@
 
   const MENU = [
     ['painel', '📊', 'Painel'], ['fichas', '📋', 'Fichas técnicas'], ['cardapio', '🍽️', 'Cardápio'], ['combos', '🎁', 'Combos'],
-    ['compras', '🛒', 'Compras'], ['despesas', '💰', 'Despesas'], ['nutricao', '🥗', 'Nutrição'], ['relatorios', '📈', 'Relatórios'], ['config', '⚙️', 'Configurações']
+    ['insumos', '🥕', 'Insumos e preços'], ['compras', '🛒', 'Compras'], ['despesas', '💰', 'Despesas'], ['nutricao', '🥗', 'Nutrição'], ['relatorios', '📈', 'Relatórios'], ['config', '⚙️', 'Configurações']
   ];
   const INFERIOR = ['painel', 'fichas', 'cardapio', 'compras'];
 

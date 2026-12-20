@@ -10,6 +10,37 @@
   const salvarDepois = (cb) => { clearTimeout(debounce); debounce = setTimeout(() => { store.save(); if (cb) cb(); }, 350); };
 
   /* =================== PAINEL =================== */
+  /* Bloco "Insumos e preços": cadastrar insumo e mudar preço sem sair do painel */
+  let buscaIns = '';
+  const semAc = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function htmlInsRapido(S) {
+    const q = semAc(buscaIns.trim());
+    const semPreco = S.insumos.filter(i => !(i.preco > 0));
+    const usos = i => store.fichasQueUsam(i.id).length;
+    const l = (q ? S.insumos.filter(i => semAc(i.nome).includes(q)) : semPreco).slice().sort((a, b) => (q ? 0 : usos(b) - usos(a)) || a.nome.localeCompare(b.nome, 'pt-BR'));
+    const linhas = l.slice(0, 8).map(i => { const n = store.fichasQueUsam(i.id).length; return `
+      <div class="item-linha ins-rapido">
+        <div><div class="tit">${esc(i.nome)}${i.preco > 0 ? '' : ' <span class="selo selo-atencao">sem preço</span>'}</div>
+          <div class="det">${esc(i.categoria || 'Sem categoria')} · em ${n} ficha${n === 1 ? '' : 's'}</div></div>
+        <div class="acoes"><label class="sr-only" for="pr_${i.id}">Preço de ${esc(i.nome)} por ${i.unidade}</label>
+          ${grupo(campoNum(`id="pr_${i.id}" data-preco-ins="${i.id}" placeholder="0,00"`, i.preco > 0 ? i.preco : null), { pre: 'R$', suf: '/' + i.unidade })}
+          <button class="btn btn-claro btn-sm" data-salvar-preco="${i.id}">Salvar</button></div>
+      </div>`; }).join('');
+    const aviso = q ? (l.length ? (l.length > 8 ? `<p class="small muted" style="margin:.5rem 0 0">Mostrando 8 de ${l.length}. Digite mais do nome para achar o certo.</p>` : '') : `<div class="vazio">Nenhum insumo com esse nome. <button class="btn btn-primario btn-sm" data-novo-ins>+ Cadastrar "${esc(buscaIns.trim())}"</button></div>`)
+      : semPreco.length ? `<p class="small" style="margin:0 0 .5rem"><b class="cor-atencao">${semPreco.length} insumo${semPreco.length === 1 ? '' : 's'} sem preço.</b> Enquanto ficarem sem preço, as fichas que usam ${semPreco.length === 1 ? 'esse item' : 'esses itens'} mostram um custo menor que o real.${semPreco.length > 8 ? ' Mostrando os 8 que estão em mais fichas.' : ''}</p>`
+      : '<p class="muted small" style="margin:0">Todos os insumos têm preço. Busque pelo nome para mudar um preço.</p>';
+    return (q ? linhas + aviso : aviso + linhas) ;
+  }
+  async function salvarPrecoIns(id, el) {
+    const i = store.insumo(id); const inp = $('#pr_' + id, el); if (!i || !inp) return;
+    const v = fmt.parse(inp.value);
+    if (!(v >= 0)) { inp.focus(); toast('Digite o preço, por exemplo 49,90.', 'aviso'); return; }
+    i.preco = v; store.save();
+    const n = store.fichasQueUsam(i.id).length;
+    toast(`Preço de ${esc(i.nome)} salvo: ${fmt.brl(v)}/${i.unidade}.${n ? ` ${n} ficha${n === 1 ? '' : 's'} recalculada${n === 1 ? '' : 's'}.` : ''}`);
+    const y = window.scrollY; A.render(); window.scrollTo(0, y);
+  }
+
   telas.painel = () => {
     const S = store.get(), c = S.cfg;
     const ms = store.medias('salao'), md = store.medias('delivery');
@@ -30,6 +61,11 @@
         <div class="card kpi"><span class="rot">Margem média no delivery${aj('margemMedia')}</span><span class="val ${md.margem < c.metaMargem / 100 ? 'cor-atencao' : ''}">${fmt.pct(md.margem)}</span><span class="sub">${md.n || 0} fichas com preço de delivery</span></div>
         <div class="card kpi"><span class="rot">Fichas abaixo da meta${aj('fichasAbaixo')}</span><span class="val ${fichasAbaixo ? 'cor-atencao' : 'cor-ok'}">${fichasAbaixo}</span><span class="sub">de ${S.fichas.length} fichas, em algum canal</span></div>
       </div>
+      <section class="card" id="insRapidoCard"><div class="card-titulo"><h2>Insumos e preços${aj('insumosPainel')}</h2>
+          <div class="ferramentas" style="margin:0"><button class="btn btn-primario btn-sm" data-novo-ins>+ Novo insumo</button><a class="btn btn-claro btn-sm" href="#/compras">Registrar compra</a><a class="btn btn-fantasma btn-sm" href="#/insumos">Ver todos (${S.insumos.length})</a></div></div>
+        <input class="input" id="buscaIns" type="search" placeholder="Buscar insumo para mudar o preço (ex.: salmão)" autocomplete="off" value="${esc(buscaIns)}" aria-label="Buscar insumo" style="margin-bottom:.6rem">
+        <div class="lista-itens" id="insRapido">${htmlInsRapido(S)}</div>
+      </section>
       <div class="grade g-21">
         <section class="card"><div class="card-titulo"><h2>Precisa da sua atenção${aj('atencao')}</h2><a class="btn btn-fantasma btn-sm" href="#/fichas">Ver fichas</a></div>
           ${atencao.length ? `<div class="lista-itens">${atencao.slice(0, 8).map(x => `
@@ -67,7 +103,16 @@
         </ul></div></details>
       </section>`,
       montar(el) {
-        el.addEventListener('click', e => {
+        const bi = $('#buscaIns', el);
+        bi.addEventListener('input', () => { buscaIns = bi.value; $('#insRapido', el).innerHTML = htmlInsRapido(store.get()); });
+        el.addEventListener('keydown', e => { const p = e.target.closest('[data-preco-ins]'); if (p && e.key === 'Enter') { e.preventDefault(); salvarPrecoIns(p.dataset.precoIns, el); } });
+        el.addEventListener('click', async e => {
+          const sp = e.target.closest('[data-salvar-preco]'); if (sp) { salvarPrecoIns(sp.dataset.salvarPreco, el); return; }
+          if (e.target.closest('[data-novo-ins]')) {
+            const ins = await A.editarInsumo(null, buscaIns.trim());
+            if (ins) { buscaIns = ins.nome; toast('Insumo cadastrado.'); const y = window.scrollY; A.render(); window.scrollTo(0, y); }
+            return;
+          }
           const ap = e.target.closest('[data-aplicar]');
           if (ap) {
             const [id, canal, v] = ap.dataset.aplicar.split('|'); const f = store.ficha(id);

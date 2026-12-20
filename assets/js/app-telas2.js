@@ -25,11 +25,11 @@
     return `<option value="">Sem correspondência</option>` + grupos.map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(t => `<option value="${t.id}" ${+sel === t.id ? 'selected' : ''}>${esc(t.nome)} (nº ${t.id})</option>`).join('')}</optgroup>`).join('');
   };
 
-  A.editarInsumo = (ins) => {
+  A.editarInsumo = (ins, nomeSugerido) => {
     const S = store.get();
     const novo = !ins;
     const usado = ins ? store.fichasQueUsam(ins.id).length : 0;
-    const d = ins || { nome: '', tipo: 'ingrediente', categoria: '', unidade: 'kg', preco: null, gUn: null, tacoId: null };
+    const d = ins || { nome: nomeSugerido || '', tipo: 'ingrediente', categoria: '', unidade: 'kg', preco: null, gUn: null, tacoId: null };
     const cats = [...new Set(S.insumos.map(i => i.categoria).filter(Boolean))];
     let salvo = null;
     return modal({
@@ -64,6 +64,7 @@
           selT.innerHTML = opcoesTaco(s ? s.id : '', ''); busca.value = ''; selT.dataset.auto = s ? String(s.id) : '';
           $('#iTacoAjuda', dlg).textContent = s ? `Sugestão automática: ${s.nome}. Confira e troque se não for o mesmo alimento.` : 'Nenhum alimento parecido na TACO. Você pode buscar acima ou usar o rótulo da embalagem.';
         });
+        if (novo && d.nome) $('#iNome', dlg).dispatchEvent(new Event('input'));
         busca.oninput = () => { const atual = selT.value; selT.innerHTML = opcoesTaco(atual, busca.value); const n = selT.querySelectorAll('option[value]:not([value=""])').length; $('#iTacoAjuda', dlg).textContent = busca.value ? (n ? `${n} alimento${n === 1 ? '' : 's'} encontrado${n === 1 ? '' : 's'}. Escolha na lista abaixo.` : 'Nada encontrado. A TACO não tem todos os produtos (por exemplo cream cheese, alga nori e tilápia). Tente outra palavra ou deixe sem correspondência.') : 'Escolha só se o alimento for o mesmo (cru ou cozido também conta). Na dúvida, deixe sem correspondência.'; }; $('#iNome', dlg).focus(); },
       aoConfirmar: f => {
         const nome = $('#iNome', f).value.trim();
@@ -136,6 +137,7 @@
   /* =================== COMPRAS =================== */
   let ultimoImpacto = null;
   let insumoHist = null;
+  telas.insumos = () => telas.compras(['insumos']);
   telas.compras = (params) => {
     const S = store.get();
     const aba = params[0] || 'registrar';
