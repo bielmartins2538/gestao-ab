@@ -35,9 +35,26 @@
   function mesclar(S, imp, { apagarDemo }) {
     const N = JSON.parse(JSON.stringify(S));
     const uid = FT.store.uid;
-    if (apagarDemo) { LISTAS.forEach(k => { N[k] = (N[k] || []).filter(x => !x.demo); }); N.demo = false; }
+    const r = { insNovos: 0, insExistentes: 0, fichasNovas: 0, fichasRepetidas: [], semPreco: 0, exemplosMantidos: [] };
+    if (apagarDemo) {
+      /* Itens de exemplo que algo do próprio cliente ainda usa (uma compra, cotação, ficha ou combo dele)
+       * ficam e viram itens normais; os outros exemplos saem. */
+      const usa = { insumos: new Set(), fornecedores: new Set(), fichas: new Set() };
+      const deles = k => (N[k] || []).filter(x => !x.demo);
+      deles('compras').concat(deles('cotacoes')).forEach(c => { usa.insumos.add(c.insumoId); usa.fornecedores.add(c.fornecedorId); });
+      deles('fichas').forEach(f => (f.ingredientes || []).concat(f.embalagens || []).forEach(l => usa.insumos.add(l.insumoId)));
+      deles('combos').forEach(c => (c.itens || []).forEach(x => usa.fichas.add(x.fichaId)));
+      (N.fichas || []).filter(f => f.demo && usa.fichas.has(f.id)).forEach(f => (f.ingredientes || []).concat(f.embalagens || []).forEach(l => usa.insumos.add(l.insumoId)));
+      LISTAS.forEach(k => {
+        N[k] = (N[k] || []).filter(x => {
+          if (!x.demo) return true;
+          if (usa[k] && usa[k].has(x.id)) { delete x.demo; r.exemplosMantidos.push(x.nome); return true; }
+          return false;
+        });
+      });
+      N.demo = false;
+    }
     const porNome = {}; N.insumos.forEach(i => { porNome[norm(i.nome)] = i; });
-    const r = { insNovos: 0, insExistentes: 0, fichasNovas: 0, fichasRepetidas: [], semPreco: 0 };
     const criados = new Set();
     imp.insumos.forEach(i => {
       const k = norm(i.nome);
@@ -87,6 +104,7 @@
         <ul class="small">
           <li><b>${prev.fichasNovas}</b> fichas novas${prev.fichasRepetidas.length ? ` · ${prev.fichasRepetidas.length} ficaram de fora porque já existe uma com o mesmo nome` : ''}</li>
           <li><b>${prev.insNovos}</b> insumos novos${prev.insExistentes ? ` · ${prev.insExistentes} já existiam e foram aproveitados (o preço deles não muda)` : ''}</li>
+          ${prev.exemplosMantidos.length ? `<li>Exemplos que ficam porque algo seu usa: ${prev.exemplosMantidos.map(x => esc(x)).join(', ')}.</li>` : ''}
           ${prev.semPreco ? `<li><b>${prev.semPreco}</b> insumos vêm sem preço: o custo das fichas que usam esses itens fica menor até você preencher.</li>` : ''}
         </ul>
         ${temDemo ? '<label class="check"><input type="checkbox" name="apagarDemo" checked> Apagar os dados de exemplo antes (recomendado)</label>' : ''}
