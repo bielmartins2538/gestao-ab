@@ -339,3 +339,7 @@
 .cab-impressao { display: none; font-size: 10pt; margin-bottom: 6pt; }
 @media print { .cab-impressao { display: block; } .abas { display: none !important; } .grupo-compra { break-inside: avoid; } .grupo-compra .input { border: 0; padding: 0; background: none; } }
 @media print { .grupo-compra .input-grupo, .grupo-compra .input-grupo * { border: 0 !important; background: none !important; box-shadow: none !important; } .grupo-compra .input-grupo .input::placeholder { color: transparent; } .grupo-compra .input-grupo { justify-content: flex-end; } }
+.faixa-suporte { background: #EAF3FF; border: 1px solid #9CC3F5; color: #12365F; border-radius: 14px; padding: .65rem 1rem; display: flex; align-items: center; gap: .6rem .75rem; flex-wrap: wrap; margin-bottom: 1rem; font-size: .9rem; }
+.faixa-suporte b { color: #0B2A4D; }
+.faixa-suporte #estadoSuporte { margin-left: auto; font-weight: 600; }
+.selo-suporte { background: #1F5FA8; color: #fff; border-radius: 999px; padding: .15rem .6rem; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }

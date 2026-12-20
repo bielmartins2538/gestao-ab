@@ -160,6 +160,7 @@
         ${w ? `<a class="btn btn-ouro btn-sm" target="_blank" rel="noopener" href="${w}">${i.renovar ? 'Renovar pelo WhatsApp' : 'Assinar pelo WhatsApp'}</a>` : ''}<a class="btn btn-fantasma btn-sm" href="index.html#planos">Ver os planos</a></div>`;
   }
   function statusNuvem() {
+    if (FT.suporte && FT.suporte.ativo) return FT.suporte.status();
     if (!N || !N.ativo) return 'Dados salvos só neste navegador.';
     if (!N.usuario) return 'Dados só neste navegador. <a href="conta.html#criar">Criar conta grátis</a> ou <a href="conta.html#entrar">entrar</a> para salvar na nuvem.';
     const cor = ['erro', 'offline', 'cheio'].includes(N.estado) ? 'cor-atencao' : '';
@@ -176,6 +177,7 @@
     }).then(v => v || 'nuvem');
   }
   function secaoConta() {
+    if (FT.suporte && FT.suporte.ativo) return FT.suporte.secaoConta();
     const botoesLocais = '<button class="btn btn-claro btn-sm" data-acao="importar">📥 Importar fichas de um arquivo</button><button class="btn btn-claro btn-sm" data-acao="sem-demo">Apagar exemplos e começar do zero</button>';
     if (!N || !N.ativo) return `<section class="card"><div class="card-titulo"><h2>Dados deste navegador</h2></div>
         <p class="muted small">Ainda não há contas. Tudo fica no armazenamento local do navegador.</p>
@@ -207,7 +209,7 @@
           <a class="seg-chip" href="#/config" title="Tipo de cozinha">${esc(seg.emoji)} ${esc(seg.nome)}</a>
         </header>
         <main class="conteudo" id="conteudo">
-          ${S.demo ? `<div class="faixa-demo nao-imprimir" role="note"><span class="selo selo-demo">Demonstração</span><span><b>Você está vendo dados fictícios</b> de ${esc(seg.nome.toLowerCase())}. Edite à vontade ou comece do zero.</span><button class="btn btn-claro btn-sm" data-acao="sem-demo">Começar do zero</button></div>` : ''}
+          ${FT.suporte && FT.suporte.ativo ? FT.suporte.faixa() : ""}${S.demo ? `<div class="faixa-demo nao-imprimir" role="note"><span class="selo selo-demo">Demonstração</span><span><b>Você está vendo dados fictícios</b> de ${esc(seg.nome.toLowerCase())}. Edite à vontade ou comece do zero.</span><button class="btn btn-claro btn-sm" data-acao="sem-demo">Começar do zero</button></div>` : ''}
           <div id="tela"></div>
         </main>
       </div>
@@ -407,6 +409,7 @@
   };
 
   async function iniciar() {
+    if (FT.suporte && FT.suporte.pedido()) return FT.suporte.iniciar();
     store.load();
     window.addEventListener('hashchange', render);
     if (N && N.ativo) {

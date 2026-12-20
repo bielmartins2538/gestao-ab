@@ -16,6 +16,13 @@
   let soMemoria = false;
   /* Usado pelo site: carrega um kit de demonstração só na memória, sem tocar nos dados salvos */
   function emMemoria(segId) { soMemoria = true; S = novoEstado(segId); return S; }
+  /* Modo suporte: dados de outra conta só na memória desta aba; cada gravação vai para aoSalvar (nunca para o armazenamento deste navegador) */
+  let aoSalvar = null;
+  function modoExterno(dados, fn) {
+    soMemoria = true; aoSalvar = fn;
+    S = higienizar(dados) || higienizar({ versao: 1, demo: false, cfg: Object.assign({}, FT.demo.CFG_PADRAO, { negocio: 'Meu negócio' }), criadoEm: new Date().toISOString() });
+    return S;
+  }
   /* Confere os dados lidos do aparelho ou da nuvem antes de usar.
    * Corrige tipos (texto onde devia ser número, unidade inválida, foto que não é imagem) para que
    * dados adulterados não quebrem as telas nem injetem HTML. Dados normais passam sem mudança. */
@@ -68,7 +75,7 @@
     return S;
   }
   function save() {
-    if (soMemoria) return true;
+    if (soMemoria) { if (aoSalvar) aoSalvar(S); return true; }
     try { localStorage.setItem(KEY, JSON.stringify(S)); }
     catch (e) { alert('Não foi possível salvar: o armazenamento do navegador está cheio. Tente usar fotos menores.'); return false; }
     if (FT.nuvem && FT.nuvem.usuario) FT.nuvem.agendar(S);
@@ -77,6 +84,7 @@
   /* Troca os dados do aparelho pelos que vieram da conta na nuvem (sem reenviar) */
   function substituir(dados) {
     S = higienizar(dados);
+    if (soMemoria) return S;
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* sem espaço: segue só na memória */ }
     return S;
   }
@@ -98,7 +106,7 @@
     S.segmentosExtra = extras;
     save(); return S;
   }
-  function limparTudo() { localStorage.removeItem(KEY); S = null; }
+  function limparTudo() { if (soMemoria) return; localStorage.removeItem(KEY); S = null; }
   /* Começa do zero, mantendo configurações e segmento */
   function semDemo() {
     const cfg = Object.assign({}, S.cfg, { negocio: 'Meu negócio' });
@@ -302,6 +310,6 @@
   function segmentos() { return FT.demo.SEGMENTOS.concat(S ? (S.segmentosExtra || []) : []); }
   function segmentoAtual() { return segmentos().find(s => s.id === S.cfg.segmento) || segmentos()[0]; }
 
-  FT.store = { substituir, cotacoes, registrarCotacao, precosPorFornecedor, planoCompras, porcoesPrevistas, listaCompras, DIAS_PERIODO, KEY, uid, load, emMemoria, save, get, iniciar, recarregarExemplos, limparTudo, semDemo, insumo, ficha, fornecedor, upsert, remove,
+  FT.store = { modoExterno, substituir, cotacoes, registrarCotacao, precosPorFornecedor, planoCompras, porcoesPrevistas, listaCompras, DIAS_PERIODO, KEY, uid, load, emMemoria, save, get, iniciar, recarregarExemplos, limparTudo, semDemo, insumo, ficha, fornecedor, upsert, remove,
     precoCanal, fichaCalc, status, comboCalc, historico, variacao, fichasQueUsam, alertas, registrarCompra, medias, equilibrio, segmentos, segmentoAtual };
 })();

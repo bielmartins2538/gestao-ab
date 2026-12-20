@@ -281,6 +281,41 @@ begin
   delete from auth.users where id = p_cliente;
 end; $$;
 
+-- ---------- Modo suporte: o administrador salva alterações na conta de um cliente ----------
+-- Confere se é administrador, recusa se o cliente salvou algo depois que o admin abriu (p_base),
+-- guarda a versão anterior (no máximo uma por hora) e registra no log (no máximo uma linha a cada 10 minutos).
+create or replace function public.admin_salvar_dados(p_cliente uuid, p_dados jsonb, p_base timestamptz default null)
+returns timestamptz language plpgsql security definer set search_path = '' as $$
+declare v_atual timestamptz; v_agora timestamptz := clock_timestamp();
+begin
+  perform public.admin_exigir();
+  if p_cliente = (select auth.uid()) then raise exception 'para a sua própria conta, use o app normalmente'; end if;
+  if p_dados is null or jsonb_typeof(p_dados) <> 'object' then raise exception 'dados inválidos'; end if;
+  if not exists (select 1 from auth.users where id = p_cliente) then raise exception 'cliente não encontrado'; end if;
+  select atualizado_em into v_atual from public.negocios where user_id = p_cliente for update;
+  if v_atual is not null and (p_base is null or v_atual > p_base) then
+    raise exception 'o cliente alterou os dados depois que você abriu a conta' using errcode = '40001';
+  end if;
+  if v_atual is not null and not exists (
+    select 1 from public.negocios_historico h
+    where h.user_id = p_cliente and h.motivo = 'antes do modo suporte' and h.guardado_em > now() - interval '1 hour'
+  ) then
+    insert into public.negocios_historico (user_id, dados, versao_de, motivo)
+      select user_id, dados, atualizado_em, 'antes do modo suporte' from public.negocios where user_id = p_cliente;
+  end if;
+  insert into public.negocios (user_id, dados, atualizado_em) values (p_cliente, p_dados, v_agora)
+  on conflict (user_id) do update set dados = excluded.dados, atualizado_em = excluded.atualizado_em;
+  if not exists (
+    select 1 from public.admin_log l
+    where l.cliente_id = p_cliente and l.admin_id = (select auth.uid()) and l.acao = 'alterou os dados (modo suporte)' and l.em > now() - interval '10 minutes'
+  ) then
+    insert into public.admin_log (admin_id, cliente_id, acao) values ((select auth.uid()), p_cliente, 'alterou os dados (modo suporte)');
+  end if;
+  return v_agora;
+end; $$;
+revoke all on function public.admin_salvar_dados(uuid, jsonb, timestamptz) from public, anon;
+grant execute on function public.admin_salvar_dados(uuid, jsonb, timestamptz) to authenticated;
+
 -- ---------- O cliente vê o próprio plano (só o dele; anotações e telefone ficam de fora) ----------
 create or replace function public.minha_assinatura()
 returns table (plano text, valor numeric, vence_em date, cancelado boolean, ultimo_pagamento date)
