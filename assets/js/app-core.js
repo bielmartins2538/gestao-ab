@@ -3,7 +3,25 @@
   const { fmt, store } = FT;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
-  document.addEventListener('click', e => { if (e.target.closest('[data-imprimir]')) window.print(); });
+  /* Impressão: alguns navegadores (principalmente no celular) não imprimem o que está dentro dos campos.
+   * Antes de imprimir, cada campo ganha uma cópia em texto, que só aparece no papel/PDF. */
+  function prepararImpressao() {
+    if (document.querySelector('.valor-impresso')) return;
+    document.querySelectorAll('#tela input:not([type=file]):not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=search]), #tela select, #tela textarea').forEach(el => {
+      const v = el.tagName === 'SELECT' ? (el.selectedOptions[0] ? el.selectedOptions[0].textContent.trim() : '') : el.value;
+      const s = document.createElement('span');
+      s.className = 'valor-impresso' + (el.tagName === 'TEXTAREA' ? ' bloco' : '');
+      s.textContent = v;
+      el.after(s); el.classList.add('so-tela');
+    });
+  }
+  function limparImpressao() {
+    document.querySelectorAll('.valor-impresso').forEach(s => s.remove());
+    document.querySelectorAll('.so-tela').forEach(el => el.classList.remove('so-tela'));
+  }
+  window.addEventListener('beforeprint', prepararImpressao);
+  window.addEventListener('afterprint', limparImpressao);
+  document.addEventListener('click', e => { if (e.target.closest('[data-imprimir]')) { prepararImpressao(); window.print(); } });
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const n2 = v => (v == null || !isFinite(v)) ? '' : fmt.num(v, Math.abs(v % 1) < 1e-9 ? 0 : 2);
   const hoje = () => new Date().toISOString().slice(0, 10);

@@ -353,3 +353,15 @@
 .ins-rapido .acoes { display: flex; gap: .4rem; align-items: center; }
 .ins-rapido .input-grupo { width: 11rem; }
 @media (max-width: 640px) { .ins-rapido { flex-wrap: wrap; } .ins-rapido .acoes { width: 100%; } .ins-rapido .input-grupo { flex: 1; width: auto; } }
+
+/* Valores dos campos em texto, só na impressão */
+.valor-impresso { display: none; }
+@media print {
+  .valor-impresso { display: inline-block; font-weight: 600; padding: 1pt 0; min-width: 2ch; }
+  .valor-impresso.bloco { display: block; white-space: pre-wrap; font-weight: 400; }
+  .so-tela { display: none !important; }
+}
+@media print {
+  .input-grupo:has(> .so-tela) { border: 0 !important; background: none !important; box-shadow: none !important; display: inline-flex; align-items: baseline; gap: 3pt; width: auto !important; min-height: 0; }
+  .input-grupo:has(> .so-tela) .prefixo, .input-grupo:has(> .so-tela) .sufixo { background: none !important; border: 0 !important; padding: 0 !important; min-height: 0; font-weight: 600; color: inherit; }
+}

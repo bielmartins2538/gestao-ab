@@ -412,8 +412,9 @@
     const S = store.get();
     const rs = store.fichaCalc(f, 'salao'), rd = store.fichaCalc(f, 'delivery');
     const res = (r, nome) => `<div class="card"><h3>${nome}</h3><table class="tabela num"><tbody>
-      <tr><td>Preço de venda</td><td class="dir">${fmt.brl(r.preco)}</td></tr><tr><td>Custo da ficha (CMV)</td><td class="dir">${fmt.brl(r.cmv)}</td></tr>
-      <tr><td>CMV %</td><td class="dir">${fmt.pct(r.cmvPct)}</td></tr><tr><td>Lucro por venda</td><td class="dir">${fmt.brl(r.lucro)}</td></tr><tr><td>Margem</td><td class="dir"><b>${fmt.pct(r.margem)}</b></td></tr></tbody></table></div>`;
+      ${r.vende ? `<tr><td>Preço de venda</td><td class="dir">${fmt.brl(r.preco)}</td></tr>` : `<tr><td>Preço de venda</td><td class="dir"><span class="muted">ainda não definido</span></td></tr>`}<tr><td>Custo da ficha (CMV)</td><td class="dir">${fmt.brl(r.cmv)}</td></tr>
+      ${r.vende ? `<tr><td>CMV %</td><td class="dir">${fmt.pct(r.cmvPct)}</td></tr><tr><td>Lucro por venda</td><td class="dir">${fmt.brl(r.lucro)}</td></tr><tr><td>Margem</td><td class="dir"><b>${fmt.pct(r.margem)}</b></td></tr>` : ''}
+      ${r.sugeridoMeta ? `<tr><td>Preço sugerido (ideal)</td><td class="dir"><b>${fmt.brl(r.sugeridoMeta)}</b></td></tr>` : ''}</tbody></table></div>`;
     return {
       titulo: `<a href="#/fichas/${f.id}" class="btn btn-fantasma btn-icone" aria-label="Voltar">←</a> Imprimir ficha`,
       topo: '<button class="btn btn-primario btn-sm" data-imprimir>🖨️ Imprimir ou salvar PDF</button>',
@@ -427,7 +428,7 @@
           ${f.embalagens.length ? `<h3 style="margin-top:1rem">Embalagens</h3><table class="tabela num"><tbody>${f.embalagens.map(l => { const i = store.insumo(l.insumoId); return i ? `<tr><td>${esc(i.nome)}</td><td>${l.canal === 'ambos' ? 'Salão e delivery' : nomeCanal(l.canal)}</td><td class="dir">${n2(l.qtd)} un</td><td class="dir">${fmt.brl(i.preco * l.qtd)}</td></tr>` : ''; }).join('')}</tbody></table>` : ''}
           ${f.modoPreparo ? `<h3 style="margin-top:1rem">Modo de preparo</h3><p>${esc(f.modoPreparo)}</p>` : ''}
         </section>
-        <div class="grade g2">${res(rs, 'Salão')}${rd.vende ? res(rd, 'Delivery') : ''}</div>
+        <div class="grade g2">${res(rs, 'Salão')}${res(rd, 'Delivery')}</div>
         <p class="tiny muted">Premissas: impostos ${n2(S.cfg.impostoPct)}%, cartão ${n2(S.cfg.taxaCartaoPct)}%, aplicativo ${n2(S.cfg.taxaAppPct)}%, frete absorvido ${fmt.brl(S.cfg.freteAbsorvido)} por pedido (${n2(S.cfg.itensPorPedido)} itens em média), despesas fixas ${n2(S.cfg.custoOperacionalPct)}% da venda.</p>
       </div>`
     };
