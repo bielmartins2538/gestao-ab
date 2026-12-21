@@ -33,3 +33,6 @@ main { max-width: 900px; margin: 0 auto; padding: 2rem 1rem 3rem; }
 .aviso-conta { border-radius: 10px; padding: .7rem .9rem; margin: 1rem 0 0; font-size: .92rem; }
 .aviso-erro { background: #FDECEA; color: #8A1C12; }
 .aviso-ok { background: #E7F5EC; color: #145A33; }
+.cartao-conta .logo-conta { display: block; width: 132px; margin: 0 auto 1.1rem; border-radius: 50%; }
+.cartao-conta .logo-conta img { display: block; width: 100%; height: auto; border-radius: 50%; box-shadow: 0 6px 18px rgba(3, 38, 76, .18); }
+@media (max-width: 420px) { .cartao-conta .logo-conta { width: 108px; } }
