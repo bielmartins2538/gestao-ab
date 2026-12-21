@@ -367,3 +367,19 @@
 }
 
 .lateral .logo b, .logo-claro b { color: var(--ouro-claro); }
+
+/* Logo da marca no app */
+.logo-topo { display: none; flex: none; }
+.logo-topo img { display: block; width: 34px; height: 34px; border-radius: 50%; }
+@media (max-width: 900px) { .logo-topo { display: block; } }
+.boas-vindas .logo-grande { display: block; width: 120px; margin: 0 auto; }
+.boas-vindas .logo-grande img { display: block; width: 100%; height: auto; border-radius: 50%; box-shadow: 0 6px 18px rgba(3, 38, 76, .18); }
+.boas-vindas .card > p.muted { text-align: center; }
+.faixa-marca { display: flex; align-items: center; gap: 1.1rem; background: linear-gradient(120deg, var(--azul-900), var(--azul-800)); color: #fff; border: 0; border-bottom: 3px solid var(--ouro); }
+.faixa-marca img { width: 84px; height: 84px; border-radius: 50%; flex: none; box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+.faixa-marca h2 { margin: .15rem 0; color: #fff; font-size: clamp(1.15rem, 2.6vw, 1.5rem); }
+.faixa-marca .marca-sub { font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ouro-claro); }
+.faixa-marca .marca-data { font-size: .85rem; color: #C9D3E3; }
+.faixa-marca .marca-data::first-letter { text-transform: uppercase; }
+@media (max-width: 480px) { .faixa-marca { gap: .8rem; } .faixa-marca img { width: 60px; height: 60px; } }
+@media print { .faixa-marca { background: none; color: inherit; border-bottom: 1px solid #ccd; } .faixa-marca h2 { color: inherit; } .faixa-marca .marca-data { color: #555; } }

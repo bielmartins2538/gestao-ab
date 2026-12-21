@@ -223,7 +223,7 @@
       </aside>
       <div class="principal">
         <header class="barra-topo">
-          <h1>${titulo}</h1><span class="esp"></span>${extraTopo}
+          <a class="logo-topo" href="#/painel" aria-label="Painel"><img src="assets/img/logo-160.png" alt="" width="34" height="34"></a><h1>${titulo}</h1><span class="esp"></span>${extraTopo}
           ${chipPlano()}
           <a class="seg-chip" href="#/config" title="Tipo de cozinha">${esc(seg.emoji)} ${esc(seg.nome)}</a>
         </header>
@@ -325,8 +325,8 @@
   function boasVindas() {
     let escolhido = 'sushi';
     $('#raiz').innerHTML = `<div class="boas-vindas"><div class="card">
-      <a class="logo" href="index.html"><img class="logo-img" src="assets/img/logo-160.png" alt="" width="40" height="40">Gestão <b>A&nbsp;&amp;&nbsp;B</b></a>
-      <h1 style="margin-top:1.2rem;font-size:clamp(1.5rem,3vw,2rem)">Qual é o seu tipo de cozinha?</h1>
+      <a class="logo-grande" href="index.html" aria-label="Gestão A &amp; B, voltar ao site"><img src="assets/img/logo-512.png" alt="Gestão A&amp;B · Consultoria Alimentos e Bebidas" width="120" height="120"></a>
+      <h1 style="margin-top:1rem;text-align:center;font-size:clamp(1.5rem,3vw,2rem)">Qual é o seu tipo de cozinha?</h1>
       <p class="muted">O app abre com insumos, fichas, compras e um combo de <b>demonstração</b> parecidos com o seu cardápio. Depois você edita, apaga ou começa do zero.</p>
       <div class="seg-grid" role="group" aria-label="Tipos de cozinha">
         ${FT.demo.SEGMENTOS.map(s => `<button type="button" class="seg-opcao" data-seg="${s.id}" aria-pressed="${s.id === escolhido}"><span class="e">${esc(s.emoji)}</span><b>${esc(s.nome)}</b><span class="tiny">${s.kit === 'geral' ? 'exemplos de cozinha geral' : 'exemplos do segmento'}</span></button>`).join('')}
