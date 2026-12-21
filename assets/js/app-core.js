@@ -197,7 +197,7 @@
   }
   function secaoConta() {
     if (FT.suporte && FT.suporte.ativo) return FT.suporte.secaoConta();
-    const botoesLocais = '<button class="btn btn-claro btn-sm" data-acao="importar">📥 Importar fichas de um arquivo</button><button class="btn btn-claro btn-sm" data-acao="sem-demo">Apagar exemplos e começar do zero</button>';
+    const botoesLocais = '<button class="btn btn-claro btn-sm" data-acao="importar">📥 Importar planilha de fichas</button><a class="btn btn-fantasma btn-sm" href="assets/modelo-importacao-gestao-ab.xlsx" download>⬇️ Baixar modelo de planilha</a>' + aj('importarPlanilha') + '<button class="btn btn-claro btn-sm" data-acao="sem-demo">Apagar exemplos e começar do zero</button>';
     if (!N || !N.ativo) return `<section class="card"><div class="card-titulo"><h2>Dados deste navegador</h2></div>
         <p class="muted small">Ainda não há contas. Tudo fica no armazenamento local do navegador.</p>
         <div class="ferramentas">${botoesLocais}<button class="btn btn-perigo btn-sm" id="apagarTudo">Apagar todos os dados</button></div></section>`;

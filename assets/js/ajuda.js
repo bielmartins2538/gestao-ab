@@ -203,6 +203,13 @@
     despesasPct: { t: 'Despesas fixas (% da venda)', h: () => `<p>Quanto das suas vendas vai para despesas fixas (aluguel, salários, contas).</p><p><b>Conta:</b> despesas fixas do mês ÷ faturamento do mês. A tela <a href="#/despesas">Despesas</a> calcula esse número com os seus gastos e oferece um botão para usar o resultado.</p>` },
     mixConfig: { t: 'Parte do faturamento no delivery', h: () => `<p>Que parte do que você vende vem do delivery. Usado para juntar a margem do salão e a do delivery no ponto de equilíbrio.</p>` },
     meuPlano: { t: 'Seu plano', h: () => `<p>O plano da sua conta, como está cadastrado com a gente: Grátis, Mensal, Anual ou Vitalício.</p><p><b>De onde vem:</b> quando você paga, nós registramos o pagamento e o acesso fica liberado até a data mostrada. O plano Vitalício não vence.</p><p>Se a data estiver perto, use <b>Renovar pelo WhatsApp</b>. Se o plano aparecer errado depois de pagar, fale com a gente pelo mesmo botão.</p>` },
+    importarPlanilha: { t: 'Importar planilha de fichas', h: () => `<p>Traga as fichas que você já tem em Excel, sem digitar tudo de novo.</p>
+      <ol><li>Toque em <b>Baixar modelo de planilha</b> e abra no Excel ou no Google Planilhas.</li>
+      <li>Na aba <b>Insumos</b>, uma linha por produto que você compra: nome, tipo, unidade de compra (kg, L ou un) e o preço por essa unidade.</li>
+      <li>Na aba <b>Fichas</b>, uma linha por ingrediente de cada ficha: nome da ficha, ingrediente, quantidade e unidade (g, kg, ml, L ou un). Embalagens também entram aqui.</li>
+      <li>Salve como <b>.xlsx</b> (ou .csv) e toque em <b>Importar planilha de fichas</b>.</li></ol>
+      <p>Antes de importar aparece uma prévia com o que entra e os pontos para conferir. Nada do que você já tem é apagado, e fichas com um nome que já existe ficam de fora.</p>
+      <p>Linhas que começam com <b>"Ex.:"</b> são exemplos e são ignoradas. O formato antigo .xls não é aceito: salve como .xlsx.</p>` },
     tipoCozinha: { t: 'Tipo de cozinha', h: () => `<p>Define quais exemplos o app oferece (insumos, fichas e combos parecidos com o seu cardápio).</p><p>Trocar o tipo não apaga nada. Para carregar os exemplos do tipo novo, use "Carregar exemplos deste tipo".</p>` }
   };
 })();

@@ -1,4 +1,4 @@
-/* Gestão A & B · Importar fichas de um arquivo (.json gerado a partir da planilha do cliente)
+/* Gestão A & B · Importar fichas de um arquivo: planilha no modelo (.xlsx ou .csv, lida por planilha.js) ou .json de importação
  * Junta ao que já existe: insumos com o mesmo nome são aproveitados (o preço de quem já está no app não muda)
  * e fichas com um nome que já existe ficam de fora, para nada ser apagado ou duplicado.
  */
@@ -80,7 +80,7 @@
 
   function escolherArquivo() {
     return new Promise(res => {
-      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json'; inp.id = 'importarArquivo'; inp.hidden = true;
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.xlsx,.csv,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/json'; inp.id = 'importarArquivo'; inp.hidden = true;
       inp.setAttribute('aria-label', 'Arquivo de importação de fichas');
       document.querySelectorAll('#importarArquivo').forEach(x => x.remove()); document.body.append(inp);
       inp.addEventListener('change', () => { res(inp.files && inp.files[0] || null); inp.remove(); }); inp.click();
@@ -94,8 +94,11 @@
     let imp;
     try {
       if (f.size > 5 * 1024 * 1024) throw new Error('Arquivo grande demais (máximo 5 MB).');
-      imp = ler(JSON.parse(await f.text()));
-    } catch (e) { A.toast(esc(e.message && !/JSON/.test(e.message) ? e.message : 'Não consegui ler o arquivo. Ele precisa ser o .json de importação da Gestão A & B.')); return; }
+      imp = ler(FT.planilha ? await FT.planilha.lerArquivo(f) : JSON.parse(await f.text()));
+    } catch (e) {
+      await A.modal({ titulo: 'Não deu para importar', corpo: `<p>${esc(e.message && !/JSON|Unexpected token/.test(e.message) ? e.message : 'Não consegui ler o arquivo. Use o modelo de planilha (.xlsx ou .csv).')}</p><p class="small"><a href="assets/modelo-importacao-gestao-ab.xlsx" download>Baixar o modelo de planilha</a></p>`, acoes: [{ rotulo: 'Fechar', classe: 'btn-primario', valor: null }] });
+      return;
+    }
     const S = store.get(); const temDemo = LISTAS.some(k => (S[k] || []).some(x => x.demo));
     const prev = mesclar(S, imp, { apagarDemo: temDemo }).r;
     const ok = await A.modal({
