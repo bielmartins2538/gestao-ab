@@ -6,7 +6,7 @@
   const n2 = v => fmt.num(v, v % 1 === 0 ? 0 : 2);
 
   /* Cores da composição do preço (validadas para daltonismo nos pares vizinhos) */
-  const CORES = { ing: '#3D5BA0', emb: '#A9B6D6', imp: '#6B7084', taxa: '#B8862F', frete: '#E3C06D', op: '#0B1530', sobra: '#157A4B' };
+  const CORES = { ing: '#1B3F73', emb: '#A9B6D6', imp: '#6B7084', taxa: '#C8161D', frete: '#F2A3A6', op: '#03264C', sobra: '#157A4B' };
 
   /* ---------- Menu e diálogo ---------- */
   const menuBtn = $('#menuBtn'), nav = $('#nav');
@@ -301,7 +301,7 @@
       ['Cardápio com fotos', 'Cada prato com foto, preço, custo, lucro e margem. Itens abaixo da meta ganham destaque.',
         `<div class="mini-card"><div class="foto-prato">${FT.pratos ? `<img class="pimg" src="${FT.pratos.src('temaki')}" alt="" loading="lazy">` : `<span class="emoji">${esc(temaki.emoji)}</span>`}</div><div><b class="small">${esc(temaki.nome)}</b><div class="tiny muted">Delivery · ${fmt.brl(rt.preco)} · lucro ${fmt.brl(rt.lucro)}</div><span class="selo selo-${stt.id}" style="margin-top:.25rem">${stt.icone} ${stt.rotulo} · ${fmt.pct(rt.margem)}</span></div></div>`],
       ['Salão e delivery', 'Preço, custos e resultado de cada canal, com taxa do aplicativo, embalagem e frete quando informados.',
-        `<div class="linha"><span>Salão</span><span>${fmt.pct(rs.margem)}</span></div><div class="barra"><i style="width:${Math.max(rs.margem, 0) * 100}%;background:#3D5BA0"></i></div><div class="linha"><span>Delivery</span><span>${fmt.pct(rd.margem)}</span></div><div class="barra"><i style="width:${Math.max(rd.margem, 0) * 100}%;background:#B8862F"></i></div><div class="tiny muted">Margem do ${esc(uramaki.nome)}</div>`],
+        `<div class="linha"><span>Salão</span><span>${fmt.pct(rs.margem)}</span></div><div class="barra"><i style="width:${Math.max(rs.margem, 0) * 100}%;background:#1B3F73"></i></div><div class="linha"><span>Delivery</span><span>${fmt.pct(rd.margem)}</span></div><div class="barra"><i style="width:${Math.max(rd.margem, 0) * 100}%;background:#8FA9CF"></i></div><div class="tiny muted">Margem do ${esc(uramaki.nome)}</div>`],
       ['Combos', 'Junte pratos, veja o desconto dado, quanto o cliente economiza e a margem que ainda sobra.',
         `<div class="linha"><span>Itens avulsos</span><span>${fmt.brl(rc.avulso)}</span></div><div class="linha"><span>Preço do combo</span><span>${fmt.brl(rc.preco)}</span></div><div class="linha"><span>Cliente economiza</span><span>${fmt.brl(rc.desconto)} (${fmt.pct(rc.descontoPct)})</span></div><div class="linha"><span>Margem que sobra</span><span>${fmt.pct(rc.margem)}</span></div>`],
       ['Tabela nutricional', 'Gerada da ficha no modelo da Anvisa, com dados da TACO e aviso dos ingredientes sem correspondência.',

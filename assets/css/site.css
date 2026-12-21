@@ -230,3 +230,4 @@ body { background: #fff; }
 .whats-flutuante svg { width: 30px; height: 30px; }
 .whats-flutuante[hidden] { display: none; }
 @media print { .whats-flutuante { display: none; } }
+.logo-claro b { color: var(--ouro-claro); }

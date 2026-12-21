@@ -217,7 +217,7 @@
     const item = ([id, ic, nome]) => `<li><a href="#/${id}" class="${atual === id ? 'ativo' : ''}" ${atual === id ? 'aria-current="page"' : ''}><span class="ic" aria-hidden="true">${ic}</span>${nome}${id === 'compras' && alertasN ? `<span class="cont" aria-label="${alertasN} alertas">${alertasN}</span>` : ''}</a></li>`;
     return `<div class="app">
       <aside class="lateral" aria-label="Menu principal">
-        <a class="logo" href="index.html"><span class="logo-marca"><span></span></span>Gestão <b>A&nbsp;&amp;&nbsp;B</b></a>
+        <a class="logo" href="index.html"><img class="logo-img" src="assets/img/logo-160.png" alt="" width="40" height="40">Gestão <b>A&nbsp;&amp;&nbsp;B</b></a>
         <nav><ul class="menu">${MENU.map(item).join('')}</ul></nav>
         <div class="lateral-rodape"><span id="nuvemStatus">${statusNuvem()}</span><br><a href="index.html">Voltar ao site</a> · <a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos</a></div>
       </aside>
@@ -325,7 +325,7 @@
   function boasVindas() {
     let escolhido = 'sushi';
     $('#raiz').innerHTML = `<div class="boas-vindas"><div class="card">
-      <a class="logo" href="index.html"><span class="logo-marca"><span></span></span>Gestão <b>A&nbsp;&amp;&nbsp;B</b></a>
+      <a class="logo" href="index.html"><img class="logo-img" src="assets/img/logo-160.png" alt="" width="40" height="40">Gestão <b>A&nbsp;&amp;&nbsp;B</b></a>
       <h1 style="margin-top:1.2rem;font-size:clamp(1.5rem,3vw,2rem)">Qual é o seu tipo de cozinha?</h1>
       <p class="muted">O app abre com insumos, fichas, compras e um combo de <b>demonstração</b> parecidos com o seu cardápio. Depois você edita, apaga ou começa do zero.</p>
       <div class="seg-grid" role="group" aria-label="Tipos de cozinha">

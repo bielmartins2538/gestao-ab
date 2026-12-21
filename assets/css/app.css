@@ -239,7 +239,7 @@
 .seg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .7rem; margin: 1.2rem 0; }
 .seg-opcao { border: 1.5px solid var(--linha); background: #fff; border-radius: 16px; padding: 1rem; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: .3rem; min-height: 96px; transition: border-color .15s, background .15s; }
 .seg-opcao:hover { border-color: var(--azul-300); background: var(--azul-50); }
-.seg-opcao[aria-pressed="true"] { border-color: var(--ouro); background: var(--azul-50); box-shadow: 0 0 0 3px rgba(184, 134, 47, .25); }
+.seg-opcao[aria-pressed="true"] { border-color: var(--ouro); background: var(--azul-50); box-shadow: 0 0 0 3px rgba(200, 22, 29, .2); }
 .seg-opcao .e { font-size: 1.7rem; }
 .seg-opcao b { font-size: .95rem; }
 .seg-opcao span.tiny { color: var(--tinta-3); }
@@ -365,3 +365,5 @@
   .input-grupo:has(> .so-tela) { border: 0 !important; background: none !important; box-shadow: none !important; display: inline-flex; align-items: baseline; gap: 3pt; width: auto !important; min-height: 0; }
   .input-grupo:has(> .so-tela) .prefixo, .input-grupo:has(> .so-tela) .sufixo { background: none !important; border: 0 !important; padding: 0 !important; min-height: 0; font-weight: 600; color: inherit; }
 }
+
+.lateral .logo b, .logo-claro b { color: var(--ouro-claro); }

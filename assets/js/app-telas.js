@@ -5,7 +5,7 @@
   const { telas, aj, esc, n2, $, $$, campoNum, grupo, seloStatus, corMargem, fotoHtml, miniFoto, toast, confirmar, modal, ir } = A;
   const CANAIS = [['salao', 'Salão'], ['delivery', 'Delivery']];
   const nomeCanal = c => c === 'delivery' ? 'Delivery' : 'Salão';
-  const SERIES = [{ id: 'salao', nome: 'Salão', cor: '#3D5BA0' }, { id: 'delivery', nome: 'Delivery', cor: '#B8862F' }];
+  const SERIES = [{ id: 'salao', nome: 'Salão', cor: '#1B3F73' }, { id: 'delivery', nome: 'Delivery', cor: '#8FA9CF' }];
   let debounce = null;
   const salvarDepois = (cb) => { clearTimeout(debounce); debounce = setTimeout(() => { store.save(); if (cb) cb(); }, 350); };
 
