@@ -105,6 +105,7 @@
     S = novoEstado(kitSeg);
     if (segExtra) { S.segmentosExtra.push(segExtra); }
     S.cfg.segmento = segId;
+    S.tutorial = 'pendente'; // primeira entrada: o tutorial abre sozinho
     save(); return S;
   }
   /* Recarrega os exemplos de um segmento mantendo metas, taxas e segmentos cadastrados */
@@ -121,6 +122,50 @@
   /* Começar do zero: tira só o que veio dos exemplos (marcado com demo) e mantém o que a pessoa cadastrou.
    * Um insumo de exemplo usado numa ficha ou combo da pessoa fica (vira dela), para a ficha não quebrar.
    * Devolve o que sai e o que fica, para a tela mostrar antes de confirmar. */
+  /* Prato modelo de cada tipo de cozinha: o que fica depois do tutorial */
+  const MODELO = { sushi: /^temaki de salm/i, pizza: /calabresa/i, lanches: /^x-salada/i, marmitas: /frango grelhado/i, restaurante: /executivo/i, dark: /executivo/i, bar: /mandioca/i, geral: /executivo/i };
+  function fichaModelo() {
+    if (!S || !S.fichas.length) return null;
+    const marcada = S.fichas.find(f => f.modelo); if (marcada) return marcada;
+    const seg = segmentoAtual(), re = MODELO[seg.id] || MODELO[seg.kit];
+    const demo = S.fichas.filter(f => f.demo);
+    return (re && demo.find(f => re.test(f.nome))) || demo.find(f => f.ingredientes.length > 2) || S.fichas[0];
+  }
+  /* Depois do tutorial: das fichas de exemplo fica só o prato modelo, completo (ingredientes, insumos com preço e
+   * fornecedor, embalagens, preços nos dois canais). Combos de exemplo e insumos que ninguém usa saem.
+   * Nada que a pessoa cadastrou é apagado. Devolve o que saiu, ou null se não havia o que tirar. */
+  function ficarSoModelo() {
+    const demoF = S.fichas.filter(f => f.demo);
+    if (demoF.length <= 1) return null;
+    const mod = fichaModelo(); if (!mod) return null;
+    const deles = k => S[k].filter(x => !x.demo);
+    const usadasPorCombosDeles = new Set(deles('combos').flatMap(c => c.itens.map(x => x.fichaId)));
+    const fichas = S.fichas.filter(f => !f.demo || f.id === mod.id || usadasPorCombosDeles.has(f.id));
+    const combos = deles('combos');
+    const usados = new Set();
+    fichas.forEach(f => f.ingredientes.concat(f.embalagens).forEach(l => usados.add(l.insumoId)));
+    combos.forEach(c => (c.embalagens || []).forEach(l => usados.add(l.insumoId)));
+    deles('compras').concat(deles('cotacoes')).forEach(c => usados.add(c.insumoId));
+    const insumos = S.insumos.filter(i => !i.demo || usados.has(i.id));
+    const idsIns = new Set(insumos.map(i => i.id));
+    const compras = S.compras.filter(c => idsIns.has(c.insumoId));
+    const cotacoes = S.cotacoes.filter(c => idsIns.has(c.insumoId));
+    /* fornecedor de costume dos insumos do modelo: o da última compra, ou o da mesma categoria */
+    insumos.forEach(i => {
+      if (!i.demo || i.fornecedorId) return;
+      const ult = compras.filter(c => c.insumoId === i.id).sort((a, b) => b.data.localeCompare(a.data))[0];
+      const mesmaCat = S.fornecedores.find(f => f.categoria === i.categoria);
+      const fo = ult ? ult.fornecedorId : mesmaCat ? mesmaCat.id : (S.fornecedores.find(f => f.categoria === 'Mercearia') || {}).id;
+      if (fo) i.fornecedorId = fo;
+    });
+    const fornUsados = new Set(compras.concat(cotacoes).map(c => c.fornecedorId).concat(insumos.map(i => i.fornecedorId)));
+    const fornecedores = S.fornecedores.filter(f => !f.demo || fornUsados.has(f.id));
+    const saiu = { fichas: S.fichas.length - fichas.length, combos: S.combos.length - combos.length, insumos: S.insumos.length - insumos.length };
+    mod.modelo = true;
+    Object.assign(S, { fichas, combos, insumos, compras, cotacoes, fornecedores });
+    S.alertasLidos = []; S.planoCompras = null;
+    save(); return saiu;
+  }
   function planoSemDemo() {
     const fichas = S.fichas.filter(f => !f.demo);
     const idsFicha = new Set(fichas.map(f => f.id));
@@ -471,6 +516,6 @@
   function segmentos() { return FT.demo.SEGMENTOS.concat(S ? (S.segmentosExtra || []) : []); }
   function segmentoAtual() { return segmentos().find(s => s.id === S.cfg.segmento) || segmentos()[0]; }
 
-  FT.store = { modoExterno, substituir, cotacoes, registrarCotacao, precosPorFornecedor, planoCompras, porcoesPrevistas, listaCompras, DIAS_PERIODO, KEY, uid, load, emMemoria, save, get, iniciar, recarregarExemplos, limparTudo, semDemo, planoSemDemo, insumo, ficha, fornecedor, upsert, remove,
+  FT.store = { modoExterno, substituir, cotacoes, registrarCotacao, precosPorFornecedor, planoCompras, porcoesPrevistas, listaCompras, DIAS_PERIODO, KEY, uid, load, emMemoria, save, get, iniciar, recarregarExemplos, limparTudo, semDemo, planoSemDemo, fichaModelo, ficarSoModelo, insumo, ficha, fornecedor, upsert, remove,
     precoCanal, fichaCalc, status, comboCalc, historico, variacao, variacaoPeriodo, embalagensCombo, faturamentoEstimado, ultimaCompra, fichasQueUsam, alertas, registrarCompra, excluirCompra, medias, composicaoMedia, equilibrio, segmentos, segmentoAtual };
 })();

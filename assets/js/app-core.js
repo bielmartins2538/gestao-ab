@@ -197,7 +197,7 @@
   }
   function secaoConta() {
     if (FT.suporte && FT.suporte.ativo) return FT.suporte.secaoConta();
-    const botoesLocais = '<button class="btn btn-claro btn-sm" data-acao="importar">📥 Importar planilha de fichas</button><a class="btn btn-fantasma btn-sm" href="assets/modelo-importacao-gestao-ab.xlsx" download>⬇️ Baixar modelo de planilha</a>' + aj('importarPlanilha') + '<button class="btn btn-claro btn-sm" data-acao="sem-demo">Apagar só os exemplos</button>';
+    const botoesLocais = '<button class="btn btn-claro btn-sm" data-acao="importar">📥 Importar planilha de fichas</button><a class="btn btn-fantasma btn-sm" href="assets/modelo-importacao-gestao-ab.xlsx" download>⬇️ Baixar modelo de planilha</a>' + aj('importarPlanilha') + '<button class="btn btn-claro btn-sm" data-acao="colar" data-tipo="insumos">📋 Colar lista de insumos</button><button class="btn btn-claro btn-sm" data-acao="colar" data-tipo="cardapio">📋 Colar cardápio</button><button class="btn btn-claro btn-sm" data-acao="backup">💾 Baixar cópia de segurança</button><button class="btn btn-claro btn-sm" data-acao="restaurar">Restaurar cópia</button><button class="btn btn-claro btn-sm" data-acao="sem-demo">Apagar só os exemplos</button>';
     if (!N || !N.ativo) return `<section class="card"><div class="card-titulo"><h2>Dados deste navegador</h2></div>
         <p class="muted small">Ainda não há contas. Tudo fica no armazenamento local do navegador.</p>
         <div class="ferramentas">${botoesLocais}<button class="btn btn-perigo btn-sm" id="apagarTudo">Apagar todos os dados</button></div></section>`;
@@ -228,7 +228,7 @@
           <a class="seg-chip" href="#/config" title="Tipo de cozinha">${esc(seg.emoji)} ${esc(seg.nome)}</a>
         </header>
         <main class="conteudo" id="conteudo">
-          ${FT.suporte && FT.suporte.ativo ? FT.suporte.faixa() : ""}${S.demo ? `<div class="faixa-demo nao-imprimir" role="note"><span class="selo selo-demo">Demonstração</span><span><b>Você está vendo dados fictícios</b> de ${esc(seg.nome.toLowerCase())}. Edite à vontade ou comece do zero.</span><button class="btn btn-claro btn-sm" data-acao="sem-demo">Começar do zero</button></div>` : ''}
+          ${FT.suporte && FT.suporte.ativo ? FT.suporte.faixa() : ""}${S.demo ? `<div class="faixa-demo nao-imprimir" role="note"><span class="selo selo-demo">Demonstração</span><span><b>Você está vendo dados fictícios</b> de ${esc(seg.nome.toLowerCase())}. Edite à vontade ou apague os exemplos.</span><button class="btn btn-claro btn-sm" data-acao="sem-demo">Apagar os exemplos</button></div>` : ''}${avisoLocal()}
           <div id="tela"></div>
         </main>
       </div>
@@ -237,6 +237,33 @@
         <button type="button" data-acao="mais" class="${INFERIOR.includes(atual) ? '' : 'ativo'}"><span class="ic" aria-hidden="true">☰</span>Mais</button>
       </nav>
     </div>`;
+  }
+
+  /* Sem conta, os dados ficam só neste navegador: avisa e oferece conta e cópia. Fecha até a próxima visita. */
+  function avisoLocal() {
+    if ((N && N.usuario) || (FT.suporte && FT.suporte.ativo) || sessionStorage.getItem('ftAvisoLocal')) return '';
+    return `<div class="faixa-local nao-imprimir" role="note"><span><b>Sem conta, seus dados ficam só neste navegador.</b> Crie uma conta ou baixe uma cópia para não perder.</span>
+      <span class="ferramentas" style="margin:0">${N && N.ativo ? '<a class="btn btn-ouro btn-sm" href="conta.html#criar">Criar conta grátis</a>' : ''}<button type="button" class="btn btn-claro btn-sm" data-acao="backup">Baixar cópia</button><button type="button" class="aj-fechar" data-acao="fechar-aviso-local" aria-label="Fechar aviso">✕</button></span></div>`;
+  }
+  /* Cópia de segurança: um arquivo com tudo o que está no app, para guardar ou abrir em outro aparelho */
+  function baixarCopia() {
+    const S = store.get(); if (!S) return;
+    const arq = { app: 'Gestão A & B', tipo: 'copia-de-seguranca', versao: 1, geradoEm: new Date().toISOString(), dados: S };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(arq)], { type: 'application/json' }));
+    a.download = `gestao-ab-copia-${hoje()}.json`; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('Cópia baixada. Guarde o arquivo: com ele você volta tudo em Configurações › Restaurar cópia.');
+  }
+  async function restaurarCopia() {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json'; inp.hidden = true; document.body.append(inp);
+    const f = await new Promise(r => { inp.onchange = () => r(inp.files && inp.files[0]); inp.click(); }); inp.remove(); if (!f) return;
+    let arq; try { if (f.size > 20 * 1024 * 1024) throw 0; arq = JSON.parse(await f.text()); } catch (e) { arq = null; }
+    if (!arq || arq.app !== 'Gestão A & B' || arq.tipo !== 'copia-de-seguranca' || !arq.dados || !Array.isArray(arq.dados.fichas)) { toast('Este arquivo não é uma cópia de segurança da Gestão A & B.', 'aviso'); return; }
+    const d = arq.dados, quando = String(arq.geradoEm || '').slice(0, 10).split('-').reverse().join('/');
+    const onde = N && N.usuario ? 'neste aparelho e na sua conta na nuvem' : 'neste navegador';
+    if (!(await confirmar('Restaurar a cópia?', `A cópia${quando ? ` de <b>${esc(quando)}</b>` : ''} tem ${d.fichas.length} fichas e ${(d.insumos || []).length} insumos.<br>Ela <b>substitui tudo</b> o que está ${onde} agora. Se não tiver certeza, baixe antes uma cópia do que está aqui.`, 'Restaurar', 'btn-perigo'))) return;
+    store.substituir(d); store.get().tutorial = 'feito'; store.save(); toast('Cópia restaurada.'); ir('painel');
   }
 
   function abrirMais() {
@@ -308,12 +335,18 @@
     document.title = (t.titulo ? t.titulo.replace(/<[^>]+>/g, '').replace('←', '').trim() + ' · ' : '') + 'Gestão A & B';
     if (t.montar) t.montar($('#tela'), params);
     if (!t.manterScroll) window.scrollTo(0, 0);
+    if (S.tutorial === 'pendente' && FT.tutorial && !FT.tutorial.ativo && !(FT.suporte && FT.suporte.ativo)) setTimeout(() => FT.tutorial.iniciar({ primeiraVez: true }), 250);
   }
 
   document.addEventListener('click', async e => {
     const a = e.target.closest('[data-acao]'); if (!a) return;
     if (a.dataset.acao === 'mais') abrirMais();
     if (a.dataset.acao === 'importar' && FT.importar) FT.importar.abrir();
+    if (a.dataset.acao === 'colar' && FT.colar) FT.colar.abrir(a.dataset.tipo);
+    if (a.dataset.acao === 'backup') baixarCopia();
+    if (a.dataset.acao === 'restaurar') restaurarCopia();
+    if (a.dataset.acao === 'tutorial' && FT.tutorial) FT.tutorial.iniciar();
+    if (a.dataset.acao === 'fechar-aviso-local') { sessionStorage.setItem('ftAvisoLocal', '1'); const x = a.closest('.faixa-local'); if (x) x.remove(); }
     if (a.dataset.acao === 'sem-demo') {
       /* Só os exemplos saem. Mostra antes o que sai e o que fica. */
       const p = store.planoSemDemo();
@@ -384,6 +417,7 @@
         <div class="ferramentas" style="margin-top:1rem">
           <button class="btn btn-claro btn-sm" id="novoSeg">+ Cadastrar outro tipo de cozinha</button>
           <button class="btn btn-claro btn-sm" id="recarregar">Carregar exemplos deste tipo</button>
+          <button class="btn btn-primario btn-sm" id="verTutorial" data-acao="tutorial">▶ Ver o tutorial de novo</button>
         </div>
       </section>
       <section class="card"><div class="card-titulo"><h2>Metas</h2></div>

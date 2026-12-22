@@ -201,7 +201,7 @@
     if (aba === 'lista') corpo = htmlLista(S);
     if (aba === 'cotacao') corpo = htmlCotacao(S);
     if (aba === 'insumos') {
-      corpo = `<div class="ferramentas"><button class="btn btn-primario btn-sm" id="novoInsumo">+ Novo insumo</button><span class="small muted">O preço é o da compra mais recente, ou o que você digitou depois dela.</span></div>
+      corpo = `<div class="ferramentas"><button class="btn btn-primario btn-sm" id="novoInsumo">+ Novo insumo</button><button class="btn btn-claro btn-sm" data-acao="colar" data-tipo="insumos">📋 Colar lista</button><span class="small muted">O preço é o da compra mais recente, ou o que você digitou depois dela.</span></div>
         <section class="card" style="padding:.6rem"><div class="tabela-wrap"><table class="tabela num"><thead><tr><th>Insumo</th><th>Categoria</th><th class="dir">Preço atual${aj('precoAtual')}</th><th class="dir">Variação${aj('variacaoPreco')}</th><th>TACO${aj('correspondencia')}</th><th class="dir">Fichas</th><th></th></tr></thead><tbody>
         ${S.insumos.slice().sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).map(i => { const v = store.variacao(i.id); const n = store.fichasQueUsam(i.id).length; return `<tr>
           <td><b>${esc(i.nome)}</b>${i.tipo === 'embalagem' ? ' <span class="selo selo-azul">embalagem</span>' : ''}${i.demo ? ' <span class="selo selo-demo">demo</span>' : ''}</td><td>${esc(i.categoria || '—')}</td>

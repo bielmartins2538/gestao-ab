@@ -167,8 +167,9 @@
     D.nome = f.nome; D.emoji = f.emoji; D.rendimento = f.rendimento; D.porcao = f.porcaoDesc;
     D.precoSalao = f.precoSalao; D.precoDelivery = f.precoDelivery;
     D.linhas = f.ingredientes.map(l => { const i = ins(l.insumoId); return { nome: i.nome, base: i.unidade, unidade: l.unidade, qtd: l.qtd, perda: Math.round(l.perda * 100), preco: i.preco }; });
-    D.embDelivery = f.embalagens.reduce((s, e) => s + ins(e.insumoId).preco * e.qtd, 0);
-    D.embSalao = f.embalagens.filter(e => e.canal === 'ambos').reduce((s, e) => s + ins(e.insumoId).preco * e.qtd, 0);
+    const custoE = e => calc.custoLinhaEmb(e, ins(e.insumoId), D.cfg.itensPorPedido); // sacola e kit: 1 por pedido
+    D.embDelivery = f.embalagens.reduce((s, e) => s + custoE(e), 0);
+    D.embSalao = f.embalagens.filter(e => e.canal === 'ambos').reduce((s, e) => s + custoE(e), 0);
     void kit;
   }
 

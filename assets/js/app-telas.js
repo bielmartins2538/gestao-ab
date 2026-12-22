@@ -157,7 +157,7 @@
     const cats = [...new Set(S.fichas.map(f => f.categoria).filter(Boolean))].sort();
     return {
       titulo: 'Fichas técnicas',
-      topo: '<button class="btn btn-primario btn-sm" data-nova-ficha>+ Nova ficha</button>',
+      topo: '<button class="btn btn-claro btn-sm" data-acao="colar" data-tipo="cardapio">📋 Colar cardápio</button><button class="btn btn-primario btn-sm" data-nova-ficha>+ Nova ficha</button>',
       html: `
       <div class="ferramentas">
         <input class="input busca" type="search" placeholder="Buscar ficha" aria-label="Buscar ficha" id="fBusca" value="${esc(filtroFichas.busca)}">

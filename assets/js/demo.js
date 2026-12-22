@@ -78,7 +78,9 @@
 
   // atalhos para linhas de ficha: i(chave, qtd, unidade, perda%)
   const i = (k, qtd, unidade, perda) => ({ k, qtd, unidade, perda: (perda || 0) / 100 });
-  const e = (k, qtd, canal) => ({ k, qtd, canal });
+  /* sacola, kit de hashi e talher vão uma vez no pedido inteiro, não em cada prato */
+  const POR_PEDIDO = ['sacola', 'hashi', 'talher'];
+  const e = (k, qtd, canal) => ({ k, qtd, canal, porPedido: POR_PEDIDO.includes(k) });
   const massa = [i('farinha', 300, 'g'), i('fermento', 6, 'g'), i('acucar', 5, 'g'), i('sal', 6, 'g'), i('oleo', 20, 'ml')];
   const arrozSushi = g => [i('arrozjp', g, 'g'), i('vinagre', Math.round(g * 0.15), 'ml'), i('acucar', Math.round(g * 0.07), 'g'), i('sal', 1, 'g')];
   const refriFicha = { nome: 'Refrigerante lata', categoria: 'Bebidas', emoji: '🥤', rendimento: 1, porcaoDesc: '1 lata (350 ml)', precoSalao: 7, precoDelivery: 8, vendasMes: 220, ing: [i('refri', 1, 'un')], emb: [], preparo: 'Item de revenda: servir gelado.' };
@@ -223,7 +225,7 @@
       porcaoDesc: f.porcaoDesc, pesoFinal: f.pesoFinal || null, precoSalao: f.precoSalao, precoDelivery: f.precoDelivery,
       vendasMes: f.vendasMes, modoPreparo: f.preparo || '', demo: true,
       ingredientes: f.ing.map(l => ({ insumoId: usar(l.k), qtd: l.qtd, unidade: l.unidade, perda: l.perda })),
-      embalagens: f.emb.map(x => ({ insumoId: usar(x.k), qtd: x.qtd, canal: x.canal }))
+      embalagens: f.emb.map(x => ({ insumoId: usar(x.k), qtd: x.qtd, canal: x.canal, porPedido: x.porPedido }))
     }));
     const fornecedores = kit.fornecedores.map(([nome, cat]) => ({ id: uid('for'), nome, categoria: cat, contato: '', telefone: '', demo: true }));
     const compras = [];
