@@ -3,7 +3,7 @@
  * - a palavra principal do alimento da TACO (ex.: "Salmão" em "Salmão, sem pele, fresco, cru") precisa aparecer no insumo;
  * - entre os candidatos, vale o que tem mais palavras em comum; empate: o cru/in natura, depois o nome mais curto;
  * - formas de preparo (cozido, frito, suco, conserva...) só contam se o insumo disser isso.
- * Sem candidato razoável, fica sem ligação (melhor que uma ligação errada).
+ * Sem candidato razoável, fica sem ligação (melhor que uma ligação errada). Tilápia e panko não têm igual na TACO: ficam sem ligação.
  * O resultado é marcado como "automática": aparece para o cliente conferir e pode ser trocado no cadastro do insumo.
  */
 (function () {
@@ -23,7 +23,7 @@
     [/\bfarofa\b/, 'mandioca farofa temperada'], [/\bpao de (hamburguer|hot ?dog|forma|sanduiche|lanche|batata)\b|\bpao brioche\b|\bbisnaguinha\b/, 'pao trigo forma'], [/\bpao de queijo\b/, 'pao queijo cru'], [/\bpao\b/, 'pao trigo frances'], [/\bpepperoni\b|\bsalame\b/, 'salame'], [/\bshoyu\b/, 'shoyu'], [/\bsashimi\b.*\bsalmao\b/, 'salmao sem pele fresco cru']
   ];
   /* Preparos, misturas e peças prontas: a TACO não tem, e o ingrediente principal sozinho daria um valor errado */
-  const BLOQUEIO = /\b(pimenta|vinagre|sorvete|calda|cobertura|massa|recheio|recehio|pasta|mix|empanad[oa]|seco|molho|niguiri|nigueri|hossomaki|uramaki|joe|kioto|hot|peca|tempura|creme de|sonho|nutella|crocante)\b/;
+  const BLOQUEIO = /\b(panko|farinha de rosca|pimenta|vinagre|sorvete|calda|cobertura|massa|recheio|recehio|pasta|mix|empanad[oa]|seco|molho|niguiri|nigueri|hossomaki|uramaki|joe|kioto|hot|peca|tempura|creme de|sonho|nutella|crocante)\b/;
   /* Nomes de cozinha → termos da TACO (a mesma coisa ou o mais parecido que a TACO tem) */
   const SINONIMOS = [
     [/\bmu(c|ss|z)arela\b|\bmozzarella\b/, 'queijo mozarela'], [/\bparmesao\b/, 'queijo parmesao'], [/\bcatupiry\b|\brequeijao\b/, 'queijo requeijao cremoso'],
@@ -40,9 +40,9 @@
     [/\bbacon\b|\btoucinho\b|\bpanceta\b/, 'toucinho cru'], [/\bcalabresa\b|\blinguica\b/, 'linguica porco crua'], [/\blombo\b|\blombinho\b/, 'porco lombo cru'],
     [/\bpresunto\b/, 'presunto sem capa de gordura'],
     [/\bovos?\b/, 'ovo galinha inteiro cru'], [/\bovo de codorna\b/, 'ovo codorna inteiro cru'],
-    [/\btilapia\b|\bpeixe branco\b|\bpeixe prego\b|\bpeixe\b/, 'pescada branca crua'], [/\bsalmao\b/, 'salmao sem pele fresco cru'], [/\batum\b/, 'atum fresco cru'],
+    [/\bpeixe branco\b|\bpeixe prego\b/, 'pescada branca crua'], [/\bsalmao\b/, 'salmao sem pele fresco cru'], [/\batum\b/, 'atum fresco cru'],
     [/\bcamarao\b|\bebi\b/, 'camarao rio grande grande cru'], [/\bbacalhau\b/, 'bacalhau salgado cru'],
-    [/\barroz\b/, 'arroz tipo cru'], [/\bfarinha de trigo\b|\bfarinha trigo\b/, 'farinha trigo'], [/\bpanko\b/, 'farinha trigo'],
+    [/\barroz\b/, 'arroz tipo cru'], [/\bfarinha de trigo\b|\bfarinha trigo\b/, 'farinha trigo'],
     [/\bacucar\b(?!.*(mascavo|cristal))/, 'acucar refinado'], [/\boleo\b(?!.*(dende|oliva|milho|girassol|canola))/, 'oleo soja'], [/\bazeite\b(?!.*dende)/, 'azeite oliva extra virgem'],
     [/\bmargarina\b/, 'margarina oleo hidrogenado com sal'], [/\bmanteiga\b/, 'manteiga com sal'], [/\bleite\b(?!.*(condensado|coco|po))/, 'leite vaca integral'],
     [/\bcreme de leite\b/, 'creme leite'], [/\bleite condensado\b/, 'leite condensado'], [/\bsal\b/, 'sal grosso'],
@@ -88,11 +88,17 @@
     return melhor ? { id: melhor.id, nome: melhor.nome } : null;
   }
 
-  /* Liga os insumos que ainda não tentaram. Não mexe em quem já tem TACO, rótulo da embalagem,
+  /* Liga os insumos que ainda não tentaram e revê as ligações automáticas antigas. Não mexe em quem tem rótulo da embalagem,
    * escolha feita pelo cliente (tacoMatch 'manual') ou é embalagem. Devolve quantos mudaram. */
   function aplicar(insumos) {
     let n = 0;
     (insumos || []).forEach(i => {
+      /* ligação automática antiga que as regras de hoje não fariam (ex.: tilápia → pescada): refaz */
+      if (i.tacoMatch === 'automatica' && i.tacoId && !i.rotulo && i.tipo !== 'embalagem') {
+        const s = sugerir(i.nome);
+        if (!s || s.id !== i.tacoId) { i.tacoId = s ? s.id : null; i.tacoMatch = s ? 'automatica' : 'nenhuma'; n++; }
+        return;
+      }
       if (i.tacoAuto || i.tacoId || i.rotulo || i.tipo === 'embalagem' || i.tacoMatch === 'manual') return;
       i.tacoAuto = 1;
       const s = sugerir(i.nome);

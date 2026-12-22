@@ -2,7 +2,7 @@
 (function () {
   const { fmt, calc, store } = FT;
   const A = FT.app;
-  const { telas, aj, esc, n2, $, campoNum, grupo, seloStatus, corMargem, toast, confirmar, modal, ir, hoje } = A;
+  const { telas, aj, esc, n2, $, $$, campoNum, grupo, seloStatus, corMargem, toast, confirmar, modal, ir, hoje } = A;
 
   /* =================== INSUMOS (modal reutilizado no editor de ficha) =================== */
   const MATCH = {
@@ -31,7 +31,7 @@
     const usado = ins ? store.fichasQueUsam(ins.id).length : 0;
     const d = ins || { nome: nomeSugerido || '', tipo: 'ingrediente', categoria: '', unidade: 'kg', preco: null, gUn: null, tacoId: null };
     const cats = [...new Set(S.insumos.map(i => i.categoria).filter(Boolean))];
-    let salvo = null;
+    let salvo = null, tocouTaco = false;
     return modal({
       titulo: novo ? 'Novo insumo' : 'Editar insumo',
       corpo: `<div class="campos">
@@ -39,7 +39,9 @@
         <div class="campo largo"><label for="iTipo">Tipo</label>${aj('tipoInsumo')}<select class="input" id="iTipo"><option value="ingrediente" ${d.tipo !== 'embalagem' ? 'selected' : ''}>Ingrediente</option><option value="embalagem" ${d.tipo === 'embalagem' ? 'selected' : ''}>Embalagem</option></select></div>
         <div class="campo largo"><label for="iCat">Categoria</label><input class="input" id="iCat" list="iCats" value="${esc(d.categoria)}"><datalist id="iCats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
         <div class="campo largo"><label for="iUn">Comprado por</label>${aj('compradoPor')}<select class="input" id="iUn" ${usado ? 'disabled' : ''}>${[['kg', 'quilo (kg)'], ['L', 'litro (L)'], ['un', 'unidade (un)']].map(([v, n]) => `<option value="${v}" ${v === d.unidade ? 'selected' : ''}>${n}</option>`).join('')}</select>${usado ? '<span class="ajuda">Em uso em fichas: a unidade não pode mudar.</span>' : ''}</div>
-        <div class="campo largo"><label for="iPreco">Preço atual por unidade de compra</label>${aj('precoAtual')}${grupo(campoNum('id="iPreco"', d.preco), { pre: 'R$' })}<span class="ajuda">Atualizado sozinho a cada compra registrada.</span></div>
+        <div class="campo largo"><label for="iPreco">Preço atual por unidade de compra</label>${aj('precoAtual')}${grupo(campoNum('id="iPreco"', d.preco), { pre: 'R$' })}<span class="ajuda">Atualizado sozinho a cada compra registrada. Mudar aqui recalcula as fichas, mas não entra no histórico de compras.</span></div>
+        <div class="campo largo"><label for="iPacQtd">Vem em embalagem fechada? Nome e quanto vem</label>${aj('pacote')}<div class="pacote-campos"><input class="input" id="iPacNome" value="${esc(d.pacoteNome || '')}" placeholder="pacote, caixa…" aria-label="Nome da embalagem fechada">${grupo(campoNum('id="iPacQtd" aria-label="Quanto vem nela"', d.pacoteQtd), { suf: `<span id="iPacUn">${d.unidade}</span>` })}</div><span class="ajuda">Ex.: pacote com 50 un, caixa com 12 un, saco com 5 kg. Opcional.</span></div>
+        <div class="campo largo"><label for="iForn">Fornecedor de costume</label><select class="input" id="iForn"><option value="">Nenhum</option>${S.fornecedores.map(fo => `<option value="${fo.id}" ${fo.id === d.fornecedorId ? 'selected' : ''}>${esc(fo.nome)}</option>`).join('')}</select><span class="ajuda">Já vem escolhido ao registrar a compra deste insumo.</span></div>
         <div class="campo largo" id="iGunBox"><label for="iGun">Peso de 1 unidade</label>${aj('pesoUnidade')}${grupo(campoNum('id="iGun"', d.gUn), { suf: 'g' })}<span class="ajuda">Opcional, para a tabela nutricional.</span></div>
         <div class="campo todo"><label for="iTaco">Correspondência na TACO</label>${aj('taco')}<input class="input" id="iTacoBusca" type="search" placeholder="Buscar entre ${FT.TACO.lista.length} alimentos (ex.: salmão cru)" autocomplete="off" style="margin-bottom:.4rem"><select class="input" id="iTaco">${opcoesTaco(d.tacoId)}</select><span class="ajuda" id="iTacoAjuda">Escolha só se o alimento for o mesmo (cru ou cozido também conta). Na dúvida, deixe sem correspondência.</span></div>
         <div class="campo todo"><details class="de-onde rotulo-ins" id="iRot" ${d.rotulo ? 'open' : ''}><summary>🏷️ Ou use os valores do rótulo da embalagem${aj('rotulo')}</summary>
@@ -51,19 +53,26 @@
           </div></details></div>
       </div>`,
       acoes: [{ rotulo: 'Cancelar', valor: null }, { rotulo: novo ? 'Cadastrar' : 'Salvar', classe: 'btn-primario', valor: 'ok', submit: true }],
-      aoAbrir: dlg => { const ajusta = () => { $('#iGunBox', dlg).hidden = $('#iUn', dlg).value !== 'un'; }; $('#iUn', dlg).onchange = ajusta; ajusta();
+      aoAbrir: dlg => { const ajusta = () => { $('#iGunBox', dlg).hidden = $('#iUn', dlg).value !== 'un'; $('#iPacUn', dlg).textContent = $('#iUn', dlg).value; }; $('#iUn', dlg).onchange = ajusta; ajusta();
         const base = () => { $('#iRotPorcBox', dlg).hidden = $('#iRotBase', dlg).value === '100'; }; $('#iRotBase', dlg).onchange = base; base();
         const busca = $('#iTacoBusca', dlg), selT = $('#iTaco', dlg);
-        /* Sugestão automática enquanto digita o nome (só se o cliente ainda não escolheu na lista) */
+        /* Sugestão enquanto digita o nome: aparece como botão e só vale se a pessoa clicar. Nada é ligado sozinho. */
         let tocou = !novo && !['automatica', 'nenhuma'].includes(d.tacoMatch || 'nenhuma');
-        if (d.tacoMatch === 'automatica' && d.tacoId) selT.dataset.auto = String(d.tacoId);
-        selT.addEventListener('change', () => { tocou = true; });
+        selT.addEventListener('change', () => { tocou = true; tocouTaco = true; });
+        const ajudaT = $('#iTacoAjuda', dlg);
+        const tipoEmb = () => {
+          const emb = $('#iTipo', dlg).value === 'embalagem';
+          selT.disabled = emb; busca.disabled = emb;
+          if (emb) { selT.value = ''; ajudaT.textContent = 'Embalagem não entra na tabela nutricional.'; }
+        };
+        $('#iTipo', dlg).addEventListener('change', tipoEmb);
         $('#iNome', dlg).addEventListener('input', () => {
           if (tocou || !FT.tacoAuto || $('#iTipo', dlg).value === 'embalagem') return;
           const s = FT.tacoAuto.sugerir($('#iNome', dlg).value);
-          selT.innerHTML = opcoesTaco(s ? s.id : '', ''); busca.value = ''; selT.dataset.auto = s ? String(s.id) : '';
-          $('#iTacoAjuda', dlg).textContent = s ? `Sugestão automática: ${s.nome}. Confira e troque se não for o mesmo alimento.` : 'Nenhum alimento parecido na TACO. Você pode buscar acima ou usar o rótulo da embalagem.';
+          ajudaT.innerHTML = s ? `Parecido na TACO: <b>${esc(s.nome)}</b>. <button type="button" class="btn btn-claro btn-sm" id="iTacoUsar" data-id="${s.id}">Usar este</button> Só use se for o mesmo alimento.` : 'Nenhum alimento parecido na TACO. Você pode buscar acima, usar o rótulo da embalagem ou deixar sem correspondência.';
         });
+        ajudaT.addEventListener('click', e => { const b = e.target.closest('#iTacoUsar'); if (!b) return; selT.innerHTML = opcoesTaco(b.dataset.id, ''); selT.value = b.dataset.id; busca.value = ''; tocou = true; tocouTaco = true; ajudaT.textContent = 'Ligado à TACO. Você pode trocar na lista acima.'; });
+        tipoEmb();
         if (novo && d.nome) $('#iNome', dlg).dispatchEvent(new Event('input'));
         busca.oninput = () => { const atual = selT.value; selT.innerHTML = opcoesTaco(atual, busca.value); const n = selT.querySelectorAll('option[value]:not([value=""])').length; $('#iTacoAjuda', dlg).textContent = busca.value ? (n ? `${n} alimento${n === 1 ? '' : 's'} encontrado${n === 1 ? '' : 's'}. Escolha na lista abaixo.` : 'Nada encontrado. A TACO não tem todos os produtos (por exemplo cream cheese, alga nori e tilápia). Tente outra palavra ou deixe sem correspondência.') : 'Escolha só se o alimento for o mesmo (cru ou cozido também conta). Na dúvida, deixe sem correspondência.'; }; $('#iNome', dlg).focus(); },
       aoConfirmar: f => {
@@ -86,8 +95,13 @@
           nome, tipo: $('#iTipo', f).value, categoria: $('#iCat', f).value.trim(), unidade: usado ? d.unidade : $('#iUn', f).value, preco,
           gUn: fmt.parse($('#iGun', f).value) || null
         });
-        if (tacoNovo !== (d.tacoId || null)) { o.tacoId = tacoNovo; o.tacoMatch = !tacoNovo ? 'nenhuma' : String(tacoNovo) === $('#iTaco', f).dataset.auto ? 'automatica' : 'manual'; }
+        // embalagem nunca tem TACO; escolha feita pela pessoa (na lista ou no botão "Usar este") é dela
+        if (o.tipo === 'embalagem') { o.tacoId = null; o.tacoMatch = 'nenhuma'; }
+        else if (tacoNovo !== (d.tacoId || null) || (tocouTaco && tacoNovo)) { o.tacoId = tacoNovo; o.tacoMatch = tacoNovo ? 'manual' : 'nenhuma'; }
         else if (novo) { o.tacoId = null; o.tacoMatch = 'nenhuma'; }
+        const pac = fmt.parse($('#iPacQtd', f).value);
+        if (pac > 0) { o.pacoteQtd = pac; o.pacoteNome = $('#iPacNome', f).value.trim().slice(0, 30) || 'pacote'; } else { delete o.pacoteQtd; delete o.pacoteNome; }
+        if ($('#iForn', f).value) o.fornecedorId = $('#iForn', f).value; else delete o.fornecedorId;
         o.tacoAuto = 1;
         if (rotulo) o.rotulo = rotulo; else delete o.rotulo;
         store.upsert('insumos', o); salvo = o;
@@ -136,6 +150,25 @@
 
   /* =================== COMPRAS =================== */
   let ultimoImpacto = null;
+  /* Nota em digitação: data e fornecedor ficam para a próxima; cada linha é um item */
+  const linhaVazia = () => ({ ins: '', qtd: '', un: '', total: '' });
+  const nota = { data: null, forn: '', linhas: [linhaVazia()] };
+  const unidadesCompra = ins => ins ? [[ins.unidade, ins.unidade]].concat(ins.pacoteQtd > 0 ? [['pac', ins.pacoteNome || 'pacote']] : []) : [['', '—']];
+  const linhaNota = (S, l, i) => { const ins = store.insumo(l.ins); return `<div class="linha-nota" data-n="${i}">
+      <div><label for="cIns${i}">Insumo</label><select class="input" id="cIns${i}" data-cn="ins"><option value="">Escolha…</option>${S.insumos.slice().sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).map(x => `<option value="${x.id}" ${x.id === l.ins ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></div>
+      <div><label for="cQtd${i}">Quantidade${i === 0 ? aj('qtdComprada') : ''}</label><div class="qtd-un">${campoNum(`id="cQtd${i}" data-cn="qtd"`, l.qtd === '' ? null : fmt.parse(l.qtd))}<select class="input" data-cn="un" aria-label="Unidade da quantidade">${unidadesCompra(ins).map(([v, t]) => `<option value="${v}" ${v === l.un ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div></div>
+      <div><label for="cTotal${i}">Valor total pago${i === 0 ? aj('valorTotal') : ''}</label>${grupo(campoNum(`id="cTotal${i}" data-cn="total"`, l.total === '' ? null : fmt.parse(l.total)), { pre: 'R$' })}</div>
+      <button type="button" class="btn btn-fantasma btn-icone" data-rem-n="${i}" aria-label="Tirar este item da nota" ${nota.linhas.length < 2 ? 'hidden' : ''}>✕</button></div>`; };
+  /* Confere uma linha: preço por unidade de compra e se parece errado (o dobro ou a metade do preço atual) */
+  function conferirLinha(l) {
+    const ins = store.insumo(l.ins); const q = fmt.parse(l.qtd), tot = fmt.parse(l.total);
+    if (!ins || !(q > 0) || !(tot >= 0)) return null;
+    const qtd = l.un === 'pac' && ins.pacoteQtd > 0 ? q * ins.pacoteQtd : q;
+    const pu = tot / qtd; const ult = store.ultimaCompra(ins.id);
+    const ref = ins.preco > 0 ? ins.preco : ult && ult.precoUnit > 0 ? ult.precoUnit : null;
+    const razao = ref ? pu / ref : null;
+    return { ins, qtd, pacotes: qtd !== q ? q : null, valorTotal: tot, pu, ult, ref, estranho: razao != null && (razao >= 2 || razao <= 0.5), razao };
+  }
   let insumoHist = null;
   telas.insumos = () => telas.compras(['insumos']);
   telas.compras = (params) => {
@@ -149,20 +182,18 @@
         <section class="card"><div class="card-titulo"><h2>Registrar compra${aj('registrarCompra')}</h2><a class="btn btn-fantasma btn-sm" href="#/compras/cotacao">Só cotou? Registre em Cotação</a></div>
           ${!S.insumos.length ? '<p class="muted">Cadastre um insumo primeiro.</p>' : ''}
           <form id="fCompra" class="campos" novalidate>
-            <div class="campo"><label for="cData">Data</label><input class="input" type="date" id="cData" value="${hoje()}" max="${hoje()}"></div>
-            <div class="campo largo"><label for="cForn">Fornecedor</label><select class="input" id="cForn"><option value="">Sem fornecedor</option>${S.fornecedores.map(f => `<option value="${f.id}">${esc(f.nome)}</option>`).join('')}</select></div>
+            <div class="campo"><label for="cData">Data</label><input class="input" type="date" id="cData" value="${nota.data || hoje()}" max="${hoje()}"></div>
+            <div class="campo largo"><label for="cForn">Fornecedor</label><select class="input" id="cForn"><option value="">Sem fornecedor</option>${S.fornecedores.map(f => `<option value="${f.id}" ${f.id === nota.forn ? 'selected' : ''}>${esc(f.nome)}</option>`).join('')}</select></div>
             <div class="campo" style="justify-content:flex-end"><button type="button" class="btn btn-fantasma btn-sm" id="cNovoForn">+ Fornecedor</button></div>
-            <div class="campo largo"><label for="cIns">Insumo</label><select class="input" id="cIns" required><option value="">Escolha…</option>${S.insumos.slice().sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).map(i => `<option value="${i.id}">${esc(i.nome)}</option>`).join('')}</select></div>
-            <div class="campo" style="justify-content:flex-end"><button type="button" class="btn btn-fantasma btn-sm" id="cNovoIns">+ Insumo</button></div>
-            <div class="campo"></div>
-            <div class="campo largo"><label for="cQtd">Quantidade comprada</label>${aj('qtdComprada')}${grupo(campoNum('id="cQtd"', null), { suf: '<span id="cUn">kg</span>' })}</div>
-            <div class="campo largo"><label for="cTotal">Valor total pago</label>${aj('valorTotal')}${grupo(campoNum('id="cTotal"', null), { pre: 'R$' })}</div>
+            <div class="campo todo"><div class="linhas-nota" id="cLinhas">${nota.linhas.map((l, i) => linhaNota(S, l, i)).join('')}</div>
+              <div class="ferramentas" style="margin-top:.6rem"><button type="button" class="btn btn-claro btn-sm" id="cAddLinha">+ Outro item desta nota</button><button type="button" class="btn btn-fantasma btn-sm" id="cNovoIns">+ Cadastrar insumo</button></div>
+              <span class="ajuda">Data e fornecedor continuam escolhidos depois de registrar, para a próxima nota do mesmo dia.</span></div>
             <div class="campo todo"><div id="cPrevia" class="formula" hidden></div></div>
-            <div class="campo todo"><button class="btn btn-primario" type="submit">Registrar compra</button></div>
+            <div class="campo todo"><button class="btn btn-primario" type="submit" id="cEnviar">Registrar compra</button></div>
           </form>
         </section>
         <section class="card"><div class="card-titulo"><h2>Alertas de aumento${aj('alertasAumento')}</h2><span class="small muted">a partir de ${n2(S.cfg.alertaAumentoPct)}%</span></div>
-          ${al.length ? `<div class="lista-itens">${al.map(a => `<div class="item-linha alerta ${a.lido ? 'lido' : ''}"><div><div class="tit">${esc(a.insumo.nome)} <span class="cor-ruim">▲ ${fmt.pct(a.pct)}</span></div><div class="det">${fmt.brl(a.de)} → ${fmt.brl(a.para)} · ${fmt.data(a.data)}<br>Afeta: ${a.fichas.map(f => `<a href="#/fichas/${f.id}">${esc(f.nome)}</a>`).join(', ') || 'nenhuma ficha'}</div></div>${a.lido ? '' : `<div class="acoes"><button class="btn btn-claro btn-sm" data-lido="${a.compraId}">Visto</button></div>`}</div>`).join('')}</div>` : '<p class="muted small">Nenhum aumento acima do limite nas últimas compras.</p>'}
+          ${al.length ? `<div class="lista-itens">${al.map(a => `<div class="item-linha alerta ${a.lido ? 'lido' : ''}"><div><div class="tit">${esc(a.insumo.nome)} <span class="cor-ruim">▲ ${fmt.pct(a.pct)}</span>${a.tipo === 'periodo' ? ` <span class="small muted">em ${a.dias} dias</span>` : ''}</div><div class="det">${A.textoAlerta(a)}${(v => v && v.manual ? `<br>Preço em uso, digitado à mão: ${fmt.brl(v.para)} (${v.pct > 0 ? '+' : ''}${fmt.pct(v.pct)} contra a última compra)` : '')(store.variacao(a.insumo.id))}<br>Afeta: ${a.fichas.map(f => `<a href="#/fichas/${f.id}">${esc(f.nome)}</a>`).join(', ') || 'nenhuma ficha'}</div></div>${a.lido ? '' : `<div class="acoes"><button class="btn btn-claro btn-sm" data-lido="${a.compraId}">Visto</button></div>`}</div>`).join('')}</div>` : '<p class="muted small">Nenhum aumento acima do limite nas últimas compras, nem somando os últimos 30 dias.</p>'}
         </section>
       </div>
       <div id="impacto"></div>`;
@@ -170,12 +201,12 @@
     if (aba === 'lista') corpo = htmlLista(S);
     if (aba === 'cotacao') corpo = htmlCotacao(S);
     if (aba === 'insumos') {
-      corpo = `<div class="ferramentas"><button class="btn btn-primario btn-sm" id="novoInsumo">+ Novo insumo</button><span class="small muted">O preço de cada insumo é o da compra mais recente.</span></div>
-        <section class="card" style="padding:.6rem"><div class="tabela-wrap"><table class="tabela num"><thead><tr><th>Insumo</th><th>Categoria</th><th class="dir">Preço atual${aj('precoAtual')}</th><th class="dir">Última variação${aj('variacaoPreco')}</th><th>TACO${aj('correspondencia')}</th><th class="dir">Fichas</th><th></th></tr></thead><tbody>
+      corpo = `<div class="ferramentas"><button class="btn btn-primario btn-sm" id="novoInsumo">+ Novo insumo</button><span class="small muted">O preço é o da compra mais recente, ou o que você digitou depois dela.</span></div>
+        <section class="card" style="padding:.6rem"><div class="tabela-wrap"><table class="tabela num"><thead><tr><th>Insumo</th><th>Categoria</th><th class="dir">Preço atual${aj('precoAtual')}</th><th class="dir">Variação${aj('variacaoPreco')}</th><th>TACO${aj('correspondencia')}</th><th class="dir">Fichas</th><th></th></tr></thead><tbody>
         ${S.insumos.slice().sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).map(i => { const v = store.variacao(i.id); const n = store.fichasQueUsam(i.id).length; return `<tr>
           <td><b>${esc(i.nome)}</b>${i.tipo === 'embalagem' ? ' <span class="selo selo-azul">embalagem</span>' : ''}${i.demo ? ' <span class="selo selo-demo">demo</span>' : ''}</td><td>${esc(i.categoria || '—')}</td>
           <td class="dir">${fmt.brl(i.preco)}/${i.unidade}</td>
-          <td class="dir">${v ? `<span class="${v.pct > 0 ? 'cor-ruim' : v.pct < 0 ? 'cor-ok' : ''}">${v.pct > 0 ? '▲' : v.pct < 0 ? '▼' : ''} ${fmt.pct(v.pct)}</span>` : '<span class="muted">—</span>'}</td>
+          <td class="dir">${v ? `<span class="${v.pct > 0 ? 'cor-ruim' : v.pct < 0 ? 'cor-ok' : ''}">${v.pct > 0 ? '▲' : v.pct < 0 ? '▼' : ''} ${fmt.pct(v.pct)}</span><br><span class="tiny muted">${v.manual ? 'digitado à mão · última compra' : 'antes'} ${fmt.brl(v.de)}</span>` : '<span class="muted">—</span>'}</td>
           <td>${i.tipo === 'embalagem' ? '<span class="muted small">não se aplica</span>' : seloTaco(i)}</td><td class="dir">${n}</td>
           <td style="white-space:nowrap"><button class="btn btn-fantasma btn-sm" data-edit-ins="${i.id}">Editar</button><button class="btn btn-fantasma btn-sm" data-hist="${i.id}">Histórico</button><button class="btn btn-fantasma btn-icone" data-del-ins="${i.id}" aria-label="Excluir ${esc(i.nome)}">✕</button></td></tr>`; }).join('') || '<tr><td colspan="7" class="vazio">Nenhum insumo cadastrado.</td></tr>'}
         </tbody></table></div></section>`;
@@ -219,14 +250,12 @@
             const fo = await editarFornecedor();
             if (fo) { if (t.id === 'cNovoForn') { const s = $('#cForn', el); s.insertAdjacentHTML('beforeend', `<option value="${fo.id}">${esc(fo.nome)}</option>`); s.value = fo.id; } else A.render(); }
           }
-          if (t.id === 'cNovoIns') { const ins = await A.editarInsumo(); if (ins) { const s = $('#cIns', el); s.insertAdjacentHTML('beforeend', `<option value="${ins.id}">${esc(ins.nome)}</option>`); s.value = ins.id; s.dispatchEvent(new Event('change', { bubbles: true })); } }
+          if (t.id === 'cNovoIns') { const ins = await A.editarInsumo(); if (ins) { const ss = $$('[data-cn="ins"]', el); ss.forEach(x => x.insertAdjacentHTML('beforeend', `<option value="${ins.id}">${esc(ins.nome)}</option>`)); const s = ss[ss.length - 1]; s.value = ins.id; s.dispatchEvent(new Event('change', { bubbles: true })); } }
           if (t.dataset.editForn) { if (await editarFornecedor(store.fornecedor(t.dataset.editForn))) A.render(); }
           if (t.dataset.delForn) { const fo = store.fornecedor(t.dataset.delForn); if (await confirmar('Excluir fornecedor?', `<b>${esc(fo.nome)}</b> será removido. As compras continuam no histórico, sem fornecedor.`, 'Excluir', 'btn-perigo')) { S.compras.forEach(c => { if (c.fornecedorId === fo.id) c.fornecedorId = null; }); store.remove('fornecedores', fo.id); A.render(); } }
           if (t.dataset.delCompra) {
-            if (await confirmar('Excluir compra?', 'O preço do insumo volta a ser o da compra anterior mais recente.', 'Excluir', 'btn-perigo')) {
-              const c = S.compras.find(x => x.id === t.dataset.delCompra); S.compras = S.compras.filter(x => x.id !== c.id);
-              const h = store.historico(c.insumoId); if (h.length) store.insumo(c.insumoId).preco = h[h.length - 1].precoUnit;
-              store.save(); A.render();
+            if (await confirmar('Excluir compra?', 'Ela sai do histórico. Se o preço em uso for o desta compra, volta a valer o da compra anterior.', 'Excluir', 'btn-perigo')) {
+              store.excluirCompra(t.dataset.delCompra); A.render();
             }
           }
         });
@@ -237,29 +266,65 @@
           $('#hIns', el).onchange = e => { insumoHist = e.target.value; A.render(); };
         }
         if (aba === 'registrar') {
-          const form = $('#fCompra', el);
+          const form = $('#fCompra', el); if (!form) return;
+          const lerLinhas = () => { nota.data = $('#cData', el).value; nota.forn = $('#cForn', el).value;
+            $$('[data-n]', el).forEach(div => { const l = nota.linhas[+div.dataset.n]; if (!l) return; l.ins = $('[data-cn="ins"]', div).value; l.qtd = $('[data-cn="qtd"]', div).value; l.un = $('[data-cn="un"]', div).value; l.total = $('[data-cn="total"]', div).value; }); };
+          const redesenharLinhas = () => { $('#cLinhas', el).innerHTML = nota.linhas.map((l, i) => linhaNota(S, l, i)).join(''); previa(); };
           const previa = () => {
-            const ins = store.insumo($('#cIns', el).value); $('#cUn', el).textContent = ins ? ins.unidade : 'kg';
-            const q = fmt.parse($('#cQtd', el).value), tot = fmt.parse($('#cTotal', el).value);
-            const p = $('#cPrevia', el);
-            if (!ins || !(q > 0) || !(tot >= 0)) { p.hidden = true; return; }
-            const pu = tot / q; const v = ins.preco > 0 ? pu / ins.preco - 1 : null;
+            const p = $('#cPrevia', el), lim = S.cfg.alertaAumentoPct / 100;
+            const ok = nota.linhas.map(conferirLinha).filter(Boolean);
+            const n = nota.linhas.filter(l => l.ins || l.qtd || l.total).length;
+            $('#cEnviar', el).textContent = n > 1 ? `Registrar nota (${n} itens)` : 'Registrar compra';
+            if (!ok.length) { p.hidden = true; return; }
             p.hidden = false;
-            p.innerHTML = `Preço por ${ins.unidade}: <b>${fmt.brl(pu)}</b> · atual ${fmt.brl(ins.preco)}${v != null ? ` · <b class="${v > 0 ? 'cor-ruim' : 'cor-ok'}">${v > 0 ? '▲' : '▼'} ${fmt.pct(v)}</b>` : ''}<br><span class="small">${store.fichasQueUsam(ins.id).length} ficha(s) serão recalculadas. Fórmula: preço unitário = valor total ÷ quantidade.</span>`;
+            p.innerHTML = ok.map(c => { const v = c.ult && c.ult.precoUnit > 0 ? c.pu / c.ult.precoUnit - 1 : null;
+              return `<div><b>${esc(c.ins.nome)}</b>: ${c.pacotes ? `${n2(c.pacotes)} ${esc((nm => c.pacotes === 1 || /[sz]$/.test(nm) ? nm : nm.replace(/(\S+)/, '$1s'))(c.ins.pacoteNome || 'pacote'))} = ${n2(c.qtd)} ${c.ins.unidade} · ` : ''}${fmt.brl(c.pu)}/${c.ins.unidade}${v != null ? ` · última compra ${fmt.brl(c.ult.precoUnit)} · <b class="${v > 0 ? 'cor-ruim' : v < 0 ? 'cor-ok' : ''}">${v > 0 ? '▲' : v < 0 ? '▼' : ''} ${fmt.pct(v)}</b>` : ' · primeira compra registrada'}${v != null && v >= lim ? ' (acima do limite de alerta)' : ''}
+                ${c.estranho ? `<br><span class="previa-alerta">⚠ ${c.razao >= 2 ? `${fmt.num(c.razao, 1)} vezes o preço atual` : `${fmt.pct(1 - c.razao, 0)} abaixo do preço atual`} (${fmt.brl(c.ref)}/${c.ins.unidade}). Confira a quantidade, a unidade e o valor total.</span>` : ''}</div>`; }).join('')
+              + `<span class="small">Fórmula: preço por unidade de compra = valor total ÷ quantidade${ok.some(c => c.ins.pacoteQtd > 0) ? ' (em pacotes: quantidade × o que vem no pacote)' : ''}.</span>`;
           };
-          form.addEventListener('input', previa); form.addEventListener('change', previa);
-          if (ultimoImpacto) { mostrarImpacto($('#impacto', el), ultimoImpacto); ultimoImpacto = null; }
-          form.addEventListener('submit', e => {
-            e.preventDefault();
-            const insumoId = $('#cIns', el).value, qtd = fmt.parse($('#cQtd', el).value), valorTotal = fmt.parse($('#cTotal', el).value), data = $('#cData', el).value || hoje();
-            if (!insumoId) { $('#cIns', el).focus(); toast('Escolha o insumo.', 'aviso'); return; }
-            if (!(qtd > 0)) { $('#cQtd', el).focus(); toast('Informe a quantidade comprada.', 'aviso'); return; }
-            if (!(valorTotal >= 0)) { $('#cTotal', el).focus(); toast('Informe o valor total pago.', 'aviso'); return; }
-            const r = store.registrarCompra({ data, insumoId, fornecedorId: $('#cForn', el).value || null, qtd, valorTotal });
-            const ins = store.insumo(insumoId);
-            if (r.pct != null && r.pct >= S.cfg.alertaAumentoPct / 100) toast(`⚠️ ${esc(ins.nome)} subiu ${fmt.pct(r.pct)}. ${r.impacto.length} ficha(s) recalculada(s).`, 'aviso');
-            else toast(`Compra registrada. ${r.impacto.length} ficha(s) recalculada(s).`);
-            ultimoImpacto = r; A.render();
+          form.addEventListener('input', () => { lerLinhas(); previa(); });
+          form.addEventListener('change', e => {
+            lerLinhas();
+            const t = e.target;
+            if (t.dataset.cn === 'ins') { const ins = store.insumo(t.value); const l = nota.linhas[+t.closest('[data-n]').dataset.n]; l.un = ins ? ins.unidade : '';
+              if (ins && ins.fornecedorId && !nota.forn && store.fornecedor(ins.fornecedorId)) { nota.forn = ins.fornecedorId; $('#cForn', el).value = ins.fornecedorId; }
+              redesenharLinhas(); const q = $(`[data-n="${t.closest('[data-n]').dataset.n}"] [data-cn="qtd"]`, el); if (q) q.focus(); return; }
+            previa();
+          });
+          previa();
+          el.addEventListener('click', e => {
+            const t = e.target.closest('button'); if (!t) return;
+            if (t.id === 'cAddLinha') { lerLinhas(); nota.linhas.push(linhaVazia()); redesenharLinhas(); const s2 = $$('[data-cn="ins"]', el); s2[s2.length - 1].focus(); }
+            if (t.dataset.remN != null) { lerLinhas(); nota.linhas.splice(+t.dataset.remN, 1); if (!nota.linhas.length) nota.linhas.push(linhaVazia()); redesenharLinhas(); }
+          });
+          if (ultimoImpacto) { const box = $('#impacto', el); ultimoImpacto.forEach(r => { const d = document.createElement('div'); box.appendChild(d); mostrarImpacto(d, r); }); ultimoImpacto = null; }
+          form.addEventListener('submit', async e => {
+            e.preventDefault(); lerLinhas();
+            const data = nota.data || hoje(), fornecedorId = nota.forn || null;
+            const usadas = nota.linhas.map((l, i) => ({ l, i })).filter(x => x.l.ins || x.l.qtd || x.l.total);
+            if (!usadas.length) { $('[data-cn="ins"]', el).focus(); toast('Escolha o insumo.', 'aviso'); return; }
+            const conf = [];
+            for (const { l, i } of usadas) {
+              const div = $(`[data-n="${i}"]`, el);
+              if (!l.ins) { $('[data-cn="ins"]', div).focus(); toast('Escolha o insumo.', 'aviso'); return; }
+              if (!(fmt.parse(l.qtd) > 0)) { $('[data-cn="qtd"]', div).focus(); toast('Informe a quantidade comprada.', 'aviso'); return; }
+              if (!(fmt.parse(l.total) >= 0)) { $('[data-cn="total"]', div).focus(); toast('Informe o valor total pago.', 'aviso'); return; }
+              conf.push(conferirLinha(l));
+            }
+            const estranhos = conf.filter(c => c.estranho);
+            if (estranhos.length && !(await confirmar('Confira o preço', `${estranhos.map(c => `<b>${esc(c.ins.nome)}</b>: ${fmt.brl(c.pu)}/${c.ins.unidade}, ${c.razao >= 2 ? `${fmt.num(c.razao, 1)} vezes` : `${fmt.pct(1 - c.razao, 0)} abaixo d`}o preço atual (${fmt.brl(c.ref)}/${c.ins.unidade}).`).join('<br>')}<br><br>Pode ser a quantidade digitada em gramas, um pacote contado como unidade ou um zero a mais no valor. Se estiver certo, registre assim mesmo.`, 'Registrar assim mesmo', 'btn-primario'))) return;
+            const lim = S.cfg.alertaAumentoPct / 100;
+            const rs = conf.map(c => store.registrarCompra({ data, insumoId: c.ins.id, fornecedorId, qtd: c.qtd, valorTotal: c.valorTotal }));
+            rs.forEach(r => {
+              const ins = store.insumo(r.compra.insumoId), per = r.maisRecente ? store.variacaoPeriodo(ins.id) : null;
+              if (r.pct != null && r.pct >= lim) toast(`⚠️ ${esc(ins.nome)} subiu ${fmt.pct(r.pct)}. ${r.impacto.length} ficha(s) recalculada(s).`, 'aviso');
+              else if (per && per.pct >= lim && per.compras > 1) toast(`⚠️ ${esc(ins.nome)}: ${r.pct != null ? (r.pct >= 0 ? '+' : '') + fmt.pct(r.pct) + ' nesta compra, mas ' : ''}▲ ${fmt.pct(per.pct)} em ${per.dias} dias (desde ${fmt.brl(per.de)}).`, 'aviso');
+              else if (!r.maisRecente) toast(`${esc(ins.nome)}: compra registrada no histórico. O preço em uso não mudou, porque já existe uma compra mais recente.`);
+            });
+            const fichas = new Set(); rs.forEach(r => r.impacto.forEach(x => fichas.add(x.ficha.id)));
+            toast(rs.length > 1 ? `Nota registrada: ${rs.length} itens. ${fichas.size} ficha(s) recalculada(s).` : `Compra registrada. ${fichas.size} ficha(s) recalculada(s).`);
+            nota.linhas = [linhaVazia()];
+            ultimoImpacto = rs; A.render();
           });
         }
       }
@@ -268,6 +333,9 @@
 
   /* =================== LISTA DE COMPRAS E COTAÇÃO =================== */
   const qtdTxt = (v, u) => u === 'un' ? fmt.num(Math.ceil(v - 1e-9), 0) + ' un' : fmt.num(Math.ceil(v * 100 - 1e-9) / 100, 2) + ' ' + u;
+  const plural = (n, nome) => n === 1 ? nome : /[sz]$/.test(nome) ? nome : nome.replace(/(\S+)/, '$1s');
+  /* "14 pacotes (700 un)" quando o insumo vem em embalagem fechada */
+  const comprarTxt = i => i.pacotes ? `${fmt.num(i.pacotes, 0)} ${esc(plural(i.pacotes, i.ins.pacoteNome || 'pacote'))} (${qtdTxt(i.comprar, i.ins.unidade)})` : qtdTxt(i.comprar, i.ins.unidade);
   const ordenar = l => l.slice().sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   function linkWhats(tel, msg) {
     let d = String(tel || '').replace(/\D/g, '');
@@ -282,7 +350,7 @@
   }
   function mensagem(fo, itens, tipo) {
     return `Olá${fo ? ', ' + fo.nome : ''}! ${tipo === 'cotacao' ? 'Pode me passar o preço atual destes itens?' : 'Gostaria de fazer este pedido:'}\n\n` +
-      itens.map(i => `• ${i.ins.nome}: ${qtdTxt(i.comprar, i.ins.unidade)}`).join('\n') + '\n\nObrigado!';
+      itens.map(i => `• ${i.ins.nome}: ${i.pacotes ? `${i.pacotes} ${plural(i.pacotes, i.ins.pacoteNome || 'pacote')} (${qtdTxt(i.comprar, i.ins.unidade)})` : qtdTxt(i.comprar, i.ins.unidade)}`).join('\n') + '\n\nObrigado!';
   }
   /* No celular, cada linha vira um bloco com o nome da coluna acima do valor */
   function rotular(root) {
@@ -298,11 +366,11 @@
       <section class="card nao-imprimir"><div class="card-titulo"><h2>Quanto você espera vender${aj('listaPeriodo')}</h2></div>
         <div class="campos">
           <div class="campo largo"><label for="lPer">Período</label><select class="input" id="lPer">${[['semana', 'Próximos 7 dias'], ['quinzena', 'Próximos 15 dias'], ['mes', 'Próximos 30 dias']].map(([v, n]) => `<option value="${v}" ${p.periodo === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-          <div class="campo largo"><label for="lDlv">Vendas pelo delivery</label>${grupo(campoNum('id="lDlv"', p.deliveryPct), { suf: '%' })}<span class="ajuda">Para contar as embalagens de entrega.</span></div>
+          <div class="campo largo"><label for="lDlv">Vendas pelo delivery</label>${grupo(campoNum('id="lDlv"', p.deliveryPct), { suf: '%' })}<span class="ajuda">${p.dlvManual ? `Mudado só nesta lista. Na Configuração está ${n2(S.cfg.mixDeliveryPct)}%. <button type="button" class="btn btn-fantasma btn-sm" id="lDlvCfg">Usar o da Configuração</button>` : 'O mesmo da Configuração. Mude aqui só se esta semana for diferente.'}</span></div>
         </div>
-        <p class="small muted" style="margin:.8rem 0 .4rem">Já vem preenchido com a média de vendas do mês de cada ficha. Conte também os pratos vendidos dentro de combos.</p>
+        <p class="small muted" style="margin:.8rem 0 .4rem">Já vem preenchido com a média de vendas do mês de cada ficha e combo. Cada combo conta os pratos e as embalagens dele.</p>
         <div class="tabela-wrap"><table class="tabela num tabela-empilhada"><thead><tr><th>Prato</th><th class="dir">Média no mês</th><th class="dir">Porções no período</th></tr></thead><tbody>
-          ${fichas.map(f => `<tr><td>${esc(f.nome)}</td><td class="dir">${f.vendasMes ? fmt.num(f.vendasMes, 0) : '—'}</td><td class="dir" style="width:9rem">${campoNum(`data-porc="${f.id}" aria-label="Porções de ${esc(f.nome)} no período"`, store.porcoesPrevistas(f))}</td></tr>`).join('')}
+          ${fichas.concat(ordenar(S.combos).map(c => Object.assign(Object.create(c), { combo: true }))).map(f => `<tr><td>${esc(f.nome)}${f.combo ? ' <span class="selo selo-azul">combo</span>' : ''}</td><td class="dir">${f.vendasMes ? fmt.num(f.vendasMes, 0) : '—'}</td><td class="dir" style="width:9rem">${campoNum(`data-porc="${f.id}" aria-label="Porções de ${esc(f.nome)} no período"`, store.porcoesPrevistas(f))}</td></tr>`).join('')}
         </tbody></table></div>
         <div class="ferramentas" style="margin-top:.6rem"><button type="button" class="btn btn-claro btn-sm" id="lMedia">Voltar para a média de vendas</button></div>
       </section>
@@ -313,7 +381,7 @@
     const L = store.listaCompras();
     if (!L.itens.length) { box.innerHTML = '<section class="card vazio">Informe quantas porções espera vender para ver a lista.</section>'; return; }
     const grupos = {};
-    L.itens.forEach(i => { const k = i.melhor ? i.melhor.fornecedorId : 'sem'; (grupos[k] = grupos[k] || []).push(i); });
+    L.itens.forEach(i => { const k = i.fornecedorId || 'sem'; (grupos[k] = grupos[k] || []).push(i); });
     const ordem = Object.keys(grupos).sort((a, b) => (a === 'sem') - (b === 'sem') || ((store.fornecedor(a) || {}).nome || '').localeCompare((store.fornecedor(b) || {}).nome || '', 'pt-BR'));
     setTimeout(() => rotular(box), 0);
     box.innerHTML = `<section class="card"><div class="so-impressao cab-impressao"><b>${esc(store.get().cfg.negocio || 'Lista de compras')}</b> · Lista de compras · próximos ${L.dias} dias · ${fmt.data(hoje())}</div><div class="card-titulo"><h2>O que comprar${aj('listaComprar')}</h2><span class="small muted">próximos ${L.dias} dias</span></div>
@@ -322,7 +390,7 @@
         <div><dt>Itens a comprar</dt><dd>${L.itens.filter(i => i.comprar > 0).length} de ${L.itens.length}</dd></div>
         <div><dt>Economia pelo melhor preço</dt><dd class="cor-ok">${fmt.brl(L.economia)}</dd></div>
       </dl>
-      ${ordem.map(k => { const fo = store.fornecedor(k), its = grupos[k], comprar = its.filter(i => i.comprar > 0), sub = its.reduce((s, i) => s + i.custo, 0);
+      ${ordem.map(k => { const fo = store.fornecedor(k), its = grupos[k], comprar = its.filter(i => i.comprar > 0), sub = Math.round(its.reduce((s, i) => s + i.custo, 0) * 100) / 100;
         const wa = fo && comprar.length ? linkWhats(fo.telefone, mensagem(fo, comprar, 'pedido')) : null;
         return `<div class="grupo-compra">
         <div class="grupo-compra-topo"><div><b>${fo ? esc(fo.nome) : 'Sem fornecedor com preço registrado'}</b><span class="small muted"> · ${fmt.brl(sub)}</span></div>
@@ -331,15 +399,18 @@
         ${its.map(i => `<tr class="${i.comprar > 0 ? '' : 'linha-ok'}"><td><b>${esc(i.ins.nome)}</b>${i.ins.tipo === 'embalagem' ? ' <span class="selo selo-azul">embalagem</span>' : ''}</td>
           <td class="dir">${qtdTxt(i.precisa, i.ins.unidade)}</td>
           <td class="dir" style="width:8.5rem">${grupo(campoNum(`data-est="${i.ins.id}" aria-label="Estoque de ${esc(i.ins.nome)}"`, i.estoque || null), { suf: i.ins.unidade })}</td>
-          <td class="dir"><b>${i.comprar > 0 ? qtdTxt(i.comprar, i.ins.unidade) : '<span class="cor-ok">tem o suficiente</span>'}</b></td>
-          <td class="dir">${fmt.brl(i.preco)}/${i.ins.unidade}${i.melhor ? '' : '<br><span class="tiny muted">preço atual</span>'}</td>
+          <td class="dir"><b>${i.comprar > 0 ? comprarTxt(i) : '<span class="cor-ok">tem o suficiente</span>'}</b></td>
+          <td class="dir">${fmt.brl(i.preco)}/${i.ins.unidade}${i.melhor ? '' : `<br><span class="tiny muted">preço atual${i.fornecedorId ? ' · fornecedor de costume' : ''}</span>`}</td>
           <td class="dir">${fmt.brl(i.custo)}</td></tr>`).join('')}
         </tbody></table></div></div>`; }).join('')}
       <details class="formulas" style="margin-top:1rem"><summary>Como a lista é calculada</summary><div class="formula" style="margin-top:.5rem"><ul>
         <li><code>Ingrediente</code> = porções ÷ rendimento da ficha × quantidade líquida ÷ (1 − perda)</li>
-        <li><code>Embalagem</code> = porções × quantidade × parte das vendas no canal (delivery ${n2(store.planoCompras().deliveryPct)}%)</li>
-        <li><code>Comprar</code> = precisa − já tem. Itens em unidade são arredondados para cima.</li>
-        <li><code>Fornecedor sugerido</code> = o de menor preço na última compra ou cotação de cada um. Sem isso, usa o preço atual do insumo.</li>
+        <li><code>Embalagem 1 por prato</code> = porções × quantidade × parte das vendas no canal (delivery ${n2(store.planoCompras().deliveryPct)}%)</li>
+        <li><code>Embalagem 1 por pedido</code> (sacola, kit) = o mesmo ÷ ${n2(store.get().cfg.itensPorPedido)} itens por pedido</li>
+        <li><code>Combo</code> = os pratos dele × quantidade no combo, mais as embalagens do combo (as de 1 por pedido entram uma vez por combo)</li>
+        <li><code>Comprar</code> = precisa − já tem. Itens em unidade são arredondados para cima; com embalagem fechada (pacote, caixa), em pacotes inteiros.</li>
+        <li><code>Custo</code> = comprar × preço, em centavos. Os totais somam os valores de cada linha.</li>
+        <li><code>Fornecedor sugerido</code> = o de menor preço na última compra ou cotação de cada um. Sem isso, o fornecedor de costume do insumo e o preço atual.</li>
       </ul></div></details>
     </section>`;
   }
@@ -357,13 +428,14 @@
       const t = e.target;
       if (t.dataset.porc) { const v = fmt.parse(t.value); if (v >= 0) p.qtd[t.dataset.porc] = v; else delete p.qtd[t.dataset.porc]; store.save(); redesenhar(); }
       if (t.dataset.est) { const v = fmt.parse(t.value); if (v > 0) p.estoque[t.dataset.est] = v; else delete p.estoque[t.dataset.est]; store.save(); redesenhar(); }
-      if (t.id === 'lDlv') { const v = fmt.parse(t.value); p.deliveryPct = v >= 0 ? Math.min(v, 100) : 50; store.save(); redesenhar(); }
+      if (t.id === 'lDlv') { const v = fmt.parse(t.value); if (v >= 0) { p.deliveryPct = Math.min(v, 100); p.dlvManual = true; } else p.dlvManual = false; store.save(); A.render(); }
       if (t.id === 'lPer') { p.periodo = t.value; p.qtd = {}; store.save(); A.render(); }
     });
     el.addEventListener('click', e => {
       const t = e.target.closest('button'); if (!t) return;
       if (t.id === 'lMedia') { p.qtd = {}; store.save(); A.render(); }
-      if (t.dataset.copiar) { const fo = store.fornecedor(t.dataset.copiar); const its = store.listaCompras().itens.filter(i => (i.melhor ? i.melhor.fornecedorId : 'sem') === t.dataset.copiar && i.comprar > 0); copiar(mensagem(fo, its, 'pedido')); }
+      if (t.id === 'lDlvCfg') { p.dlvManual = false; store.save(); A.render(); }
+      if (t.dataset.copiar) { const fo = store.fornecedor(t.dataset.copiar); const its = store.listaCompras().itens.filter(i => (i.fornecedorId || 'sem') === t.dataset.copiar && i.comprar > 0); copiar(mensagem(fo, its, 'pedido')); }
     });
   }
 
@@ -514,7 +586,9 @@
 
   function mostrarImpacto(el, r) {
     const ins = store.insumo(r.compra.insumoId);
-    el.innerHTML = `<section class="card"><div class="card-titulo"><h2>Impacto da compra de ${esc(ins.nome)}</h2><span class="small">${fmt.brl(r.precoAnterior)} → <b>${fmt.brl(r.precoNovo)}</b>/${ins.unidade}${r.pct != null ? ` · <b class="${r.pct > 0 ? 'cor-ruim' : 'cor-ok'}">${r.pct > 0 ? '▲' : '▼'} ${fmt.pct(r.pct)}</b>` : ''}</span></div>
+    if (!r.maisRecente) { el.innerHTML = `<section class="card"><div class="card-titulo"><h2>Compra antiga de ${esc(ins.nome)}</h2></div><p class="small" style="margin:0">Entrou no histórico com a data de ${fmt.data(r.compra.data)}. Já existe uma compra mais recente, então o preço em uso continua ${fmt.brl(r.precoNovo)}/${ins.unidade} e nenhuma ficha mudou.</p></section>`; return; }
+    el.innerHTML = `<section class="card"><div class="card-titulo"><h2>Impacto da compra de ${esc(ins.nome)}</h2><span class="small">${r.pct != null ? `última compra ${fmt.brl(r.anterior.precoUnit)} → <b>${fmt.brl(r.precoNovo)}</b>/${ins.unidade} · <b class="${r.pct > 0 ? 'cor-ruim' : r.pct < 0 ? 'cor-ok' : ''}">${r.pct > 0 ? '▲' : r.pct < 0 ? '▼' : ''} ${fmt.pct(r.pct)}</b>` : `primeira compra registrada: <b>${fmt.brl(r.precoNovo)}</b>/${ins.unidade}`}</span></div>
+      ${r.eraManual || (r.pct == null && r.precoAnterior > 0) ? `<p class="small muted" style="margin:-.4rem 0 .7rem">Antes desta compra, as fichas usavam ${fmt.brl(r.precoAnterior)}/${ins.unidade}, digitado à mão. O “antes” da tabela usa esse valor.</p>` : ''}
       ${r.impacto.length ? `<div class="tabela-wrap"><table class="tabela num"><thead><tr><th>Ficha</th><th class="dir">Custo antes</th><th class="dir">Custo agora</th><th class="dir">Margem salão</th><th class="dir">Margem delivery</th><th></th></tr></thead><tbody>
       ${r.impacto.map(x => `<tr><td><b>${esc(x.ficha.nome)}</b></td><td class="dir">${fmt.brl(x.antes.salao.cmv)}</td><td class="dir">${fmt.brl(x.depois.salao.cmv)}</td>
         <td class="dir">${fmt.pct(x.antes.salao.margem)} → <b class="${corMargem(x.depois.salao)}">${fmt.pct(x.depois.salao.margem)}</b></td>
@@ -541,7 +615,9 @@
               ${num('diasMes', 'Dias de funcionamento', { suf: 'por mês' })}
               ${num('ticketMedio', 'Ticket médio', { pre: 'R$' })}
               ${num('mixDeliveryPct', 'Vendas no delivery', { suf: '%' })}
-            </div></section>
+            </div>
+            <div id="fatFichas" aria-live="polite"></div>
+            <p class="small muted" style="margin:.8rem 0 0">Impostos, taxas, frete e o peso das despesas fixas nas fichas ficam em <a href="#/config">Configurações</a>. Preços e custos vêm das suas fichas.</p></section>
           <section class="card kpi destaque" id="peRes" aria-live="polite"></section>
         </div>
       </div>
@@ -554,7 +630,16 @@
             ${grupo(campoNum('data-d="valor" aria-label="Valor mensal"', d.valor), { pre: 'R$' })}
             <button class="btn btn-fantasma btn-icone" data-rem="${i}" aria-label="Remover despesa">✕</button></div>`).join('') || '<p class="muted small">Nenhuma despesa cadastrada.</p>';
         };
+        /* Faturamento que as vendas das fichas indicam, para conferir o que foi digitado */
+        const conferirFat = () => {
+          const fe = store.faturamentoEstimado(), box = $('#fatFichas', el); if (!box) return;
+          if (!fe.com) { box.innerHTML = ''; return; }
+          const dif = c.faturamentoMedio > 0 ? c.faturamentoMedio / fe.valor - 1 : null;
+          box.innerHTML = `<p class="small" style="margin:.8rem 0 0">Pelas vendas por mês das fichas${S.combos.some(x => x.vendasMes > 0) ? ' e combos' : ''}: <b>${fmt.brl(fe.valor)}</b> por mês${fe.sem ? ` (${fe.sem} ficha${fe.sem === 1 ? '' : 's'} sem vendas cadastradas ficam de fora)` : ''}.${aj('faturamentoFichas')}</p>`
+            + (dif != null && Math.abs(dif) > 0.2 ? `<div class="aviso-linha" style="margin-top:.5rem">O faturamento informado está <b>${fmt.pct(Math.abs(dif), 0)} ${dif < 0 ? 'abaixo' : 'acima'}</b> do que as fichas indicam. Confira um dos dois: o peso das despesas fixas e a margem de segurança dependem dele.<div class="ferramentas" style="margin-top:.5rem"><button type="button" class="btn btn-claro btn-sm" id="usarFatFichas">Usar ${fmt.brl(fe.valor)}</button></div></div>` : '');
+        };
         const resultado = () => {
+          conferirFat();
           const pe = store.equilibrio();
           $('#totDesp', el).textContent = fmt.brl(pe.despesas);
           const seg = c.faturamentoMedio > 0 && pe.valido ? (c.faturamentoMedio - pe.mensal) / c.faturamentoMedio : null;
@@ -563,18 +648,20 @@
             <span class="sub">${pe.valido ? `${pe.diario != null ? fmt.brl(pe.diario) + ' por dia' : ''}${pe.pedidos != null ? ` · ${fmt.num(Math.ceil(pe.pedidos), 0)} pedidos no mês (${fmt.num(pe.pedidosDia, 1)} por dia)` : ''}` : 'Cadastre fichas com preço para saber a margem de contribuição.'}</span>
             ${seg != null ? `<span class="sub" style="margin-top:.4rem">Margem de segurança: <b style="color:#fff">${fmt.pct(seg)}</b> ${seg >= 0 ? 'acima do equilíbrio' : 'abaixo do equilíbrio'} com o faturamento médio informado.</span>` : ''}`;
           const usar = pe.opSugerido;
+          const colunas = [[pe.mcSalao, pe.margemSalao], [pe.mcDelivery, pe.margemDelivery], [pe.mcPct, pe.margem]];
+          const lin = (rot, fn, forte) => `<tr><td>${forte ? `<b>${rot}</b>` : rot}</td>${colunas.map(x => `<td class="dir">${forte ? '<b>' : ''}${x[0] == null ? '—' : fn(x)}${forte ? '</b>' : ''}</td>`).join('')}</tr>`;
           $('#peDet', el).innerHTML = `<div class="card-titulo"><h2>Como chegamos a esse número</h2></div>
-            <div class="grade g4">
-              <div class="metrica"><span class="rot">Despesas fixas</span><span class="val">${fmt.brl(pe.despesas)}</span></div>
-              <div class="metrica"><span class="rot">Margem de contribuição no salão${aj('rMc')}</span><span class="val">${fmt.pct(pe.mcSalao)}</span></div>
-              <div class="metrica"><span class="rot">Margem de contribuição no delivery</span><span class="val">${fmt.pct(pe.mcDelivery)}</span></div>
-              <div class="metrica"><span class="rot">Média pelo mix (${n2(c.mixDeliveryPct)}% delivery)</span><span class="val">${fmt.pct(pe.mcPct)}</span></div>
-            </div>
+            <p class="small" style="margin:0 0 .8rem">Aqui usamos a margem <b>antes</b> das despesas fixas, porque são elas que queremos pagar. O Painel mostra a margem <b>depois</b> delas. As duas saem das mesmas fichas:</p>
+            <div class="tabela-wrap"><table class="tabela num"><thead><tr><th>De cada venda, em média</th><th class="dir">Salão</th><th class="dir">Delivery</th><th class="dir">Juntos (${n2(c.mixDeliveryPct)}% delivery)</th></tr></thead><tbody>
+              ${lin(`Sobra antes das despesas fixas (margem de contribuição)${aj('rMc')}`, x => fmt.pct(x[0]), true)}
+              ${lin('Menos: despesas fixas nas fichas', () => '− ' + fmt.pct(c.custoOperacionalPct / 100))}
+              ${lin('Margem média, a mesma do Painel', x => fmt.pct(x[1]))}
+            </tbody></table></div>
+            <p class="small" style="margin:.8rem 0 0"><b>Conta:</b> despesas de ${fmt.brl(pe.despesas)} ÷ ${fmt.pct(pe.mcPct, 2)} = <b>${pe.valido ? fmt.brl(pe.mensal) : '—'}</b> por mês. A porcentagem aparece com 2 casas, mas a conta usa o valor inteiro, sem arredondar.</p>
             <div class="formula" style="margin-top:1rem"><ul>
               <li><code>Margem de contribuição</code> de cada ficha = (preço − ingredientes − embalagens − frete − impostos − taxa do canal) ÷ preço. As despesas fixas não entram aqui, porque são elas que queremos cobrir.</li>
               <li><code>Média do canal</code> = média das fichas ponderada pelo faturamento estimado (preço × vendas por mês).</li>
-              <li><code>Média pelo mix</code> = (1 − ${n2(c.mixDeliveryPct)}%) × salão + ${n2(c.mixDeliveryPct)}% × delivery.</li>
-              <li><code>Ponto de equilíbrio</code> = despesas fixas ÷ margem de contribuição média = ${fmt.brl(pe.despesas)} ÷ ${fmt.pct(pe.mcPct)} = <b>${pe.valido ? fmt.brl(pe.mensal) : '—'}</b>.</li>
+              <li><code>Juntos</code> = (1 − ${n2(c.mixDeliveryPct)}%) × salão + ${n2(c.mixDeliveryPct)}% × delivery.</li>
               <li><code>Por dia</code> = ponto de equilíbrio ÷ ${n2(c.diasMes)} dias. <code>Pedidos</code> = ponto de equilíbrio ÷ ticket médio de ${fmt.brl(c.ticketMedio)}.</li>
             </ul></div>
             ${usar != null ? `<div class="item-linha" style="margin-top:1rem"><div><div class="tit">Despesas fixas representam ${fmt.pct(usar)} do faturamento médio</div><div class="det">Nas fichas, hoje está em ${n2(c.custoOperacionalPct)}% da venda. Esse percentual é usado para calcular a margem e o preço sugerido de cada prato.</div></div><div class="acoes"><button class="btn btn-primario btn-sm" id="usarOp" ${Math.abs(usar * 100 - c.custoOperacionalPct) < 0.05 ? 'disabled' : ''}>Usar ${fmt.pct(usar)} nas fichas</button></div></div>` : '<p class="small muted">Informe o faturamento médio para calcular quanto as despesas fixas pesam em cada venda.</p>'}`;
@@ -587,11 +674,20 @@
           else return;
           store.save(); resultado();
         });
-        el.addEventListener('click', e => {
+        el.addEventListener('click', async e => {
           const t = e.target.closest('button'); if (!t) return;
           if (t.id === 'addDesp') { S.despesas.push({ id: store.uid('dsp'), nome: '', categoria: '', valor: 0 }); store.save(); lista(); resultado(); const ins = el.querySelectorAll('[data-d="nome"]'); ins[ins.length - 1].focus(); }
           if (t.dataset.rem != null) { S.despesas.splice(+t.dataset.rem, 1); store.save(); lista(); resultado(); }
-          if (t.id === 'usarOp') { const pe = store.equilibrio(); S.cfg.custoOperacionalPct = Math.round(pe.opSugerido * 1000) / 10; store.save(); toast(`Despesas fixas nas fichas: ${n2(S.cfg.custoOperacionalPct)}% da venda. Margens recalculadas.`); resultado(); }
+          if (t.id === 'usarFatFichas') { const v = Math.round(store.faturamentoEstimado().valor * 100) / 100; S.cfg.faturamentoMedio = v; const i = $('#d_faturamentoMedio', el); if (i) i.value = n2(v); store.save(); toast(`Faturamento médio: ${fmt.brl(v)}.`); resultado(); }
+          if (t.id === 'usarOp') {
+            /* mostra antes o efeito nas margens, porque muda todas as fichas */
+            const pe = store.equilibrio(), antes = S.cfg.custoOperacionalPct, novo = Math.round(pe.opSugerido * 1000) / 10;
+            const n2 = v => fmt.num(v, Number.isInteger(v) ? 0 : 1);
+            const m0 = [store.medias('salao'), store.medias('delivery')]; S.cfg.custoOperacionalPct = novo; const m1 = [store.medias('salao'), store.medias('delivery')]; S.cfg.custoOperacionalPct = antes;
+            const lin = (nome, a, b) => a.n ? `<br>Margem média no ${nome}: ${fmt.pct(a.margem)} → <b>${fmt.pct(b.margem)}</b>` : '';
+            if (!(await confirmar('Mudar as despesas fixas nas fichas?', `Em todas as fichas, de <b>${n2(antes)}%</b> para <b>${n2(novo)}%</b> da venda (despesas de ${fmt.brl(pe.despesas)} ÷ faturamento médio de ${fmt.brl(c.faturamentoMedio)}).${lin('salão', m0[0], m1[0])}${lin('delivery', m0[1], m1[1])}${novo > 40 ? '<br><br><b>Atenção:</b> mais de 40% é muito alto. Confira se o faturamento médio está certo.' : ''}`, `Usar ${n2(novo)}%`))) return;
+            S.cfg.custoOperacionalPct = novo; store.save(); toast(`Despesas fixas nas fichas: ${n2(novo)}% da venda. Margens recalculadas.`); resultado();
+          }
         });
       }
     };
@@ -630,6 +726,7 @@
       topo: '<button class="btn btn-primario btn-sm" data-imprimir>🖨️ Imprimir</button>',
       html: `
       <div class="ferramentas"><select class="input" style="width:auto;min-width:260px" id="nFicha" aria-label="Ficha">${S.fichas.map(x => `<option value="${x.id}" ${x.id === f.id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select><a class="btn btn-fantasma btn-sm" href="#/fichas/${f.id}">Abrir ficha</a></div>
+      ${(auto => auto.length ? `<div class="item-linha alerta" role="note"><div><div class="tit">Confira: ${auto.length} ingrediente(s) ligados à TACO automaticamente</div><div class="det">${auto.map(l => `${esc(l.nome)} → ${esc(l.taco.nome)}`).join(' · ')}. O app escolheu pelo nome. Se não for o mesmo alimento, troque na tabela abaixo antes de usar o rótulo.</div></div></div>` : '')(n.linhas.filter(l => l.match === 'automatica' && l.taco))}
       ${n.semBase.length ? `<div class="item-linha alerta" role="alert"><div><div class="tit">Tabela incompleta: ${n.semBase.length} ingrediente(s) sem dados nutricionais</div><div class="det">${n.semBase.map(l => esc(l.nome) + (l.g == null ? ' (sem peso por unidade)' : '')).join(', ')} · ${fmt.pct(pctSem)} do peso dos ingredientes. Os valores desses itens <b>não foram somados</b>. Vincule um alimento da TACO abaixo ou digite os valores do rótulo da embalagem em Compras › Insumos › Editar.</div></div></div>` : `<div class="item-linha" style="background:var(--ok-bg);border-color:#BFE3CD"><div class="tit cor-ok">Todos os ingredientes têm dados nutricionais (TACO ou rótulo da embalagem).</div></div>`}
       <div class="grade g2">
         <section class="card">
@@ -687,7 +784,7 @@
     const porCat = {};
     linhas.forEach(x => { if (!x.s.valido) return; const k = x.f.categoria || 'Sem categoria'; (porCat[k] = porCat[k] || []).push(x.s.cmvPct); });
     const catLinhas = Object.entries(porCat).map(([k, v]) => ({ rotulo: k, valores: [{ v: v.reduce((a, b) => a + b, 0) / v.length, serie: 's' }] })).sort((a, b) => b.valores[0].v - a.valores[0].v);
-    const variacoes = S.insumos.map(i => ({ i, v: store.variacao(i.id) })).filter(x => x.v).sort((a, b) => b.v.pct - a.v.pct);
+    const variacoes = S.insumos.map(i => ({ i, v: store.variacao(i.id), p: store.variacaoPeriodo(i.id) })).filter(x => x.v).sort((a, b) => Math.max(b.v.pct, b.p ? b.p.pct : -1) - Math.max(a.v.pct, a.p ? a.p.pct : -1));
     const combos = S.combos.map(cb => ({ cb, s: store.comboCalc(cb, 'salao'), d: store.comboCalc(cb, 'delivery') }));
     return {
       titulo: 'Relatórios',
@@ -696,32 +793,33 @@
       <div class="relatorio-cab"><div><span class="small muted">Diagnóstico do cardápio</span><h2 style="margin:.2rem 0">${esc(c.negocio)}</h2><span class="small muted">Gerado em ${new Date().toLocaleDateString('pt-BR')} · meta de margem ${n2(c.metaMargem)}% · CMV máximo ${n2(c.metaCMV)}%${S.demo ? ' · <b>DADOS DE DEMONSTRAÇÃO</b>' : ''}</span></div>
         <p class="small muted nao-imprimir" style="margin:0;max-width:340px">Para gerar o PDF, clique em <b>Imprimir ou salvar PDF</b> e escolha “Salvar como PDF” como destino.</p></div>
       <div class="grade g4">
-        <div class="card kpi"><span class="rot">CMV médio (salão)${aj('cmvMedio')}</span><span class="val">${fmt.pct(ms.cmvPct)}</span></div>
-        <div class="card kpi"><span class="rot">Margem média (salão)${aj('margemMedia')}</span><span class="val">${fmt.pct(ms.margem)}</span></div>
-        <div class="card kpi"><span class="rot">Margem média (delivery)${aj('margemMedia')}</span><span class="val">${fmt.pct(md.margem)}</span></div>
+        <div class="card kpi"><span class="rot">CMV médio (salão)${aj('cmvMedio')}</span><span class="val">${fmt.pct(ms.cmvPct)}</span><span class="sub">ponderado pelo faturamento</span></div>
+        <div class="card kpi"><span class="rot">Margem média (salão)${aj('margemMedia')}</span><span class="val">${fmt.pct(ms.margem)}</span><span class="sub">ponderada pelo faturamento</span></div>
+        <div class="card kpi"><span class="rot">Margem média (delivery)${aj('margemMedia')}</span><span class="val">${fmt.pct(md.margem)}</span><span class="sub">ponderada pelo faturamento</span></div>
         <div class="card kpi"><span class="rot">Ponto de equilíbrio</span><span class="val">${pe.valido ? fmt.brl(pe.mensal) : '—'}</span><span class="sub">por mês</span></div>
       </div>
       <div class="grade g2">
         <section class="card"><div class="card-titulo"><h2>Margem por ficha e canal${aj('graficoMargem')}</h2></div>
           ${A.barras({ linhas: linhas.map(x => ({ rotulo: x.f.nome, valores: [{ v: x.s.valido ? x.s.margem : NaN, serie: 'salao' }, { v: x.d.valido ? x.d.margem : NaN, serie: 'delivery' }] })).sort((a, b) => (a.valores[0].v || 0) - (b.valores[0].v || 0)), series: [{ id: 'salao', nome: 'Salão', cor: '#1B3F73' }, { id: 'delivery', nome: 'Delivery', cor: '#8FA9CF' }], meta: c.metaMargem / 100, metaRotulo: `Meta (${n2(c.metaMargem)}%)` })}</section>
-        <section class="card"><div class="card-titulo"><h2>CMV médio por categoria (salão)${aj('cmvCategoria')}</h2></div>
+        <section class="card"><div class="card-titulo"><h2>CMV médio por categoria (salão)${aj('cmvCategoria')}</h2><span class="small muted">média simples das fichas</span></div>
           ${A.barras({ linhas: catLinhas, series: [{ id: 's', nome: 'CMV', cor: '#1B3F73' }], meta: c.metaCMV / 100, metaRotulo: `CMV máximo (${n2(c.metaCMV)}%)` })}</section>
       </div>
       <section class="card" style="padding:.8rem"><div class="card-titulo" style="padding:.3rem .4rem 0"><h2>Diagnóstico por ficha${aj('diagnostico')}</h2></div>
-        <div class="tabela-wrap"><table class="tabela num"><thead><tr><th>Ficha</th><th class="dir">Custo</th><th class="dir">Preço salão</th><th class="dir">CMV</th><th class="dir">Lucro</th><th class="dir">Margem</th><th class="dir">Preço delivery</th><th class="dir">Lucro</th><th class="dir">Margem</th><th class="dir">Sugerido (meta)</th></tr></thead><tbody>
+        <div class="tabela-wrap"><table class="tabela num"><thead><tr><th>Ficha</th><th class="dir">Custo</th><th class="dir">Preço salão</th><th class="dir">CMV</th><th class="dir">Lucro</th><th class="dir">Margem</th><th class="dir">Preço delivery</th><th class="dir">Lucro</th><th class="dir">Margem</th><th class="dir">Preço mínimo p/ meta${aj('precoMinMeta')}</th></tr></thead><tbody>
         ${linhas.map(x => `<tr><td><b>${esc(x.f.nome)}</b></td><td class="dir">${fmt.brl(x.s.cmv)}</td><td class="dir">${fmt.brl(x.s.preco)}</td><td class="dir">${fmt.pct(x.s.cmvPct)}</td><td class="dir">${fmt.brl(x.s.lucro)}</td><td class="dir ${corMargem(x.s)}"><b>${fmt.pct(x.s.margem)}</b></td>
           <td class="dir">${x.d.vende ? fmt.brl(x.d.preco) : '—'}</td><td class="dir">${x.d.vende ? fmt.brl(x.d.lucro) : '—'}</td><td class="dir ${corMargem(x.d)}"><b>${x.d.vende ? fmt.pct(x.d.margem) : '—'}</b></td>
           <td class="dir small">${fmt.brl(x.s.sugeridoMeta)} / ${fmt.brl(x.d.sugeridoMeta)}</td></tr>`).join('')}
         </tbody></table></div></section>
       <div class="grade g2">
         <section class="card"><div class="card-titulo"><h2>Combos${aj('relCombos')}</h2></div>${combos.length ? `<table class="tabela num"><thead><tr><th>Combo</th><th class="dir">Desconto (salão)</th><th class="dir">Margem salão</th><th class="dir">Margem delivery</th></tr></thead><tbody>${combos.map(x => `<tr><td>${esc(x.cb.nome)}</td><td class="dir">${x.s.desconto != null ? fmt.brl(x.s.desconto) + ' (' + fmt.pct(x.s.descontoPct) + ')' : '—'}</td><td class="dir ${corMargem(x.s)}">${fmt.pct(x.s.margem)}</td><td class="dir ${corMargem(x.d)}">${fmt.pct(x.d.margem)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted small">Sem combos.</p>'}</section>
-        <section class="card"><div class="card-titulo"><h2>Variação de preço dos insumos${aj('relVariacao')}</h2><span class="small muted">última × anterior</span></div>${variacoes.length ? `<table class="tabela num"><thead><tr><th>Insumo</th><th class="dir">Antes</th><th class="dir">Agora</th><th class="dir">Variação</th></tr></thead><tbody>${variacoes.map(x => `<tr><td>${esc(x.i.nome)}</td><td class="dir">${fmt.brl(x.v.de)}</td><td class="dir">${fmt.brl(x.v.para)}</td><td class="dir ${x.v.pct > 0 ? 'cor-ruim' : x.v.pct < 0 ? 'cor-ok' : ''}">${x.v.pct > 0 ? '▲' : x.v.pct < 0 ? '▼' : ''} ${fmt.pct(x.v.pct)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted small">Registre pelo menos duas compras de um insumo.</p>'}</section>
+        <section class="card"><div class="card-titulo"><h2>Variação de preço dos insumos${aj('relVariacao')}</h2><span class="small muted">contra a compra anterior e somando ~30 dias</span></div>${variacoes.length ? `<table class="tabela num"><thead><tr><th>Insumo</th><th class="dir">Antes</th><th class="dir">Agora</th><th class="dir">Variação</th><th class="dir">Em ~30 dias</th></tr></thead><tbody>${variacoes.map(x => { const pp = store.variacaoPeriodo(x.i.id); const seta = v => `${v > 0 ? '▲' : v < 0 ? '▼' : ''} ${fmt.pct(v)}`; const cor = v => v > 0 ? 'cor-ruim' : v < 0 ? 'cor-ok' : ''; return `<tr><td>${esc(x.i.nome)}${x.v.manual ? ' <span class="tiny muted">(preço digitado)</span>' : ''}</td><td class="dir">${fmt.brl(x.v.de)}</td><td class="dir">${fmt.brl(x.v.para)}</td><td class="dir ${cor(x.v.pct)}">${seta(x.v.pct)}</td><td class="dir ${pp ? cor(pp.pct) : ''}">${pp ? `${seta(pp.pct)}<br><span class="tiny muted">desde ${fmt.data(pp.dataDe)}</span>` : '<span class="muted">—</span>'}</td></tr>`; }).join('')}</tbody></table>` : '<p class="muted small">Registre pelo menos duas compras de um insumo.</p>'}</section>
       </div>
       <section class="card"><details class="formulas" open><summary>Premissas e fórmulas deste relatório</summary><div class="formula" style="margin-top:.5rem"><ul>
         <li>Impostos ${n2(c.impostoPct)}% · cartão (salão) ${n2(c.taxaCartaoPct)}% · aplicativo (delivery) ${n2(c.taxaAppPct)}% · frete absorvido ${fmt.brl(c.freteAbsorvido)} por pedido, dividido por ${n2(c.itensPorPedido)} itens (combos levam o frete inteiro) · despesas fixas ${n2(c.custoOperacionalPct)}% da venda.</li>
-        <li><code>CMV %</code> = (ingredientes + embalagens) ÷ preço. <code>Margem</code> = lucro ÷ preço, com lucro = preço − CMV − frete − preço × (impostos + taxa + despesas fixas).</li>
-        <li><code>Médias</code> ponderadas pelo faturamento estimado de cada ficha (preço × vendas por mês).</li>
-        <li><code>Ponto de equilíbrio</code> = despesas fixas (${fmt.brl(pe.despesas)}) ÷ margem de contribuição média (${fmt.pct(pe.mcPct)}).</li>
+        <li><code>CMV</code> = custo ÷ preço, com custo = ingredientes + embalagens. <code>Margem</code> = lucro ÷ preço, com lucro = preço − custo − frete − preço × (impostos + taxa + despesas fixas).</li>
+        <li><code>Médias</code> ponderadas pelo faturamento estimado de cada ficha e de cada combo com vendas por mês (preço × vendas por mês).</li>
+        <li><code>Preço mínimo p/ meta</code> = o menor preço que cumpre a margem de ${n2(c.metaMargem)}% e o CMV de até ${n2(c.metaCMV)}%. Se o seu preço já está acima, não precisa baixar: é um piso, não uma sugestão.</li>
+        <li><code>Ponto de equilíbrio</code> = despesas fixas (${fmt.brl(pe.despesas)}) ÷ margem de contribuição média (${fmt.pct(pe.mcPct, 2)}), que é a margem antes das despesas fixas.</li>
       </ul></div></details></section>`,
       montar(el) {
         $('#csv').onclick = () => {

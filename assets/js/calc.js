@@ -48,10 +48,18 @@
     return { total, porPorcao: total / rend };
   }
 
-  function custoEmbalagens(ficha, canal, getInsumo) {
+  /* Embalagem
+   * por prato  (padrão)       = preço × quantidade
+   * por pedido (sacola, kit…) = preço × quantidade ÷ itens por pedido, porque o pedido inteiro leva uma só */
+  function custoLinhaEmb(e, insumo, itensPorPedido) {
+    if (!insumo) return 0;
+    const div = e.porPedido && itensPorPedido > 0 ? itensPorPedido : 1;
+    return (insumo.preco || 0) * (e.qtd || 0) / div;
+  }
+  function custoEmbalagens(ficha, canal, getInsumo, itensPorPedido) {
     return (ficha.embalagens || [])
       .filter(e => e.canal === 'ambos' || e.canal === canal)
-      .reduce((s, e) => { const i = getInsumo(e.insumoId); return s + (i ? (i.preco || 0) * (e.qtd || 0) : 0); }, 0);
+      .reduce((s, e) => s + custoLinhaEmb(e, getInsumo(e.insumoId), itensPorPedido), 0);
   }
 
   /* Percentuais que incidem sobre o preço de venda em cada canal */
@@ -66,9 +74,9 @@
   }
 
   /* Resultado de um preço num canal.
-   * CMV (R$)            = ingredientes + embalagens
-   * CMV %               = CMV ÷ preço
-   * Custos variáveis    = CMV + frete absorvido + preço × (imposto + taxa do canal)
+   * custo (campo cmv)   = ingredientes + embalagens, em R$
+   * CMV                 = custo ÷ preço (nas telas, CMV é sempre percentual)
+   * Custos variáveis    = custo + frete absorvido + preço × (imposto + taxa do canal)
    * Margem contribuição = preço − custos variáveis
    * Lucro (sobra)       = margem de contribuição − preço × custo operacional %
    * Margem              = lucro ÷ preço
@@ -113,15 +121,21 @@
     return pc != null && pc > pm ? pc : pm;
   }
 
-  /* Três preços prontos:
-   * Mínimo = lucro zero · Ideal = meta de margem E CMV até o máximo · Alta = meta + 10 pontos E CMV 5 pontos abaixo do máximo */
-  function tresPrecos(res, metaMargem, metaCMV) {
+  /* Preço de empate: lucro zero depois de pagar tudo. É um limite para conhecer, não uma sugestão.
+   * Sobe para o centavo de cima, para nunca mostrar um valor que ainda dá prejuízo. */
+  function precoEmpate(res) {
+    const p = res.sugerido(0);
+    return p == null || !isFinite(p) ? null : Math.ceil(p * 100 - 1e-6) / 100;
+  }
+
+  /* Preços sugeridos:
+   * Ideal = meta de margem E CMV até o máximo · Alta = meta + 10 pontos E CMV 5 pontos abaixo do máximo */
+  function precosSugeridos(res, metaMargem, metaCMV) {
     const m = metaMargem / 100, c = metaCMV > 0 ? metaCMV / 100 : 0;
     const pct = v => String(Math.round(v * 10) / 10).replace('.', ',') + '%';
     const comCMV = c ? ` e CMV de até ${pct(metaCMV)}` : '';
     const comCMVa = c > 0.06 ? ` e CMV de até ${pct(metaCMV - 5)}` : '';
     return [
-      { id: 'minimo', rotulo: 'Mínimo', desc: 'lucro zero depois de pagar todos os custos', valor: arredondaPreco(res.sugerido(0)) },
       { id: 'ideal', rotulo: 'Ideal', desc: `margem de ${pct(metaMargem)}${comCMV}`, valor: arredondaPreco(precoMetas(res, m, c)) },
       { id: 'alta', rotulo: 'Alta margem', desc: `margem de ${pct(metaMargem + 10)}${comCMVa}`, valor: arredondaPreco(precoMetas(res, m + 0.10, c > 0.06 ? c - 0.05 : 0)) }
     ];
@@ -192,5 +206,5 @@
   }
 
   FT.fmt = fmt;
-  FT.calc = { UNIDADES, fator, linha, custoIngredientes, custoEmbalagens, taxasCanal, resultado, arredondaPreco, precoMetas, tresPrecos, pontoEquilibrio, VD, nutricao, gramasLinha, ROT_KEYS, rotulo100 };
+  FT.calc = { UNIDADES, fator, linha, custoIngredientes, custoEmbalagens, custoLinhaEmb, taxasCanal, resultado, arredondaPreco, precoMetas, precoEmpate, precosSugeridos, pontoEquilibrio, VD, nutricao, gramasLinha, ROT_KEYS, rotulo100 };
 })();

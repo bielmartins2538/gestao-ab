@@ -197,7 +197,7 @@
   }
   function secaoConta() {
     if (FT.suporte && FT.suporte.ativo) return FT.suporte.secaoConta();
-    const botoesLocais = '<button class="btn btn-claro btn-sm" data-acao="importar">📥 Importar planilha de fichas</button><a class="btn btn-fantasma btn-sm" href="assets/modelo-importacao-gestao-ab.xlsx" download>⬇️ Baixar modelo de planilha</a>' + aj('importarPlanilha') + '<button class="btn btn-claro btn-sm" data-acao="sem-demo">Apagar exemplos e começar do zero</button>';
+    const botoesLocais = '<button class="btn btn-claro btn-sm" data-acao="importar">📥 Importar planilha de fichas</button><a class="btn btn-fantasma btn-sm" href="assets/modelo-importacao-gestao-ab.xlsx" download>⬇️ Baixar modelo de planilha</a>' + aj('importarPlanilha') + '<button class="btn btn-claro btn-sm" data-acao="sem-demo">Apagar só os exemplos</button>';
     if (!N || !N.ativo) return `<section class="card"><div class="card-titulo"><h2>Dados deste navegador</h2></div>
         <p class="muted small">Ainda não há contas. Tudo fica no armazenamento local do navegador.</p>
         <div class="ferramentas">${botoesLocais}<button class="btn btn-perigo btn-sm" id="apagarTudo">Apagar todos os dados</button></div></section>`;
@@ -315,8 +315,16 @@
     if (a.dataset.acao === 'mais') abrirMais();
     if (a.dataset.acao === 'importar' && FT.importar) FT.importar.abrir();
     if (a.dataset.acao === 'sem-demo') {
-      if (await confirmar('Começar do zero?', 'Todos os dados de demonstração (fichas, insumos, compras, combos e despesas) serão apagados deste navegador. Suas metas e taxas continuam.', 'Apagar exemplos e começar', 'btn-perigo')) {
-        store.semDemo(); toast('Pronto: tudo limpo. Comece cadastrando seus insumos em Compras.'); ir('compras/insumos');
+      /* Só os exemplos saem. Mostra antes o que sai e o que fica. */
+      const p = store.planoSemDemo();
+      const NOMES = [['fichas', 'ficha', 'fichas'], ['insumos', 'insumo', 'insumos'], ['compras', 'compra', 'compras'], ['cotacoes', 'cotação', 'cotações'], ['combos', 'combo', 'combos'], ['fornecedores', 'fornecedor', 'fornecedores'], ['despesas', 'despesa', 'despesas']];
+      const conta = o => NOMES.filter(([k]) => o[k] > 0).map(([k, um, varios]) => `${o[k]} ${o[k] === 1 ? um : varios}`).join(', ');
+      const sai = conta(p.sai), fica = conta(p.fica);
+      if (!sai) { toast('Não há exemplos para apagar. Tudo o que está aqui foi cadastrado por você.'); return; }
+      const ondeTxt = N && N.usuario ? 'neste aparelho e na sua conta na nuvem' : 'deste navegador';
+      const nomes = p.nomesFica.slice(0, 6).map(esc).join(', ') + (p.nomesFica.length > 6 ? ` e mais ${p.nomesFica.length - 6}` : '');
+      if (await confirmar('Apagar os exemplos?', `<b>Saem só os exemplos</b> (${sai}), ${ondeTxt}.<br><br>${fica ? `<b>Ficam</b> ${fica}${nomes ? `: ${nomes}` : ''}.` : 'Você ainda não cadastrou nada seu.'}${p.exemplosUsados.length ? `<br>${p.exemplosUsados.length === 1 ? 'O insumo de exemplo' : 'Os insumos de exemplo'} ${p.exemplosUsados.slice(0, 6).map(esc).join(', ')}${p.exemplosUsados.length > 6 ? ` e mais ${p.exemplosUsados.length - 6}` : ''} ${p.exemplosUsados.length === 1 ? 'fica e passa' : 'ficam e passam'} a ser seu${p.exemplosUsados.length === 1 ? '' : 's'}, porque as suas fichas usam.` : ''}<br>Metas e taxas continuam.`, 'Apagar só os exemplos', 'btn-perigo')) {
+        store.semDemo(); toast(fica ? 'Pronto: exemplos apagados. Seus itens continuam.' : 'Pronto: tudo limpo. Comece cadastrando seus insumos em Compras.'); ir(fica ? 'painel' : 'compras/insumos');
       }
     }
   });
@@ -379,7 +387,7 @@
         </div>
       </section>
       <section class="card"><div class="card-titulo"><h2>Metas</h2></div>
-        <div class="campos">${num('metaMargem', 'Meta de margem', '%', '', 'Fichas abaixo dela ganham destaque')}${num('metaCMV', 'CMV máximo desejado', '%', '', 'O preço Ideal nunca deixa o CMV passar disso')}${num('alertaAumentoPct', 'Avisar aumento a partir de', '%', '', 'Variação entre as duas últimas compras')}</div>
+        <div class="campos">${num('metaMargem', 'Meta de margem', '%', '', 'Fichas com margem menor entram no alerta do Painel')}${num('metaCMV', 'CMV máximo desejado', '%', '', 'É o teto: o preço Ideal nunca deixa o CMV passar disso')}${num('alertaAumentoPct', 'Avisar aumento a partir de', '%', '', 'Entre as duas últimas compras registradas')}</div>
       </section>
       <section class="card"><div class="card-titulo"><h2>Taxas e custos sobre a venda</h2><span class="selo selo-ouro">Premissas</span></div>
         <div class="campos">

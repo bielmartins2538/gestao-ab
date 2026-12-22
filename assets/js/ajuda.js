@@ -13,30 +13,39 @@
 
   FT.ajuda = {
     /* ---------- conceitos ---------- */
-    cmv: { t: 'O que é CMV', h: (S, c) => `<p><b>CMV</b> é o custo da mercadoria vendida: quanto você gasta em <b>ingredientes e embalagens</b> para fazer um prato.</p>
-      <p><b>CMV %</b> = custo da ficha ÷ preço de venda. Mostra quanto do preço vai para ingredientes e embalagens.</p>
+    cmv: { t: 'O que é CMV', h: (S, c) => `<p><b>CMV</b> é o custo da mercadoria vendida: quanto do preço vai para <b>ingredientes e embalagens</b>. No app ele aparece sempre em porcentagem.</p>
+      <p><b>CMV</b> = custo de ingredientes e embalagens ÷ preço de venda. Mostra quanto do preço vai para ingredientes e embalagens.</p>
       <p>Exemplo: prato que custa R$ 6,00 e é vendido por R$ 20,00 tem CMV de 30%. O seu máximo desejado é <b>${pc(c.metaCMV)}</b>.</p>${ONDE_METAS}` },
     margem: { t: 'O que é margem', h: (S, c) => `<p><b>Margem</b> = lucro por venda ÷ preço de venda. Ela fala do <b>lucro</b>, não do custo.</p>
       <p>É quanto do preço fica com você depois de pagar ingredientes, embalagens, impostos, taxa do cartão ou do aplicativo, frete e a parte das despesas fixas.</p>
       <p>Sua meta é <b>${pc(c.metaMargem)}</b>.</p>${ONDE_METAS}` },
-    cmvMedio: { t: 'CMV médio', h: (S, c) => `<p>A média do CMV % das suas fichas neste canal.</p>
-      <p><b>Conta:</b> cada ficha pesa na média pelo faturamento estimado dela (preço × vendas por mês). Fichas sem vendas cadastradas contam como 1 venda. Fichas sem preço no canal ficam de fora.</p>
+    cmvMedio: { t: 'CMV médio', h: (S, c) => `<p>A média do CMV das suas fichas neste canal, <b>ponderada pelo faturamento</b>.</p>
+      <p><b>Por que ponderada:</b> um prato que vende muito pesa mais no seu caixa do que um que quase não sai. Por isso cada ficha pesa preço × vendas por mês, e a média pode ser diferente da conta simples (somar tudo e dividir pelo número de fichas).</p>
+      <p>Fichas sem vendas cadastradas contam como 1 venda. Fichas sem preço no canal ficam de fora. <b>Combos</b> entram quando têm vendas por mês cadastradas.</p>
       <p>O seu máximo desejado é <b>${pc(c.metaCMV)}</b>.</p>${ONDE_METAS}` },
-    margemMedia: { t: 'Margem média', h: (S, c) => `<p>A média da margem (lucro ÷ preço) das suas fichas neste canal.</p>
+    margemMedia: { t: 'Margem média', h: (S, c) => `<p>A média da margem (lucro ÷ preço) das suas fichas neste canal, <b>ponderada pelo faturamento</b>. É o que sobra depois de pagar tudo, inclusive as despesas fixas.</p>
       <p><b>Conta:</b> cada ficha pesa na média pelo faturamento estimado dela (preço × vendas por mês). Assim, um prato que vende muito pesa mais do que um que quase não sai.</p>
+      <p>Combos com vendas por mês cadastradas também entram, com o mesmo peso (preço do combo × vendas).</p>
       <p>Fica em laranja quando está abaixo da meta de <b>${pc(c.metaMargem)}</b>.</p>${ONDE_METAS}` },
-    fichasAbaixo: { t: 'Fichas abaixo da meta', h: (S, c) => `<p>Quantas fichas têm pelo menos um canal (salão ou delivery) com algum problema:</p>
-      <ul><li>margem abaixo da meta de <b>${pc(c.metaMargem)}</b>, ou</li><li>CMV acima do máximo de <b>${pc(c.metaCMV)}</b>.</li></ul>
-      <p>Fichas com prejuízo também entram aqui.</p>` },
-    atencao: { t: 'Precisa da sua atenção', h: (S, c) => `<p>Cada linha é um prato num canal que está fora da meta, do pior para o melhor (menor margem primeiro). Aparecem os 8 piores.</p>
-      <p><b>Sugerido</b> é o preço Ideal: o menor preço que dá a margem de ${pc(c.metaMargem)} e mantém o CMV em até ${pc(c.metaCMV)}, arredondado para terminar em ,90.</p>
-      <p><b>Aplicar</b> troca o preço daquele canal pelo sugerido. Você pode mudar de novo quando quiser na ficha.</p>` },
+    fichasAbaixo: { t: 'Fichas em alerta', h: (S, c) => `<p>São dois avisos diferentes, contados separados:</p>
+      <ul><li><b>Margem abaixo da meta</b>: sobra menos de ${pc(c.metaMargem)} em pelo menos um canal (salão ou delivery). Prejuízo também entra aqui.</li><li><b>CMV acima do teto</b>: ingredientes e embalagens passam de ${pc(c.metaCMV)} do preço em pelo menos um canal.</li></ul>
+      <p>A mesma ficha pode estar nos dois. Por isso não some os números.</p>` },
+    alertaMargem: { t: 'Margem abaixo da meta', h: (S, c) => `<p>Cada linha é uma ficha, com o canal (ou os dois) em que a margem está abaixo de <b>${pc(c.metaMargem)}</b>. A pior vem primeiro, e aparecem até 8.</p>
+      <p>O preço do botão é o <b>Ideal</b>: o menor preço que dá a margem de ${pc(c.metaMargem)} e mantém o CMV em até ${pc(c.metaCMV)}, arredondado para terminar em ,90.</p>
+      <p><b>Aplicar</b> troca o preço daquele canal. Você pode mudar de novo quando quiser na ficha.</p>${ONDE_METAS}` },
+    composicao: { t: 'Para onde vai cada R$ 100', h: (S, c) => `<p>Divide o preço médio em partes. Exemplo: CMV de 33% quer dizer que R$ 33 de cada R$ 100 vendidos pagam ingredientes e embalagens.</p>
+      <p>As partes somam sempre <b>100%</b>, porque todas usam a mesma média: cada ficha pesa preço × vendas por mês.</p>
+      <p>Impostos (${pc(c.impostoPct)}), cartão (${pc(c.taxaCartaoPct)}), aplicativo (${pc(c.taxaAppPct)}) e despesas fixas (${pc(c.custoOperacionalPct)}) são as suas premissas.</p>${ONDE_TAXAS}` },
+    alertaCMV: { t: 'CMV acima do teto', h: (S, c) => `<p>Cada linha é uma ficha, com o canal (ou os dois) em que o CMV passa do seu máximo de <b>${pc(c.metaCMV)}</b>. O maior vem primeiro, e aparecem até 8.</p>
+      <p>CMV alto não é prejuízo: a margem pode estar boa. É um aviso de que o prato gasta muito em ingredientes e embalagens para o preço que tem.</p>
+      <p>O preço do botão cumpre as duas metas: margem de ${pc(c.metaMargem)} e CMV de até ${pc(c.metaCMV)}. <b>Aplicar</b> troca o preço daquele canal pelo sugerido. Você pode mudar de novo quando quiser na ficha.</p>` },
     equilibrio: { t: 'Ponto de equilíbrio', h: (S, c) => `<p>Quanto você precisa faturar por mês para pagar as <b>despesas fixas</b> (aluguel, salários, contas), sem lucro e sem prejuízo.</p>
       <p><b>Conta:</b> despesas fixas do mês ÷ margem de contribuição média.</p>
       <p><b>Por dia</b> = ponto de equilíbrio ÷ ${un(c.diasMes)} dias de funcionamento.</p>
       <p class="aj-onde">Onde mudar: <a href="#/despesas">Despesas</a></p>` },
-    aumentos: { t: 'Aumentos de insumos', h: (S, c) => `<p>Compara o preço da <b>última compra</b> de cada insumo com o da <b>compra anterior</b>.</p>
-      <p>Aparece quando o preço subiu <b>${pc(c.alertaAumentoPct)}</b> ou mais. As fichas que usam o insumo já foram recalculadas com o preço novo.</p>
+    aumentos: { t: 'Aumentos de insumos', h: (S, c) => `<p>Dois avisos, com o mesmo limite de <b>${pc(c.alertaAumentoPct)}</b>:</p>
+      <ul><li><b>De uma compra para a outra</b>: última compra ÷ compra anterior − 1.</li><li><b>Somado em cerca de 30 dias</b>: última compra ÷ preço da compra feita uns 30 dias antes − 1. Pega o preço que sobe aos poucos, com vários aumentos pequenos que, um por um, ficam abaixo do limite.</li></ul>
+      <p>Aparece quando um dos dois passa do limite. Preço digitado à mão não gera aviso, porque não é uma compra. As fichas que usam o insumo já foram recalculadas com o preço novo.</p>
       <p><b>Visto</b> só esconde o aviso; não muda nenhum número.</p>${ONDE_METAS}` },
     graficoMargem: { t: 'Margem por ficha', h: (S, c) => `<p>Cada prato tem duas barras: <b>salão</b> e <b>delivery</b>. O tamanho da barra é a margem (lucro ÷ preço).</p>
       <p>A linha tracejada é a sua meta de <b>${pc(c.metaMargem)}</b>. Barra que não aparece = prato sem preço naquele canal.</p>
@@ -72,9 +81,11 @@
     perda: { t: 'Perda', h: () => `<p>A parte do ingrediente que vai para o lixo ao limpar ou preparar: casca, espinha, pele, aparas.</p>
       <p>Exemplo: de 1 kg de salmão inteiro saem 600 g de filé. A perda é 40%. Para usar 100 g no prato, você compra 100 ÷ (1 − 0,40) = 167 g.</p>
       <p>Sem perda, deixe 0%. O máximo aceito é 95%.</p>` },
-    embalagens: { t: 'Embalagens', h: () => `<p>Potes, caixas, sacolas, hashi e sachês que acompanham o prato.</p>
+    embalagens: { t: 'Embalagens', h: (S) => `<p>Potes, caixas, sacolas, hashi e sachês que acompanham o prato.</p>
       <p>Cada embalagem tem um canal: <b>salão</b>, <b>delivery</b> ou <b>ambos</b>. Ela entra no custo só no canal marcado. Por isso o custo no delivery costuma ser maior.</p>
-      <p>Custo = quantidade × preço da embalagem, cadastrado em <a href="#/compras/insumos">Compras › Insumos</a>.</p>` },
+      <p><b>1 por prato</b>: custo = quantidade × preço da embalagem. É o caso da caixa ou do pote de cada prato.</p>
+      <p><b>1 por pedido</b>: sacola, kit de hashi e guardanapo vão uma vez no pedido inteiro, não em cada prato. Custo = quantidade × preço ÷ itens por pedido (${un(S.cfg.itensPorPedido)}, em Configurações). Na lista de compras, a quantidade também é dividida assim.</p>
+      <p>O preço da embalagem fica em <a href="#/compras/insumos">Compras › Insumos</a>.</p>` },
     precoVenda: { t: 'Preço de venda', h: () => `<p>O preço que o cliente paga. Você digita o valor que quiser, e cada canal tem o seu.</p>
       <p>Todos os números abaixo (impostos, taxa, lucro e margem) são calculados a partir dele.</p>
       <p>Os <b>preços sugeridos</b> são só atalhos: toque num deles para usar.</p>` },
@@ -84,29 +95,36 @@
       <ul><li>Taxa do aplicativo: <b>${pc(c.taxaAppPct)}</b></li><li>Entram as embalagens marcadas para o delivery.</li><li>Frete que você absorve: <b>${brl(c.freteAbsorvido)}</b> por pedido, dividido por ${un(c.itensPorPedido || 1)} itens.</li></ul>${ONDE_TAXAS}` },
     rIngredientes: { t: 'Ingredientes (porção)', h: () => `<p>Custo dos ingredientes de <b>uma porção</b>: soma das linhas de ingredientes ÷ rendimento.</p><p>Cada linha já conta a perda.</p>` },
     rEmbalagens: { t: 'Embalagens', h: () => `<p>Soma das embalagens marcadas para este canal (ou para os dois).</p>` },
-    rCmv: { t: 'Custo da ficha (CMV)', h: () => `<p>Ingredientes da porção + embalagens do canal.</p><p>É o que você gasta para fazer e entregar o prato, sem contar impostos, taxas e despesas fixas.</p>` },
+    rCmv: { t: 'Custo de ingredientes e embalagens', h: () => `<p>Ingredientes da porção + embalagens do canal, em reais. Esse valor ÷ preço de venda é o <b>CMV</b>.</p><p>É o que você gasta para fazer e entregar o prato, sem contar impostos, taxas e despesas fixas.</p>` },
     rImpostos: { t: 'Impostos', h: (S, c) => `<p>Preço × alíquota de impostos sobre a venda (hoje <b>${pc(c.impostoPct)}</b>).</p><p>Use a alíquota do seu regime, por exemplo a do Simples Nacional. Na dúvida, pergunte ao seu contador.</p>${ONDE_TAXAS}` },
     rTaxa: { t: 'Taxa do cartão ou do aplicativo', h: (S, c) => `<p>Preço × taxa do canal.</p><ul><li>Salão: taxa de cartão, hoje <b>${pc(c.taxaCartaoPct)}</b>.</li><li>Delivery: comissão do aplicativo + pagamento online, hoje <b>${pc(c.taxaAppPct)}</b>.</li></ul>${ONDE_TAXAS}` },
     rFrete: { t: 'Frete absorvido (rateado)', h: (S, c) => `<p>A parte do frete que você paga do seu bolso, dividida entre os itens do pedido.</p>
       <p><b>Conta:</b> frete por pedido ÷ itens por pedido = ${brl(c.freteAbsorvido)} ÷ ${un(c.itensPorPedido || 1)} = <b>${brl((c.freteAbsorvido || 0) / (c.itensPorPedido > 0 ? c.itensPorPedido : 1))}</b> por item.</p><p>Só existe no delivery.</p>${ONDE_TAXAS}` },
     rMc: { t: 'Margem de contribuição', h: () => `<p>O que cada venda deixa para pagar as despesas fixas e dar lucro.</p>
-      <p><b>Conta:</b> preço − custo da ficha − impostos − taxa − frete.</p><p>O percentual ao lado é esse valor ÷ preço. É ele que entra no ponto de equilíbrio.</p>` },
+      <p><b>Conta:</b> preço − custo de ingredientes e embalagens − impostos − taxa − frete.</p><p>O percentual ao lado é esse valor ÷ preço. É ele que entra no ponto de equilíbrio.</p>` },
     rDespesas: { t: 'Despesas fixas', h: (S, c) => `<p>A parte do aluguel, dos salários e das contas que cada venda precisa ajudar a pagar.</p>
       <p><b>Conta:</b> preço × <b>${pc(c.custoOperacionalPct)}</b>. Esse percentual pode ser calculado com as suas despesas reais na tela <a href="#/despesas">Despesas</a>.</p>${ONDE_TAXAS}` },
     rLucro: { t: 'Lucro por venda', h: () => `<p>O que sobra no seu bolso a cada venda deste prato.</p><p><b>Conta:</b> margem de contribuição − despesas fixas.</p><p>Se ficar negativo, o prato dá prejuízo.</p>` },
     rMargem: { t: 'Margem', h: (S, c) => `<p><b>Conta:</b> lucro por venda ÷ preço de venda.</p><p>Fala do lucro, não do custo. Sua meta é <b>${pc(c.metaMargem)}</b>.</p>${ONDE_METAS}` },
     precosSugeridos: { t: 'Preços sugeridos', h: (S, c) => `<ul>
-      <li><b>Mínimo</b>: paga todos os custos e não sobra nada (lucro zero). Abaixo dele, prejuízo.</li>
       <li><b>Ideal</b>: o maior entre dois preços: o que dá a margem de ${pc(c.metaMargem)} e o que mantém o CMV em até ${pc(c.metaCMV)}.</li>
       <li><b>Alta margem</b>: margem de ${pc(c.metaMargem + 10)} e CMV de até ${pc(c.metaCMV - 5)}.</li></ul>
       <p><b>Preço pela margem</b> = (custo + frete) ÷ (1 − impostos − taxa − despesas fixas − margem desejada). <b>Preço pelo CMV</b> = custo ÷ CMV máximo.</p>
-      <p>Todos sobem até o próximo final ,90. Toque num preço para usar.</p>` },
+      <p>Os dois sobem até o próximo final ,90. Toque num preço para usar.</p>` },
+    precoEmpate: { t: 'Preço de empate', h: () => `<p>É o preço em que a venda paga tudo (ingredientes, embalagens, impostos, taxas, frete e a parte das despesas fixas) e não sobra nada.</p>
+      <p><b>Conta:</b> (custo + frete) ÷ (1 − impostos − taxa − despesas fixas).</p>
+      <p><b>Não é um preço recomendado.</b> Serve para você saber até onde pode ir numa promoção sem perder dinheiro.</p>` },
 
     /* ---------- cardápio e combos ---------- */
     cardapio: { t: 'Cardápio', h: (S, c) => `<p>Todos os pratos em cartões, com preço, custo, lucro e margem no canal escolhido (salão ou delivery).</p>
-      <p>Use <b>Menor margem primeiro</b> para achar os pratos que mais precisam de ajuste, e <b>Só abaixo da meta</b> para ver só os que estão abaixo de ${pc(c.metaMargem)}.</p>` },
+      <p>Use <b>Menor margem primeiro</b> para achar os pratos que mais precisam de ajuste, e <b>Só com alerta</b> para ver os que têm margem abaixo de ${pc(c.metaMargem)} ou CMV acima de ${pc(c.metaCMV)}.</p>` },
     comboItens: { t: 'Itens do combo', h: () => `<p>Os pratos que fazem parte do combo e quantos de cada.</p>
-      <ul><li><b>Itens comprados separados</b> = soma do preço de cada prato no canal × quantidade.</li><li><b>Custo do combo</b> = soma do custo de cada prato no canal (com as embalagens dele) × quantidade.</li></ul>` },
+      <ul><li><b>Itens comprados separados</b> = soma do preço de cada prato no canal × quantidade.</li><li><b>Custo do combo</b> = soma dos ingredientes de cada prato × quantidade + as embalagens do canal (veja Embalagens do combo).</li></ul>` },
+    comboEmb: { t: 'Embalagens do combo', h: () => `<p>O combo é <b>um pedido</b>. Por isso:</p>
+      <ul><li>Embalagens <b>1 por prato</b> dos pratos entram × quantidade de cada prato.</li><li>Embalagens <b>1 por pedido</b> (sacola, kit) entram <b>uma vez</b> no combo.</li><li>As embalagens que você colocar aqui entram também.</li></ul>
+      <p>Se o combo vai numa caixa só, marque <b>Usar só as embalagens do combo</b> e coloque aqui a caixa grande, a sacola e os kits. Aí as embalagens dos pratos não entram.</p>` },
+    vendasMesCombo: { t: 'Vendas do combo por mês', h: () => `<p>Quantos combos você vende por mês, mais ou menos.</p>
+      <p>Com esse número, o combo entra nas <b>médias do painel</b>, no <b>ponto de equilíbrio</b> e na <b>lista de compras</b> (com os pratos e as embalagens dele). Não conte de novo esses pratos nas vendas das fichas.</p>` },
     comboPreco: { t: 'Preço do combo', h: (S, c) => `<p>O preço que você cobra pelo combo inteiro neste canal.</p>
       <ul><li><b>Cliente economiza</b> = itens comprados separados − preço do combo.</li>
       <li><b>Desconto %</b> = economia ÷ itens comprados separados.</li>
@@ -116,15 +134,18 @@
     /* ---------- compras ---------- */
     registrarCompra: { t: 'Registrar compra', h: () => `<p>Anote cada compra para o app saber quanto você paga hoje por cada insumo.</p>
       <ul><li><b>Preço unitário</b> = valor total pago ÷ quantidade comprada.</li>
-      <li>Se for a compra mais recente (pela data), esse passa a ser o <b>preço atual</b> do insumo, e todas as fichas que usam ele são recalculadas.</li>
+      <li>Se for a compra mais recente (pela data), esse passa a ser o <b>preço atual</b> do insumo, e todas as fichas que usam ele são recalculadas. Uma compra com data antiga entra no histórico, mas não muda o preço atual.</li>
       <li>Depois de salvar, aparece quanto o custo e a margem de cada ficha mudaram.</li></ul>` },
     qtdComprada: { t: 'Quantidade comprada', h: () => `<p>Quanto você comprou, na unidade de compra do insumo (kg, L ou unidade).</p><p>Exemplo: comprou 2,5 kg de salmão? Digite 2,5.</p>` },
     valorTotal: { t: 'Valor total pago', h: () => `<p>Quanto você pagou pela compra inteira, como está na nota.</p><p>O app divide pelo que você comprou para achar o preço por kg, L ou unidade.</p>` },
-    alertasAumento: { t: 'Alertas de aumento', h: (S, c) => `<p>Insumos cujo preço subiu <b>${pc(c.alertaAumentoPct)}</b> ou mais entre a compra anterior e a última.</p>
-      <p><b>Variação</b> = preço da última compra ÷ preço da compra anterior − 1.</p>${ONDE_METAS}` },
-    insumosPainel: { t: 'Insumos e preços', h: () => `<p>Atalho para cadastrar ingredientes e embalagens e para mudar o preço deles sem sair do painel.</p><ul><li><b>+ Novo insumo</b>: cadastra um ingrediente ou uma embalagem.</li><li><b>Preço</b>: é o valor por unidade de compra (por kg, por litro ou por unidade). Mudou aqui, todas as fichas que usam o insumo são recalculadas.</li><li><b>Registrar compra</b>: guarda a compra com data e fornecedor. O preço do insumo vira o da compra, e o app avisa quando um insumo aumenta.</li></ul><p>Sem busca, aparecem primeiro os insumos que ainda estão sem preço.</p>` },
-    precoAtual: { t: 'Preço atual', h: () => `<p>O preço do insumo usado em todas as fichas.</p><p>Ele muda sozinho a cada compra registrada: vale sempre o preço da <b>compra mais recente</b>, pela data. Você também pode digitar no cadastro do insumo.</p>` },
-    variacaoPreco: { t: 'Última variação', h: () => `<p>Quanto o preço mudou entre as duas últimas compras do insumo.</p><p><b>Conta:</b> preço da última compra ÷ preço da compra anterior − 1. ▲ vermelho = ficou mais caro; ▼ verde = ficou mais barato.</p>` },
+    alertasAumento: { t: 'Alertas de aumento', h: (S, c) => `<p>Insumos cujo preço subiu <b>${pc(c.alertaAumentoPct)}</b> ou mais:</p>
+      <ul><li><b>de uma compra para a outra</b>: preço da última compra ÷ preço da compra anterior − 1; ou</li><li><b>somando cerca de 30 dias</b>: preço da última compra ÷ preço da compra mais recente feita 30 dias ou mais antes dela − 1. Sem compra tão antiga, usa a primeira do histórico.</li></ul>${ONDE_METAS}` },
+    pacote: { t: 'Embalagem fechada', h: () => `<p>Se o fornecedor só vende em <b>pacote, caixa ou saco</b>, diga quanto vem nele. Exemplos: pacote com 50 folhas de nori (50 un), caixa com 12 latas (12 un), saco com 5 kg.</p>
+      <ul><li>Ao <b>registrar a compra</b>, dá para escolher a quantidade em pacotes. O app faz a conta: pacotes × o que vem em cada um.</li><li>Na <b>lista de compras</b>, a quantidade sobe para pacotes inteiros, porque você não compra meio pacote.</li></ul>
+      <p>O preço continua por unidade de compra (kg, L ou un), para as fichas não mudarem.</p>` },
+    insumosPainel: { t: 'Insumos e preços', h: () => `<p>Atalho para cadastrar ingredientes e embalagens e para mudar o preço deles sem sair do painel.</p><ul><li><b>+ Novo insumo</b>: cadastra um ingrediente ou uma embalagem.</li><li><b>Preço</b>: é o valor por unidade de compra (por kg, por litro ou por unidade). Mudou aqui, todas as fichas que usam o insumo são recalculadas. Não conta como compra: não entra no histórico nem no aviso de aumento.</li><li><b>Registrar compra</b>: guarda a compra com data e fornecedor. O preço do insumo vira o da compra, e o app avisa quando um insumo aumenta.</li></ul><p>Sem busca, aparecem primeiro os insumos que ainda estão sem preço.</p>` },
+    precoAtual: { t: 'Preço atual', h: () => `<p>O preço do insumo usado em todas as fichas.</p><p>Ele muda sozinho a cada compra registrada: vale sempre o preço da <b>compra mais recente</b>, pela data. Você também pode digitar no cadastro do insumo: as fichas recalculam, mas o valor digitado não vira compra no histórico.</p>` },
+    variacaoPreco: { t: 'Variação', h: () => `<p>Quanto o preço em uso mudou contra a última compra registrada antes dele.</p><ul><li><b>Preço que veio de compra</b>: última compra ÷ compra anterior − 1.</li><li><b>Preço digitado à mão</b>: preço digitado ÷ última compra − 1.</li></ul><p>▲ vermelho = ficou mais caro; ▼ verde = ficou mais barato.</p>` },
     taco: { t: 'O que é a TACO', h: () => `<p>A <b>TACO</b> é a Tabela Brasileira de Composição de Alimentos, feita pela UNICAMP (NEPA). Ela diz quanto cada alimento tem de calorias, carboidratos, proteínas, gorduras, fibras e sódio a cada 100 g.</p>
       <p>O app usa a 4ª edição completa, com ${FT.TACO ? FT.TACO.lista.length : 597} alimentos. Ligando cada insumo a um alimento da TACO, o app monta a tabela nutricional dos seus pratos sozinho.</p>
       <p>A TACO não tem açúcares nem alguns produtos industrializados, como cream cheese e alga nori. Para esses, use o rótulo da embalagem.</p>` },
@@ -142,14 +163,16 @@
     compradoPor: { t: 'Comprado por', h: () => `<p>A unidade em que você compra: quilo (kg), litro (L) ou unidade (un).</p><p>O preço do insumo é sempre por essa unidade. Nas fichas, você pode usar g, ml ou unidade, e o app converte.</p><p>Depois que o insumo está numa ficha, a unidade não muda, para não estragar as contas.</p>` },
     pesoUnidade: { t: 'Peso de 1 unidade', h: () => `<p>Só para insumos comprados por unidade, como ovo ou folha de alga.</p><p>Serve para a tabela nutricional saber quantos gramas cada unidade tem. Não muda o custo.</p>` },
     tipoInsumo: { t: 'Tipo', h: () => `<p><b>Ingrediente</b> vai na receita e entra na tabela nutricional.</p><p><b>Embalagem</b> (pote, sacola, hashi) aparece na parte de embalagens da ficha e não entra na tabela nutricional.</p>` },
-    listaPeriodo: { t: 'Quanto você espera vender', h: () => `<p>Escolha o período e quantas porções de cada prato você espera vender nele.</p>
-      <p>Vem preenchido com a <b>média de vendas do mês</b> de cada ficha, proporcional ao período (por exemplo, 7 de 30 dias na semana). Mude à vontade e lembre de contar os pratos vendidos dentro de combos.</p>
-      <p><b>Vendas pelo delivery</b> serve para contar as embalagens de entrega.</p>` },
+    listaPeriodo: { t: 'Quanto você espera vender', h: (S) => `<p>Escolha o período e quantas porções de cada prato você espera vender nele.</p>
+      <p>Vem preenchido com a <b>média de vendas do mês</b> de cada ficha e combo, proporcional ao período (por exemplo, 7 de 30 dias na semana). Mude à vontade. Cada combo conta os pratos e as embalagens dele.</p>
+      <p><b>Vendas pelo delivery</b> serve para contar as embalagens de entrega. Vem da Configuração (${pc(S.cfg.mixDeliveryPct)}); mude aqui só se a semana for diferente.</p>` },
     listaComprar: { t: 'O que comprar', h: () => `<ul>
       <li><b>Precisa</b> = porções ÷ rendimento da ficha × quantidade usada ÷ (1 − perda), somando todas as fichas.</li>
       <li><b>Já tem</b>: o que você tem em estoque. Digite para descontar.</li>
-      <li><b>Comprar</b> = precisa − já tem. Itens em unidade são arredondados para cima.</li>
-      <li><b>Fornecedor</b>: o de menor preço na última compra ou cotação de cada um.</li>
+      <li><b>Embalagens</b>: as de 1 por pedido são divididas pelos itens por pedido. Combos entram com os pratos e as embalagens deles.</li>
+      <li><b>Comprar</b> = precisa − já tem. Itens em unidade são arredondados para cima; com embalagem fechada, em pacotes inteiros.</li>
+      <li><b>Custo</b> = comprar × preço, em centavos. O total de cada fornecedor e o total geral somam as linhas.</li>
+      <li><b>Fornecedor</b>: o de menor preço na última compra ou cotação de cada um. Sem preço registrado, o fornecedor de costume do insumo.</li>
       <li><b>Economia pelo melhor preço</b>: quanto você deixa de gastar comprando de cada fornecedor mais barato, comparado ao preço atual dos insumos.</li></ul>` },
     pedirCotacao: { t: 'Pedir cotação', h: () => `<p>Peça preço de <b>vários itens a vários fornecedores</b> de uma vez.</p><ol><li><b>Itens:</b> marque o que quer cotar. A quantidade é opcional. <b>Usar a lista de compras</b> marca tudo o que falta comprar, já com a quantidade.</li><li><b>Fornecedores:</b> marque para quem pedir.</li><li><b>Enviar:</b> cada fornecedor ganha um botão com a mensagem pronta e o nome dele. O WhatsApp não deixa um site mandar sozinho para vários contatos, então toque em um por vez. Sem WhatsApp cadastrado, use <b>Copiar</b>.</li></ol>` },
     registrarPrecos: { t: 'Registrar os preços recebidos', h: () => `<p>Quando o fornecedor responder, escolha o nome dele e digite os preços de cada item, <b>por unidade do insumo</b> (por kg, L ou un). O que ele não passou, deixe em branco.</p><p>Os preços vão para o <b>Comparativo</b> e para a lista de compras, que sugere o fornecedor mais barato. O custo das fichas só muda quando você registra uma <b>compra</b>.</p>` },
@@ -164,12 +187,16 @@
     despesasFixas: { t: 'Despesas fixas mensais', h: () => `<p>Gastos que você paga todo mês, vendendo muito ou pouco: aluguel, salários e encargos, luz, água, gás, internet, contador, sistema, marketing.</p>
       <p>Não coloque aqui ingredientes e embalagens, porque eles já estão no custo de cada prato.</p>` },
     faturamentoMedio: { t: 'Faturamento médio mensal', h: () => `<p>Quanto você vende por mês, em média, somando salão e delivery.</p>
-      <p>Serve para calcular quanto as despesas fixas pesam no faturamento (despesas ÷ faturamento) e a margem de segurança.</p>` },
+      <p>Serve para calcular quanto as despesas fixas pesam no faturamento (despesas ÷ faturamento) e a margem de segurança.</p>
+      <p>Abaixo dele aparece o faturamento que as vendas por mês das fichas indicam. Se os dois ficarem mais de 20% longe um do outro, o app avisa.</p>` },
+    faturamentoFichas: { t: 'Faturamento pelas fichas', h: (S, c) => `<p>Soma de vendas por mês × preço médio de cada ficha e combo.</p>
+      <p><b>Preço médio</b> = (1 − ${pc(c.mixDeliveryPct)}) × preço no salão + ${pc(c.mixDeliveryPct)} × preço no delivery. Se o prato tem preço só num canal, vale esse.</p>
+      <p>Fichas sem vendas cadastradas ficam de fora. É uma conferência: o número que vale para as contas é o faturamento médio que você digitou.</p>` },
     diasMes: { t: 'Dias de funcionamento', h: () => `<p>Quantos dias por mês o restaurante abre. O ponto de equilíbrio por dia = ponto de equilíbrio do mês ÷ esses dias.</p>` },
     ticketMedio: { t: 'Ticket médio', h: () => `<p>Quanto cada cliente ou pedido gasta, em média.</p><p>Serve para dizer quantos pedidos você precisa no mês: ponto de equilíbrio ÷ ticket médio.</p>` },
-    mixDelivery: { t: 'Vendas no delivery', h: () => `<p>Que parte do seu faturamento vem do delivery.</p><p>A margem de contribuição média = (1 − delivery) × média do salão + delivery × média do delivery.</p>` },
+    mixDelivery: { t: 'Vendas no delivery', h: () => `<p>Que parte do seu faturamento vem do delivery.</p><p>A margem de contribuição média = (1 − delivery) × média do salão + delivery × média do delivery. É por isso que ela muda quando você muda este número.</p>` },
     resultadoEquilibrio: { t: 'Faturamento necessário', h: () => `<p>O ponto de equilíbrio: quanto faturar por mês para pagar as despesas fixas, sem lucro nem prejuízo.</p>
-      <p><b>Conta:</b> despesas fixas ÷ margem de contribuição média.</p>
+      <p><b>Conta:</b> despesas fixas ÷ margem de contribuição média, que é o que sobra de cada venda <b>antes</b> das despesas fixas. A margem do Painel é menor porque já desconta essas despesas.</p>
       <p><b>Margem de segurança</b> = (faturamento médio − ponto de equilíbrio) ÷ faturamento médio. Positiva: você fatura acima do necessário.</p>` },
 
     /* ---------- nutrição ---------- */
@@ -187,9 +214,13 @@
 
     /* ---------- relatórios ---------- */
     cmvCategoria: { t: 'CMV médio por categoria', h: () => `<p>A média do CMV % no salão de cada categoria do cardápio (entradas, pratos, bebidas...), em média simples: todas as fichas da categoria com preço no salão pesam igual.</p><p>Ajuda a ver qual parte do cardápio está mais cara de produzir.</p>` },
-    diagnostico: { t: 'Diagnóstico por ficha', h: (S, c) => `<p>Custo, preço, lucro e margem de cada prato nos dois canais.</p><p><b>Sugerido (meta)</b> é o preço Ideal: margem de ${pc(c.metaMargem)} e CMV de até ${pc(c.metaCMV)}, arredondado para ,90.</p>` },
+    diagnostico: { t: 'Diagnóstico por ficha', h: (S, c) => `<p>Custo, preço, lucro e margem de cada prato nos dois canais.</p><p><b>Preço mínimo p/ meta</b> é o menor preço que cumpre margem de ${pc(c.metaMargem)} e CMV de até ${pc(c.metaCMV)}, arredondado para ,90.</p>` },
+    precoMinMeta: { t: 'Preço mínimo para a meta', h: (S, c) => `<p>O <b>menor</b> preço que ainda cumpre a margem de ${pc(c.metaMargem)} e o CMV de até ${pc(c.metaCMV)}, arredondado para ,90.</p>
+      <p>Se o seu preço está <b>acima</b> dele, está tudo certo: <b>não precisa baixar</b>. Se está abaixo, o prato fica fora da meta.</p>
+      <p><b>Conta:</b> o maior entre (custo + frete) ÷ (1 − impostos − taxa − despesas fixas − meta de margem) e custo ÷ CMV máximo.</p>` },
     relCombos: { t: 'Combos', h: () => `<p><b>Desconto</b> = (itens comprados separados − preço do combo) ÷ itens comprados separados.</p><p><b>Margem</b> = lucro do combo ÷ preço do combo.</p>` },
-    relVariacao: { t: 'Variação de preço dos insumos', h: () => `<p>Para cada insumo com pelo menos duas compras: o preço da compra anterior, o da última e quanto mudou.</p>` },
+    relVariacao: { t: 'Variação de preço dos insumos', h: () => `<p>Para cada insumo com pelo menos duas compras: o preço da compra anterior, o da última e quanto mudou. Se você digitou um preço à mão depois da última compra, a comparação é entre os dois, e o insumo aparece marcado.</p>
+      <p><b>Em ~30 dias</b> = última compra ÷ preço da compra mais recente feita 30 dias ou mais antes dela − 1 (sem compra tão antiga, a primeira). Mostra o aumento que veio aos poucos.</p>` },
 
     /* ---------- configurações ---------- */
     metaMargem: { t: 'Meta de margem', h: () => `<p>A margem (lucro ÷ preço) que você quer em cada prato.</p><p>Pratos abaixo dela ficam com o selo "Abaixo da meta", e o preço Ideal é calculado para chegar nela.</p>` },

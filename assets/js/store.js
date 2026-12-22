@@ -33,6 +33,7 @@
   const DATA_OK = /^\d{4}-\d{2}-\d{2}/;
   const numOu = (v, padrao) => typeof v === 'number' && isFinite(v) ? v : padrao;
   const txt = v => v == null ? '' : String(v);
+  const embOk = e => Object.assign(e, { canal: ['salao', 'delivery', 'ambos'].includes(e.canal) ? e.canal : 'ambos', porPedido: e.porPedido === true });
   function higienizar(D) {
     if (!D || typeof D !== 'object' || Array.isArray(D)) return null;
     LISTAS.forEach(k => { if (!Array.isArray(D[k])) D[k] = []; });
@@ -48,6 +49,10 @@
     D.insumos.forEach(i => {
       if (!UN_COMPRA.includes(i.unidade)) i.unidade = 'un';
       i.preco = numOu(i.preco, 0); i.gUn = numOu(i.gUn, null);
+      // embalagem fechada do fornecedor (ex.: pacote com 50 un) e fornecedor de costume
+      i.pacoteQtd = numOu(i.pacoteQtd, null); if (!(i.pacoteQtd > 0)) { delete i.pacoteQtd; delete i.pacoteNome; } else i.pacoteNome = txt(i.pacoteNome).slice(0, 30) || 'pacote';
+      if (i.fornecedorId != null && typeof i.fornecedorId !== 'string') delete i.fornecedorId;
+      if (i.tipo === 'embalagem' && i.tacoId) { i.tacoId = null; i.tacoMatch = 'nenhuma'; }
       const t = Number.isInteger(i.tacoId) && FT.TACO && FT.TACO.get(i.tacoId) ? i.tacoId : null;
       i.tacoId = t; if (!['exata', 'aproximada', 'automatica', 'manual', 'nenhuma'].includes(i.tacoMatch)) i.tacoMatch = t ? 'manual' : 'nenhuma';
       if (i.rotulo) {
@@ -64,9 +69,13 @@
       ['rendimento', 'pesoFinal', 'vendasMes', 'precoSalao', 'precoDelivery'].forEach(k => { if (f[k] != null) f[k] = numOu(f[k], null); });
       if (!(f.rendimento > 0)) f.rendimento = 1;
       f.ingredientes = linhas(f.ingredientes);
-      f.embalagens = linhas(f.embalagens).map(e => Object.assign(e, { canal: ['salao', 'delivery', 'ambos'].includes(e.canal) ? e.canal : 'ambos' }));
+      f.embalagens = linhas(f.embalagens).map(embOk);
     });
-    D.combos.forEach(c => { c.itens = (Array.isArray(c.itens) ? c.itens : []).filter(x => x && typeof x === 'object').map(x => Object.assign(x, { qtd: numOu(x.qtd, 0) })); ['precoSalao', 'precoDelivery'].forEach(k => { if (c[k] != null) c[k] = numOu(c[k], null); }); });
+    D.combos.forEach(c => {
+      c.itens = (Array.isArray(c.itens) ? c.itens : []).filter(x => x && typeof x === 'object').map(x => Object.assign(x, { qtd: numOu(x.qtd, 0) }));
+      ['precoSalao', 'precoDelivery', 'vendasMes'].forEach(k => { if (c[k] != null) c[k] = numOu(c[k], null); });
+      c.embalagens = linhas(c.embalagens).map(embOk); c.embPropria = c.embPropria === true;
+    });
     D.compras = D.compras.filter(c => DATA_OK.test(txt(c.data)) && numOu(c.qtd, 0) > 0 && numOu(c.valorTotal, -1) >= 0).map(c => Object.assign(c, { precoUnit: c.valorTotal / c.qtd }));
     D.cotacoes = D.cotacoes.filter(c => DATA_OK.test(txt(c.data)) && numOu(c.preco != null ? c.preco : c.precoUnit, -1) >= 0);
     D.despesas.forEach(d => { d.valor = numOu(d.valor, 0); });
@@ -109,11 +118,36 @@
     save(); return S;
   }
   function limparTudo() { if (soMemoria) return; localStorage.removeItem(KEY); S = null; }
-  /* Começa do zero, mantendo configurações e segmento */
+  /* Começar do zero: tira só o que veio dos exemplos (marcado com demo) e mantém o que a pessoa cadastrou.
+   * Um insumo de exemplo usado numa ficha ou combo da pessoa fica (vira dela), para a ficha não quebrar.
+   * Devolve o que sai e o que fica, para a tela mostrar antes de confirmar. */
+  function planoSemDemo() {
+    const fichas = S.fichas.filter(f => !f.demo);
+    const idsFicha = new Set(fichas.map(f => f.id));
+    const combos = S.combos.filter(c => !c.demo).map(c => Object.assign({}, c, { itens: c.itens.filter(i => idsFicha.has(i.fichaId)) }));
+    const usados = new Set();
+    fichas.forEach(f => (f.ingredientes || []).concat(f.embalagens || []).forEach(l => usados.add(l.insumoId)));
+    combos.forEach(c => (c.embalagens || []).forEach(l => usados.add(l.insumoId)));
+    const insumos = S.insumos.filter(i => !i.demo || usados.has(i.id));
+    const idsIns = new Set(insumos.map(i => i.id));
+    const compras = S.compras.filter(c => !c.demo && idsIns.has(c.insumoId));
+    const cotacoes = (S.cotacoes || []).filter(c => !c.demo && idsIns.has(c.insumoId));
+    const fornUsados = new Set(compras.concat(cotacoes).map(c => c.fornecedorId).concat(insumos.map(i => i.fornecedorId)));
+    const fornecedores = S.fornecedores.filter(f => !f.demo || fornUsados.has(f.id));
+    const despesas = S.despesas.filter(d => !d.demo);
+    const novo = { fichas, combos, insumos, compras, cotacoes, fornecedores, despesas };
+    const sai = {}, fica = {};
+    Object.keys(novo).forEach(k => { sai[k] = S[k].length - novo[k].length; fica[k] = novo[k].length; });
+    return { novo, sai, fica, nomesFica: fichas.map(f => f.nome).concat(combos.map(c => c.nome), insumos.filter(i => !i.demo).map(i => i.nome)),
+      exemplosUsados: insumos.filter(i => i.demo).map(i => i.nome) };
+  }
   function semDemo() {
-    const cfg = Object.assign({}, S.cfg, { negocio: 'Meu negócio' });
-    S = { versao: 1, demo: false, cfg, segmentosExtra: S.segmentosExtra || [], alertasLidos: [], insumos: [], fichas: [], combos: [], fornecedores: [], compras: [], cotacoes: [], despesas: [], criadoEm: new Date().toISOString() };
-    save();
+    const p = planoSemDemo();
+    const negocio = S.demo && S.cfg.negocio === FT.demo.CFG_PADRAO.negocio ? 'Meu negócio' : S.cfg.negocio;
+    Object.assign(S, p.novo, { demo: false, planoCompras: null, alertasLidos: [] });
+    S.cfg = Object.assign({}, S.cfg, { negocio });
+    ['insumos', 'fichas', 'combos', 'fornecedores'].forEach(k => S[k].forEach(x => { delete x.demo; }));
+    save(); return p;
   }
 
   const get = () => S;
@@ -139,37 +173,55 @@
   }
   const DIAS_PERIODO = { semana: 7, quinzena: 15, mes: 30 };
   function planoCompras() {
-    if (!S.planoCompras) S.planoCompras = { periodo: 'semana', deliveryPct: 50, qtd: {}, estoque: {} };
-    return S.planoCompras;
+    if (!S.planoCompras) S.planoCompras = { periodo: 'semana', deliveryPct: null, qtd: {}, estoque: {} };
+    const p = S.planoCompras;
+    // a parte do delivery vem da Configuração; só vale outro número se a pessoa mudou aqui (dlvManual)
+    if (!p.dlvManual) p.deliveryPct = S.cfg.mixDeliveryPct || 0;
+    return p;
   }
-  /* Porções previstas no período: a que o usuário digitou ou, sem isso, a média de vendas do mês proporcional ao período */
+  /* Porções previstas no período (fichas e combos): a que o usuário digitou ou, sem isso, a média de vendas do mês proporcional ao período */
   function porcoesPrevistas(f) {
     const p = planoCompras();
     if (p.qtd[f.id] != null) return p.qtd[f.id];
     return Math.round((f.vendasMes || 0) * (DIAS_PERIODO[p.periodo] || 7) / 30);
   }
+  const r2 = v => Math.round(v * 100 + 1e-9) / 100;
   /* Lista de compras
-   * ingrediente = porções ÷ rendimento × quantidade bruta da linha (quantidade líquida ÷ (1 − perda))
-   * embalagem   = porções × quantidade × parte das vendas no canal da embalagem
-   * comprar     = necessário − estoque (nunca negativo; unidades arredondadas para cima) */
+   * ingrediente          = porções ÷ rendimento × quantidade bruta da linha (quantidade líquida ÷ (1 − perda))
+   * embalagem por prato  = porções × quantidade × parte das vendas no canal da embalagem
+   * embalagem por pedido = porções × quantidade × parte do canal ÷ itens por pedido
+   * combo                = cada prato do combo × quantidade no combo; o combo é um pedido (embalagem por pedido entra uma vez)
+   * comprar              = necessário − estoque (nunca negativo; unidades arredondadas para cima; com embalagem fechada, em pacotes inteiros)
+   * custo                = comprar × preço, em centavos; os totais somam os centavos que aparecem na tela */
   function listaCompras() {
     const p = planoCompras(), dlv = Math.min(Math.max((p.deliveryPct || 0) / 100, 0), 1);
+    const itensPed = S.cfg.itensPorPedido > 0 ? S.cfg.itensPorPedido : 1;
     const nec = {};
+    const soma = (id, v) => { if (insumo(id) && v > 0) nec[id] = (nec[id] || 0) + v; };
+    const parte = canal => canal === 'delivery' ? dlv : canal === 'salao' ? 1 - dlv : 1;
+    const ingredientes = (f, q) => { const rend = f.rendimento > 0 ? f.rendimento : 1; (f.ingredientes || []).forEach(l => { const ins = insumo(l.insumoId); if (ins) soma(ins.id, calc.linha(l, ins).qBruta * q / rend); }); };
     S.fichas.forEach(f => {
       const q = porcoesPrevistas(f); if (!(q > 0)) return;
-      const rend = f.rendimento > 0 ? f.rendimento : 1;
-      (f.ingredientes || []).forEach(l => { const ins = insumo(l.insumoId); if (ins) nec[ins.id] = (nec[ins.id] || 0) + calc.linha(l, ins).qBruta * q / rend; });
-      (f.embalagens || []).forEach(e => { if (!insumo(e.insumoId)) return; const parte = e.canal === 'delivery' ? dlv : e.canal === 'salao' ? 1 - dlv : 1; nec[e.insumoId] = (nec[e.insumoId] || 0) + (e.qtd || 0) * q * parte; });
+      ingredientes(f, q);
+      (f.embalagens || []).forEach(e => soma(e.insumoId, (e.qtd || 0) * q * parte(e.canal) / (e.porPedido ? itensPed : 1)));
+    });
+    S.combos.forEach(c => {
+      const q = porcoesPrevistas(c); if (!(q > 0)) return;
+      embalagensCombo(c).forEach(e => soma(e.insumoId, e.qtd * q * parte(e.canal)));
+      (c.itens || []).forEach(it => { const f = ficha(it.fichaId); if (f) ingredientes(f, q * (it.qtd || 0)); });
     });
     const itens = Object.entries(nec).filter(([, v]) => v > 0).map(([id, precisa]) => {
       const ins = insumo(id), estoque = p.estoque[id] || 0;
       let comprar = Math.max(precisa - estoque, 0);
       comprar = ins.unidade === 'un' ? Math.ceil(comprar - 1e-9) : Math.ceil(comprar * 100 - 1e-9) / 100;
+      let pacotes = null;
+      if (ins.pacoteQtd > 0 && comprar > 0) { pacotes = Math.ceil(comprar / ins.pacoteQtd - 1e-9); comprar = r2(pacotes * ins.pacoteQtd); }
       const precos = precosPorFornecedor(id), melhor = precos[0] || null;
       const preco = melhor ? melhor.precoUnit : (ins.preco || 0);
-      return { ins, precisa, estoque, comprar, melhor, precos, preco, custo: comprar * preco, economia: melhor ? comprar * Math.max((ins.preco || 0) - melhor.precoUnit, 0) : 0 };
+      const fornecedorId = melhor ? melhor.fornecedorId : (ins.fornecedorId && fornecedor(ins.fornecedorId) ? ins.fornecedorId : null);
+      return { ins, precisa, estoque, comprar, pacotes, melhor, precos, preco, fornecedorId, custo: r2(comprar * preco), economia: melhor ? r2(comprar * Math.max((ins.preco || 0) - melhor.precoUnit, 0)) : 0 };
     }).sort((a, b) => a.ins.nome.localeCompare(b.ins.nome, 'pt-BR'));
-    return { itens, dias: DIAS_PERIODO[p.periodo] || 7, total: itens.reduce((s, i) => s + i.custo, 0), economia: itens.reduce((s, i) => s + i.economia, 0) };
+    return { itens, dias: DIAS_PERIODO[p.periodo] || 7, total: r2(itens.reduce((s, i) => s + i.custo, 0)), economia: r2(itens.reduce((s, i) => s + i.economia, 0)) };
   }
   const insumo = id => S.insumos.find(x => x.id === id) || null;
   const ficha = id => S.fichas.find(x => x.id === id) || null;
@@ -188,7 +240,7 @@
 
   function fichaCalc(f, canal) {
     const ing = calc.custoIngredientes(f, insumo);
-    const emb = calc.custoEmbalagens(f, canal, insumo);
+    const emb = calc.custoEmbalagens(f, canal, insumo, S.cfg.itensPorPedido);
     const cmv = ing.porPorcao + emb;
     const preco = precoCanal(f, canal);
     const res = calc.resultado({ preco, cmv, cfg: S.cfg, canal });
@@ -214,25 +266,45 @@
   }
 
   /* ---------- combos ----------
-   * Custo do combo     = Σ (CMV de cada item no canal × quantidade)
+   * O combo é um pedido só.
+   * Embalagens de 1 combo = as do próprio combo
+   *   + (se não marcou "só as embalagens do combo") as dos pratos: por prato × quantidade do prato;
+   *     por pedido (sacola, kit) uma vez só, com a maior quantidade entre os pratos.
+   * Custo do combo     = Σ (ingredientes de cada prato × quantidade) + embalagens do canal
    * Preço avulso       = Σ (preço de cada item no canal × quantidade)
    * Desconto/economia  = preço avulso − preço do combo
    * Frete absorvido e taxas incidem uma vez sobre o combo */
+  function embalagensCombo(c) {
+    const out = [], porPedido = {};
+    if (!c.embPropria) (c.itens || []).forEach(it => {
+      const f = ficha(it.fichaId); if (!f) return;
+      (f.embalagens || []).forEach(e => {
+        if (!insumo(e.insumoId)) return;
+        if (e.porPedido) { const k = e.insumoId + '|' + e.canal; porPedido[k] = Math.max(porPedido[k] || 0, e.qtd || 0); }
+        else out.push({ insumoId: e.insumoId, canal: e.canal, qtd: (e.qtd || 0) * (it.qtd || 0), origem: f.nome });
+      });
+    });
+    Object.entries(porPedido).forEach(([k, q]) => { const [insumoId, canal] = k.split('|'); out.push({ insumoId, canal, qtd: q, origem: 'pedido' }); });
+    (c.embalagens || []).forEach(e => { if (insumo(e.insumoId)) out.push({ insumoId: e.insumoId, canal: e.canal, qtd: e.qtd || 0, origem: 'combo' }); });
+    return out;
+  }
   function comboCalc(c, canal) {
-    let custo = 0, avulso = 0, faltaPreco = false;
+    let ing = 0, avulso = 0, faltaPreco = false;
     const itens = (c.itens || []).map(it => {
       const f = ficha(it.fichaId);
       if (!f) return null;
       const r = fichaCalc(f, canal);
       const p = precoCanal(f, canal);
       if (!(p > 0)) faltaPreco = true;
-      custo += r.cmv * it.qtd; avulso += (p || 0) * it.qtd;
+      ing += r.ingredientes * it.qtd; avulso += (p || 0) * it.qtd;
       return { ficha: f, qtd: it.qtd, cmv: r.cmv, preco: p };
     }).filter(Boolean);
+    const emb = embalagensCombo(c).filter(e => e.canal === 'ambos' || e.canal === canal).reduce((s, e) => s + (insumo(e.insumoId).preco || 0) * e.qtd, 0);
+    const custo = ing + emb;
     const preco = canal === 'delivery' ? c.precoDelivery : c.precoSalao;
     // o combo é um pedido inteiro: recebe o frete cheio
     const res = calc.resultado({ preco, cmv: custo, cfg: Object.assign({}, S.cfg, { itensPorPedido: 1 }), canal });
-    res.itens = itens; res.avulso = avulso; res.faltaPreco = faltaPreco;
+    res.itens = itens; res.avulso = avulso; res.faltaPreco = faltaPreco; res.ingredientes = ing; res.embalagens = emb;
     res.desconto = preco > 0 ? avulso - preco : null;
     res.descontoPct = preco > 0 && avulso > 0 ? res.desconto / avulso : null;
     res.abaixoMeta = res.valido && res.margem < S.cfg.metaMargem / 100;
@@ -246,22 +318,55 @@
   function historico(insumoId) {
     return S.compras.filter(c => c.insumoId === insumoId).sort((a, b) => a.data.localeCompare(b.data) || 0);
   }
-  /* Variação = (último preço ÷ preço da compra anterior) − 1 */
-  function variacao(insumoId) {
+  const ultimaCompra = insumoId => { const h = historico(insumoId); return h[h.length - 1] || null; };
+  /* O preço em uso foi digitado à mão? (diferente do preço da última compra; meio centavo de folga por causa do arredondamento) */
+  const precoManual = (ins, ult) => !!(ins && ult) && Math.abs((ins.preco || 0) - ult.precoUnit) >= 0.006;
+  /* Entre compras: última compra ÷ compra anterior − 1. É só isto que alimenta o alerta de aumento. */
+  function variacaoCompras(insumoId) {
     const h = historico(insumoId);
     if (h.length < 2) return null;
     const a = h[h.length - 2], b = h[h.length - 1];
-    return { de: a.precoUnit, para: b.precoUnit, pct: b.precoUnit / a.precoUnit - 1, data: b.data, compraId: b.id };
+    if (!(a.precoUnit > 0)) return null;
+    return { de: a.precoUnit, para: b.precoUnit, pct: b.precoUnit / a.precoUnit - 1, data: b.data, compraId: b.id, manual: false };
+  }
+  /* Variação mostrada nas telas: o preço em uso contra a última compra registrada antes dele.
+   * Preço digitado à mão: preço digitado ÷ última compra − 1 (não entra no histórico nem no alerta).
+   * Preço que veio de compra: última compra ÷ compra anterior − 1. */
+  function variacao(insumoId) {
+    const ins = insumo(insumoId), ult = ultimaCompra(insumoId);
+    if (!precoManual(ins, ult)) return variacaoCompras(insumoId);
+    if (!(ult.precoUnit > 0)) return null;
+    return { de: ult.precoUnit, para: ins.preco || 0, pct: (ins.preco || 0) / ult.precoUnit - 1, data: ult.data, manual: true };
   }
   function fichasQueUsam(insumoId) {
     return S.fichas.filter(f => (f.ingredientes || []).some(l => l.insumoId === insumoId) || (f.embalagens || []).some(l => l.insumoId === insumoId));
   }
+  /* Aumento acumulado: última compra ÷ preço de cerca de 30 dias antes − 1.
+   * Referência = a compra mais recente feita até 30 dias antes da última; sem compra tão antiga, a primeira do histórico.
+   * Pega a alta que vem aos poucos (vários aumentos pequenos que, cada um, ficam abaixo do limite). */
+  const DIAS_ACUMULADO = 30;
+  const diasEntre = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
+  function variacaoPeriodo(insumoId) {
+    const h = historico(insumoId);
+    if (h.length < 2) return null;
+    const ult = h[h.length - 1];
+    let ref = null;
+    h.forEach(c => { if (c !== ult && diasEntre(c.data, ult.data) >= DIAS_ACUMULADO) ref = c; });
+    if (!ref) ref = h[0];
+    if (ref === ult || !(ref.precoUnit > 0)) return null;
+    return { de: ref.precoUnit, para: ult.precoUnit, pct: ult.precoUnit / ref.precoUnit - 1, dataDe: ref.data, data: ult.data, dias: diasEntre(ref.data, ult.data), compraId: ult.id, compras: h.filter(c => c.data > ref.data && c.data <= ult.data).length, manual: false };
+  }
+  /* Alerta: a última compra subiu o limite contra a anterior (tipo 'compra')
+   * ou, somando as compras dos últimos 30 dias, passou do limite (tipo 'periodo'). */
   function alertas() {
     const lim = (S.cfg.alertaAumentoPct || 0) / 100;
     const out = [];
     S.insumos.forEach(i => {
-      const v = variacao(i.id);
-      if (v && v.pct >= lim) out.push(Object.assign({ insumo: i, fichas: fichasQueUsam(i.id), lido: S.alertasLidos.includes(v.compraId) }, v));
+      const v = variacaoCompras(i.id), a = variacaoPeriodo(i.id);
+      const salto = v && v.pct >= lim, acum = a && a.pct >= lim && a.compras > 1;
+      if (!salto && !acum) return;
+      const base = salto ? v : a;
+      out.push(Object.assign({ insumo: i, fichas: fichasQueUsam(i.id), lido: S.alertasLidos.includes(base.compraId), tipo: salto ? 'compra' : 'periodo', periodo: acum ? a : null, ultimaPct: v ? v.pct : null }, base));
     });
     return out.sort((a, b) => b.data.localeCompare(a.data));
   }
@@ -270,30 +375,66 @@
   function registrarCompra({ data, insumoId, fornecedorId, qtd, valorTotal }) {
     const ins = insumo(insumoId);
     const antes = S.fichas.filter(f => fichasQueUsam(insumoId).includes(f)).map(f => ({ f, salao: fichaCalc(f, 'salao'), delivery: fichaCalc(f, 'delivery') }));
-    const precoAnterior = ins.preco;
+    const precoAnterior = ins.preco, anterior = ultimaCompra(insumoId), eraManual = precoManual(ins, anterior);
     const precoUnit = valorTotal / qtd;
     const c = { id: uid('cmp'), data, insumoId, fornecedorId, qtd, valorTotal, precoUnit };
     S.compras.push(c);
-    // o preço do insumo passa a ser o da compra mais recente (por data)
-    const h = historico(insumoId);
-    ins.preco = h[h.length - 1].precoUnit;
+    // só a compra mais recente (por data) muda o preço em uso; nota antiga entra no histórico e pronto
+    const maisRecente = ultimaCompra(insumoId) === c;
+    if (maisRecente) ins.preco = precoUnit;
     save();
     const impacto = antes.map(a => ({ ficha: a.f, antes: a, depois: { salao: fichaCalc(a.f, 'salao'), delivery: fichaCalc(a.f, 'delivery') } }));
-    return { compra: c, precoAnterior, precoNovo: ins.preco, pct: precoAnterior > 0 ? ins.preco / precoAnterior - 1 : null, impacto };
+    // variação sempre contra a compra anterior registrada, a mesma conta do alerta e das outras telas
+    const pct = maisRecente && anterior && anterior.precoUnit > 0 ? precoUnit / anterior.precoUnit - 1 : null;
+    return { compra: c, maisRecente, anterior, eraManual, precoAnterior, precoNovo: ins.preco, pct, impacto };
+  }
+  /* Apaga uma compra. Se o preço em uso era o dela, volta para o da compra anterior; preço digitado à mão não muda. */
+  function excluirCompra(id) {
+    const c = S.compras.find(x => x.id === id); if (!c) return;
+    const ins = insumo(c.insumoId), ult = ultimaCompra(c.insumoId), emUso = ult === c && !precoManual(ins, ult);
+    S.compras = S.compras.filter(x => x.id !== id);
+    const agora = ultimaCompra(c.insumoId);
+    if (emUso && ins && agora) ins.preco = agora.precoUnit;
+    save();
   }
 
-  /* ---------- painel ---------- */
+  /* ---------- painel ----------
+   * Médias ponderadas pelo faturamento estimado: cada ficha pesa preço × vendas por mês.
+   * Como todas as partes usam o mesmo peso, CMV + despesas fixas + impostos + taxa + frete + margem = 100%. */
   function medias(canal) {
-    const rs = S.fichas.map(f => ({ f, r: fichaCalc(f, canal) })).filter(x => x.r.valido);
+    // fichas (sem vendas cadastradas pesam como 1) e combos com vendas por mês
+    const rs = S.fichas.map(f => ({ f, r: fichaCalc(f, canal), peso: f.vendasMes || 1 }))
+      .concat(S.combos.filter(c => c.vendasMes > 0).map(c => ({ c, r: comboCalc(c, canal), peso: c.vendasMes })))
+      .filter(x => x.r.valido);
     if (!rs.length) return { n: 0 };
-    const pesoTotal = rs.reduce((s, x) => s + (x.f.vendasMes || 1) * x.r.preco, 0);
-    const pond = k => rs.reduce((s, x) => s + x.r[k] * (x.f.vendasMes || 1) * x.r.preco, 0) / pesoTotal;
+    const pesoTotal = rs.reduce((s, x) => s + x.peso * x.r.preco, 0);
+    const media = fn => rs.reduce((s, x) => s + fn(x.r) * x.peso * x.r.preco, 0) / pesoTotal;
+    const soFichas = rs.filter(x => x.f);
+    const pond = k => media(r => r[k]);
     return {
       n: rs.length,
       cmvPct: pond('cmvPct'), margem: pond('margem'), mcPct: pond('mcPct'),
-      simples: { cmvPct: rs.reduce((s, x) => s + x.r.cmvPct, 0) / rs.length, margem: rs.reduce((s, x) => s + x.r.margem, 0) / rs.length },
-      abaixo: rs.filter(x => x.r.abaixoMeta)
+      opPct: pond('opPct'), impostoPct: pond('impostoPct'), taxaPct: pond('taxaPct'), fretePct: media(r => r.frete / r.preco),
+      combos: rs.length - soFichas.length,
+      simples: soFichas.length ? { cmvPct: soFichas.reduce((s, x) => s + x.r.cmvPct, 0) / soFichas.length, margem: soFichas.reduce((s, x) => s + x.r.margem, 0) / soFichas.length } : null,
+      abaixo: soFichas.filter(x => x.r.abaixoMeta)
     };
+  }
+
+  /* As médias do canal em décimos de ponto, fechando em 100,0% na tela.
+   * CMV e margem aparecem arredondados igual aos cartões; a sobra do arredondamento fica nas outras partes. */
+  function composicaoMedia(m) {
+    if (!m || !m.n) return null;
+    const d = v => Math.round(v * 1000);
+    const o = { cmv: d(m.cmvPct), margem: d(m.margem) };
+    const partes = [['op', m.opPct], ['imposto', m.impostoPct], ['taxa', m.taxaPct], ['frete', m.fretePct]].filter(x => x[1] > 0).map(([k, v]) => ({ k, x: v * 1000, v: Math.floor(v * 1000 + 1e-6) }));
+    let falta = 1000 - o.cmv - o.margem - partes.reduce((s, p) => s + p.v, 0);
+    partes.sort((a, b) => (b.x - b.v) - (a.x - a.v));
+    for (let i = 0; falta > 0 && partes.length; i = (i + 1) % partes.length) { partes[i].v++; falta--; }
+    for (let i = partes.length - 1; falta < 0 && i >= 0; i--) { partes[i].v--; falta++; }
+    partes.forEach(p => { o[p.k] = p.v; });
+    Object.keys(o).forEach(k => { o[k] /= 1000; });
+    return o;
   }
 
   /* Margem de contribuição média ponderada pelo mix: (1 − d) × MC salão + d × MC delivery */
@@ -304,14 +445,32 @@
     let mcPct = null;
     if (ms.n && md.n) mcPct = (1 - d) * ms.mcPct + d * md.mcPct;
     else if (ms.n) mcPct = ms.mcPct; else if (md.n) mcPct = md.mcPct;
+    // a margem (lucro) média do mesmo mix: é a margem de contribuição menos a parte das despesas fixas usada nas fichas
+    const margem = ms.n && md.n ? (1 - d) * ms.margem + d * md.margem : ms.n ? ms.margem : md.n ? md.margem : null;
     const pe = calc.pontoEquilibrio({ despesas, mcPct, dias: S.cfg.diasMes, ticket: S.cfg.ticketMedio });
     const opSugerido = S.cfg.faturamentoMedio > 0 ? despesas / S.cfg.faturamentoMedio : null;
-    return Object.assign(pe, { despesas, mcPct, mcSalao: ms.mcPct, mcDelivery: md.mcPct, d, opSugerido });
+    return Object.assign(pe, { despesas, mcPct, mcSalao: ms.mcPct, mcDelivery: md.mcPct, margem, margemSalao: ms.margem, margemDelivery: md.margem, d, opSugerido });
+  }
+
+  /* Faturamento que as fichas e combos indicam: Σ vendas por mês × preço médio do canal.
+   * Preço médio = (1 − delivery%) × preço salão + delivery% × preço delivery; com preço num canal só, vale esse. */
+  function faturamentoEstimado() {
+    const d = (S.cfg.mixDeliveryPct || 0) / 100;
+    let valor = 0, com = 0, sem = 0;
+    const conta = (x, vendas) => {
+      const ps = x.precoSalao > 0 ? x.precoSalao : null, pd = x.precoDelivery > 0 ? x.precoDelivery : null;
+      if (!ps && !pd) return;
+      if (!(vendas > 0)) { sem++; return; }
+      com++; valor += vendas * (ps && pd ? (1 - d) * ps + d * pd : ps || pd);
+    };
+    S.fichas.forEach(f => conta(f, f.vendasMes));
+    S.combos.forEach(c => { if (c.vendasMes > 0) conta(c, c.vendasMes); });
+    return { valor, com, sem };
   }
 
   function segmentos() { return FT.demo.SEGMENTOS.concat(S ? (S.segmentosExtra || []) : []); }
   function segmentoAtual() { return segmentos().find(s => s.id === S.cfg.segmento) || segmentos()[0]; }
 
-  FT.store = { modoExterno, substituir, cotacoes, registrarCotacao, precosPorFornecedor, planoCompras, porcoesPrevistas, listaCompras, DIAS_PERIODO, KEY, uid, load, emMemoria, save, get, iniciar, recarregarExemplos, limparTudo, semDemo, insumo, ficha, fornecedor, upsert, remove,
-    precoCanal, fichaCalc, status, comboCalc, historico, variacao, fichasQueUsam, alertas, registrarCompra, medias, equilibrio, segmentos, segmentoAtual };
+  FT.store = { modoExterno, substituir, cotacoes, registrarCotacao, precosPorFornecedor, planoCompras, porcoesPrevistas, listaCompras, DIAS_PERIODO, KEY, uid, load, emMemoria, save, get, iniciar, recarregarExemplos, limparTudo, semDemo, planoSemDemo, insumo, ficha, fornecedor, upsert, remove,
+    precoCanal, fichaCalc, status, comboCalc, historico, variacao, variacaoPeriodo, embalagensCombo, faturamentoEstimado, ultimaCompra, fichasQueUsam, alertas, registrarCompra, excluirCompra, medias, composicaoMedia, equilibrio, segmentos, segmentoAtual };
 })();
