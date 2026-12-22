@@ -41,7 +41,7 @@
     { rota: 'relatorios', alvo: () => $('#tela .grade'), titulo: 'Relatórios', texto: 'Tudo num lugar só, para imprimir ou salvar em PDF e mostrar ao sócio ou ao contador.' },
     { rota: 'config', alvo: () => $('#verTutorial') || $('#tela section'), titulo: 'Seus números', texto: 'Aqui você coloca suas taxas, impostos e metas. E pode ver este tutorial de novo quando quiser.' },
     { rota: 'config', alvo: () => $('#tela [data-acao="backup"]'), titulo: 'Cópia de segurança', texto: 'Baixe uma cópia de tudo de vez em quando. Com ela, você volta seus dados em <b>Restaurar cópia</b>, até em outro aparelho.' },
-    { fim: true, rota: () => modeloId() ? 'fichas/' + modeloId() : 'fichas', titulo: 'Pronto! Agora é com você', texto: '' }
+    { fim: true, rota: () => modeloId() ? 'fichas/' + modeloId() : 'fichas', titulo: 'Pronto, agora é com você', texto: '' }
   ];
 
   let i = 0, raiz = null, ativo = false, primeira = false, alvoAtual = null, seq = 0;

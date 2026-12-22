@@ -27,8 +27,8 @@
   const hoje = () => new Date().toISOString().slice(0, 10);
 
   const MENU = [
-    ['painel', '📊', 'Painel'], ['fichas', '📋', 'Fichas técnicas'], ['cardapio', '🍽️', 'Cardápio'], ['combos', '🎁', 'Combos'],
-    ['insumos', '🥕', 'Insumos e preços'], ['compras', '🛒', 'Compras'], ['despesas', '💰', 'Despesas'], ['nutricao', '🥗', 'Nutrição'], ['relatorios', '📈', 'Relatórios'], ['config', '⚙️', 'Configurações']
+    ['painel', 'painel', 'Painel'], ['fichas', 'fichas', 'Fichas técnicas'], ['cardapio', 'cardapio', 'Cardápio'], ['combos', 'combos', 'Combos'],
+    ['insumos', 'insumos', 'Insumos e preços'], ['compras', 'compras', 'Compras'], ['despesas', 'despesas', 'Despesas'], ['nutricao', 'nutricao', 'Nutrição'], ['relatorios', 'relatorios', 'Relatórios'], ['config', 'config', 'Configurações']
   ];
   const INFERIOR = ['painel', 'fichas', 'cardapio', 'compras'];
 
@@ -40,14 +40,13 @@
   function seloStatus(res) { const s = store.status(res); return `<span class="selo selo-${s.id}"><span aria-hidden="true">${s.icone}</span>${s.rotulo}</span>`; }
   const corMargem = res => !res.valido ? '' : res.prejuizo ? 'cor-ruim' : (res.margemBaixa != null ? res.margemBaixa : res.abaixoMeta) ? 'cor-atencao' : 'cor-ok';
   /* Imagem do prato: foto do usuário, senão a foto ilustrativa que combina com o nome, senão o ícone */
-  const emojiPrato = item => FT.pratos ? FT.pratos.emojiDe(item) : (item.emoji || '🍽️');
-  const imgPrato = item => { const id = FT.pratos && FT.pratos.modeloDe(item); return id ? FT.pratos.src(id) : null; };
+  const imgPrato = (item, pequena) => { const id = FT.pratos && FT.pratos.modeloDe(item); return id ? FT.pratos.src(id, pequena) : null; };
   const tagImg = (src, alt) => `<img class="pimg" src="${src}" alt="${alt}" loading="lazy" decoding="async">`;
   function fotoHtml(item, classe = 'foto-prato') {
     const t = item.foto ? null : imgPrato(item);
-    return `<div class="${classe}${t ? ' tem-img' : ''}">${item.foto ? `<img src="${esc(item.foto)}" alt="Foto de ${esc(item.nome)}">` : t ? tagImg(t, 'Foto ilustrativa de ' + esc(item.nome)) : `<span class="prato-base"></span><span class="emoji" aria-hidden="true">${esc(emojiPrato(item))}</span>`}</div>`;
+    return `<div class="${classe}${t ? ' tem-img' : ''}">${item.foto ? `<img src="${esc(item.foto)}" alt="Foto de ${esc(item.nome)}">` : t ? tagImg(t, 'Foto ilustrativa de ' + esc(item.nome)) : `<span class="prato-base"></span><span class="emoji">${FT.ic('prato')}</span>`}</div>`;
   }
-  function miniFoto(item) { const t = item.foto ? null : imgPrato(item); return `<span class="mini${t ? ' tem-img' : ''}">${item.foto ? `<img src="${esc(item.foto)}" alt="">` : t ? tagImg(t, '') : esc(emojiPrato(item))}</span>`; }
+  function miniFoto(item) { const t = item.foto ? null : imgPrato(item, true); return `<span class="mini${t ? ' tem-img' : ''}">${item.foto ? `<img src="${esc(item.foto)}" alt="">` : t ? tagImg(t, '') : FT.ic('prato')}</span>`; }
 
   /* Reduz a foto para no máximo 640 px e salva como JPEG, para caber no armazenamento do navegador */
   function lerFoto(file) {
@@ -183,7 +182,7 @@
     if (!N || !N.ativo) return 'Dados salvos só neste navegador.';
     if (!N.usuario) return 'Dados só neste navegador. <a href="conta.html#criar">Criar conta grátis</a> ou <a href="conta.html#entrar">entrar</a> para salvar na nuvem.';
     const cor = ['erro', 'offline', 'cheio'].includes(N.estado) ? 'cor-atencao' : '';
-    return `<span class="${cor}">${N.estado === 'salvo' ? '☁️ ' : ''}${esc(N.rotulo())}</span><br><span class="tiny">${esc(N.usuario.email)}</span>${ehAdmin ? '<br><a href="admin.html">Administração</a>' : ''}`;
+    return `<span class="${cor}">${esc(N.rotulo())}</span><br><span class="tiny">${esc(N.usuario.email)}</span>${ehAdmin ? '<br><a href="admin.html">Administração</a>' : ''}`;
   }
   const atualizarStatus = () => { const el = document.getElementById('nuvemStatus'); if (el) el.innerHTML = statusNuvem(); };
   function escolherVersao({ remotoEm, localDeOutraConta }) {
@@ -197,7 +196,7 @@
   }
   function secaoConta() {
     if (FT.suporte && FT.suporte.ativo) return FT.suporte.secaoConta();
-    const botoesLocais = '<button class="btn btn-claro btn-sm" data-acao="importar">📥 Importar planilha de fichas</button><a class="btn btn-fantasma btn-sm" href="assets/modelo-importacao-gestao-ab.xlsx" download>⬇️ Baixar modelo de planilha</a>' + aj('importarPlanilha') + '<button class="btn btn-claro btn-sm" data-acao="colar" data-tipo="insumos">📋 Colar lista de insumos</button><button class="btn btn-claro btn-sm" data-acao="colar" data-tipo="cardapio">📋 Colar cardápio</button><button class="btn btn-claro btn-sm" data-acao="backup">💾 Baixar cópia de segurança</button><button class="btn btn-claro btn-sm" data-acao="restaurar">Restaurar cópia</button><button class="btn btn-claro btn-sm" data-acao="sem-demo">Apagar só os exemplos</button>';
+    const botoesLocais = '<button class="btn btn-claro btn-sm" data-acao="importar">' + FT.ic('importar') + 'Importar planilha de fichas</button><a class="btn btn-fantasma btn-sm" href="assets/modelo-importacao-gestao-ab.xlsx" download>⬇️ Baixar modelo de planilha</a>' + aj('importarPlanilha') + '<button class="btn btn-claro btn-sm" data-acao="colar" data-tipo="insumos">' + FT.ic('colar') + 'Colar lista de insumos</button><button class="btn btn-claro btn-sm" data-acao="colar" data-tipo="cardapio">' + FT.ic('colar') + 'Colar cardápio</button><button class="btn btn-claro btn-sm" data-acao="backup">' + FT.ic('baixar') + 'Baixar cópia de segurança</button><button class="btn btn-claro btn-sm" data-acao="restaurar">Restaurar cópia</button><button class="btn btn-claro btn-sm" data-acao="sem-demo">Apagar só os exemplos</button>';
     if (!N || !N.ativo) return `<section class="card"><div class="card-titulo"><h2>Dados deste navegador</h2></div>
         <p class="muted small">Ainda não há contas. Tudo fica no armazenamento local do navegador.</p>
         <div class="ferramentas">${botoesLocais}<button class="btn btn-perigo btn-sm" id="apagarTudo">Apagar todos os dados</button></div></section>`;
@@ -214,7 +213,7 @@
   function layout(atual, titulo, extraTopo = '') {
     const S = store.get(); const seg = store.segmentoAtual();
     const alertasN = store.alertas().filter(a => !a.lido).length;
-    const item = ([id, ic, nome]) => `<li><a href="#/${id}" class="${atual === id ? 'ativo' : ''}" ${atual === id ? 'aria-current="page"' : ''}><span class="ic" aria-hidden="true">${ic}</span>${nome}${id === 'compras' && alertasN ? `<span class="cont" aria-label="${alertasN} alertas">${alertasN}</span>` : ''}</a></li>`;
+    const item = ([id, ic, nome]) => `<li><a href="#/${id}" class="${atual === id ? 'ativo' : ''}" ${atual === id ? 'aria-current="page"' : ''}><span class="ic" aria-hidden="true">${FT.ic(ic)}</span>${nome}${id === 'compras' && alertasN ? `<span class="cont" aria-label="${alertasN} alertas">${alertasN}</span>` : ''}</a></li>`;
     return `<div class="app">
       <aside class="lateral" aria-label="Menu principal">
         <a class="logo" href="index.html"><img class="logo-img" src="assets/img/logo-160.png" alt="" width="40" height="40">Gestão <b>A&nbsp;&amp;&nbsp;B</b></a>
@@ -225,7 +224,7 @@
         <header class="barra-topo">
           <a class="logo-topo" href="#/painel" aria-label="Painel"><img src="assets/img/logo-160.png" alt="" width="34" height="34"></a><h1>${titulo}</h1><span class="esp"></span>${extraTopo}
           ${chipPlano()}
-          <a class="seg-chip" href="#/config" title="Tipo de cozinha">${esc(seg.emoji)} ${esc(seg.nome)}</a>
+          <a class="seg-chip" href="#/config" title="Tipo de cozinha">${esc(seg.nome)}</a>
         </header>
         <main class="conteudo" id="conteudo">
           ${FT.suporte && FT.suporte.ativo ? FT.suporte.faixa() : ""}${S.demo ? `<div class="faixa-demo nao-imprimir" role="note"><span class="selo selo-demo">Demonstração</span><span><b>Você está vendo dados fictícios</b> de ${esc(seg.nome.toLowerCase())}. Edite à vontade ou apague os exemplos.</span><button class="btn btn-claro btn-sm" data-acao="sem-demo">Apagar os exemplos</button></div>` : ''}${avisoLocal()}
@@ -233,8 +232,8 @@
         </main>
       </div>
       <nav class="nav-inferior" aria-label="Menu">
-        ${INFERIOR.map(id => { const m = MENU.find(x => x[0] === id); return `<a href="#/${id}" class="${atual === id ? 'ativo' : ''}"><span class="ic" aria-hidden="true">${m[1]}</span>${m[2].split(' ')[0]}</a>`; }).join('')}
-        <button type="button" data-acao="mais" class="${INFERIOR.includes(atual) ? '' : 'ativo'}"><span class="ic" aria-hidden="true">☰</span>Mais</button>
+        ${INFERIOR.map(id => { const m = MENU.find(x => x[0] === id); return `<a href="#/${id}" class="${atual === id ? 'ativo' : ''}"><span class="ic" aria-hidden="true">${FT.ic(m[1])}</span>${m[2].split(' ')[0]}</a>`; }).join('')}
+        <button type="button" data-acao="mais" class="${INFERIOR.includes(atual) ? '' : 'ativo'}"><span class="ic" aria-hidden="true">${FT.ic('mais')}</span>Mais</button>
       </nav>
     </div>`;
   }
@@ -270,7 +269,7 @@
     const atual = rota().tela;
     const veu = document.createElement('div'); veu.className = 'veu';
     const f = document.createElement('div'); f.className = 'folha'; f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', 'Mais telas');
-    f.innerHTML = `<ul class="menu">${MENU.map(([id, ic, nome]) => `<li><a href="#/${id}" class="${atual === id ? 'ativo' : ''}"><span class="ic">${ic}</span>${nome}</a></li>`).join('')}${ehAdmin ? '<li><a href="admin.html"><span class="ic">🛡️</span>Administração</a></li>' : ''}<li><a href="index.html"><span class="ic">↩</span>Voltar ao site</a></li></ul>`;
+    f.innerHTML = `<ul class="menu">${MENU.map(([id, ic, nome]) => `<li><a href="#/${id}" class="${atual === id ? 'ativo' : ''}"><span class="ic">${FT.ic(ic)}</span>${nome}</a></li>`).join('')}${ehAdmin ? '<li><a href="admin.html"><span class="ic">' + FT.ic('escudo') + '</span>Administração</a></li>' : ''}<li><a href="index.html"><span class="ic">↩</span>Voltar ao site</a></li></ul>`;
     const fechar = () => { veu.remove(); f.remove(); };
     veu.onclick = fechar; f.onclick = e => { if (e.target.closest('a')) fechar(); };
     document.body.append(veu, f);
@@ -370,12 +369,12 @@
       <h1 style="margin-top:1rem;text-align:center;font-size:clamp(1.5rem,3vw,2rem)">Qual é o seu tipo de cozinha?</h1>
       <p class="muted">O app abre com insumos, fichas, compras e um combo de <b>demonstração</b> parecidos com o seu cardápio. Depois você edita, apaga ou começa do zero.</p>
       <div class="seg-grid" role="group" aria-label="Tipos de cozinha">
-        ${FT.demo.SEGMENTOS.map(s => `<button type="button" class="seg-opcao" data-seg="${s.id}" aria-pressed="${s.id === escolhido}"><span class="e">${esc(s.emoji)}</span><b>${esc(s.nome)}</b><span class="tiny">${s.kit === 'geral' ? 'exemplos de cozinha geral' : 'exemplos do segmento'}</span></button>`).join('')}
-        <button type="button" class="seg-opcao" data-seg="outro" aria-pressed="false"><span class="e">✏️</span><b>Outro segmento</b><span class="tiny">cadastre o seu</span></button>
+        ${FT.demo.SEGMENTOS.map(s => `<button type="button" class="seg-opcao" data-seg="${s.id}" aria-pressed="${s.id === escolhido}"><b>${esc(s.nome)}</b><span class="tiny">${s.kit === 'geral' ? 'exemplos de cozinha geral' : 'exemplos do segmento'}</span></button>`).join('')}
+        <button type="button" class="seg-opcao" data-seg="outro" aria-pressed="false"><b>Outro segmento</b><span class="tiny">cadastre o seu</span></button>
       </div>
       <div id="outroSeg" hidden class="campos" style="margin-bottom:1rem">
         <div class="campo largo"><label for="oNome">Nome do segmento</label><input class="input" id="oNome" placeholder="Ex.: Comida árabe, Açaí, Cafeteria"></div>
-        <div class="campo"><label for="oEmoji">Ícone</label><input class="input" id="oEmoji" value="🍽️" maxlength="4"></div>
+        
         <div class="campo"><label for="oKit">Exemplos baseados em</label><select class="input" id="oKit"><option value="geral">Cozinha geral</option><option value="marmitas">Marmitas</option><option value="lanches">Lanches</option><option value="pizza">Pizzaria</option><option value="sushi">Sushi</option></select></div>
       </div>
       <div style="display:flex;gap:.7rem;flex-wrap:wrap;align-items:center">
@@ -391,7 +390,7 @@
         if (escolhido === 'outro') {
           const nome = $('#oNome').value.trim();
           if (!nome) { $('#oNome').focus(); toast('Dê um nome ao seu segmento.', 'aviso'); return; }
-          const seg = { id: store.uid('seg'), nome, emoji: $('#oEmoji').value.trim() || '🍽️', kit: $('#oKit').value };
+          const seg = { id: store.uid('seg'), nome, emoji: '🍽️', kit: $('#oKit').value };
           store.iniciar(seg.id, seg);
         } else store.iniciar(escolhido);
         $('#raiz').removeEventListener('click', h);
@@ -411,13 +410,13 @@
       <section class="card"><div class="card-titulo"><h2>Seu negócio</h2></div>
         <div class="campos">
           <div class="campo largo"><label for="c_negocio">Nome do negócio</label><input class="input" id="c_negocio" value="${esc(c.negocio)}"></div>
-          <div class="campo largo"><label for="c_seg">Tipo de cozinha</label>${aj('tipoCozinha')}<select class="input" id="c_seg">${store.segmentos().map(s => `<option value="${s.id}" ${s.id === c.segmento ? 'selected' : ''}>${esc(s.emoji)} ${esc(s.nome)}</option>`).join('')}</select>
+          <div class="campo largo"><label for="c_seg">Tipo de cozinha</label>${aj('tipoCozinha')}<select class="input" id="c_seg">${store.segmentos().map(s => `<option value="${s.id}" ${s.id === c.segmento ? 'selected' : ''}>${esc(s.nome)}</option>`).join('')}</select>
           <span class="ajuda">Trocar o tipo muda os exemplos sugeridos. Para carregar os exemplos do novo tipo, use o botão abaixo.</span></div>
         </div>
         <div class="ferramentas" style="margin-top:1rem">
           <button class="btn btn-claro btn-sm" id="novoSeg">+ Cadastrar outro tipo de cozinha</button>
           <button class="btn btn-claro btn-sm" id="recarregar">Carregar exemplos deste tipo</button>
-          <button class="btn btn-primario btn-sm" id="verTutorial" data-acao="tutorial">▶ Ver o tutorial de novo</button>
+          <button class="btn btn-primario btn-sm" id="verTutorial" data-acao="tutorial">${FT.ic('play')} Ver o tutorial de novo</button>
         </div>
       </section>
       <section class="card"><div class="card-titulo"><h2>Metas</h2></div>
@@ -449,9 +448,9 @@
           }
         };
         $('#novoSeg', el).onclick = async () => {
-          const v = await modal({ titulo: 'Novo tipo de cozinha', corpo: `<div class="campos"><div class="campo largo"><label for="nsNome">Nome</label><input class="input" id="nsNome" required placeholder="Ex.: Comida mexicana"></div><div class="campo"><label for="nsEmoji">Ícone</label><input class="input" id="nsEmoji" value="🍽️" maxlength="4"></div><div class="campo"><label for="nsKit">Exemplos</label><select class="input" id="nsKit"><option value="geral">Cozinha geral</option><option value="marmitas">Marmitas</option><option value="lanches">Lanches</option><option value="pizza">Pizzaria</option><option value="sushi">Sushi</option></select></div></div>`,
+          const v = await modal({ titulo: 'Novo tipo de cozinha', corpo: `<div class="campos"><div class="campo largo"><label for="nsNome">Nome</label><input class="input" id="nsNome" required placeholder="Ex.: Comida mexicana"></div><div class="campo"><label for="nsKit">Exemplos</label><select class="input" id="nsKit"><option value="geral">Cozinha geral</option><option value="marmitas">Marmitas</option><option value="lanches">Lanches</option><option value="pizza">Pizzaria</option><option value="sushi">Sushi</option></select></div></div>`,
             acoes: [{ rotulo: 'Cancelar', valor: null }, { rotulo: 'Cadastrar', classe: 'btn-primario', valor: 'ok', submit: true }],
-            aoConfirmar: f => { if (!$('#nsNome', f).value.trim()) { $('#nsNome', f).focus(); return false; } const seg = { id: store.uid('seg'), nome: $('#nsNome', f).value.trim(), emoji: $('#nsEmoji', f).value.trim() || '🍽️', kit: $('#nsKit', f).value }; S.segmentosExtra = S.segmentosExtra || []; S.segmentosExtra.push(seg); S.cfg.segmento = seg.id; store.save(); } });
+            aoConfirmar: f => { if (!$('#nsNome', f).value.trim()) { $('#nsNome', f).focus(); return false; } const seg = { id: store.uid('seg'), nome: $('#nsNome', f).value.trim(), emoji: '🍽️', kit: $('#nsKit', f).value }; S.segmentosExtra = S.segmentosExtra || []; S.segmentosExtra.push(seg); S.cfg.segmento = seg.id; store.save(); } });
           if (v) { toast('Tipo de cozinha cadastrado e selecionado.'); render(); }
         };
         if ($('#sairConta', el)) $('#sairConta', el).onclick = async () => {

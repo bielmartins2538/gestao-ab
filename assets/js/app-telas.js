@@ -97,7 +97,7 @@
             <span class="rot">Ponto de equilíbrio${aj('equilibrio')}</span>
             <span class="val">${pe.valido ? fmt.brl(pe.mensal) : '—'}<small style="font-size:.9rem"> /mês</small></span>
             <span class="sub">${pe.valido ? `${fmt.brl(pe.diario)} por dia em ${n2(c.diasMes)} dias · despesas ${fmt.brl(pe.despesas)}` : 'Cadastre despesas e fichas com preço para calcular.'}</span>
-            <a class="btn btn-ouro btn-sm" href="#/despesas" style="align-self:flex-start;margin-top:.4rem">Ver premissas</a>
+            <a class="btn btn-claro btn-sm" href="#/despesas" style="align-self:flex-start;margin-top:.4rem">Ver premissas</a>
           </section>
           <section class="card"><div class="card-titulo"><h2>Aumentos de insumos${aj('aumentos')}</h2><a class="btn btn-fantasma btn-sm" href="#/compras">Compras</a></div>
             ${al.length ? `<div class="lista-itens">${al.slice(0, 5).map(a => `
@@ -157,7 +157,7 @@
     const cats = [...new Set(S.fichas.map(f => f.categoria).filter(Boolean))].sort();
     return {
       titulo: 'Fichas técnicas',
-      topo: '<button class="btn btn-claro btn-sm" data-acao="colar" data-tipo="cardapio">📋 Colar cardápio</button><button class="btn btn-primario btn-sm" data-nova-ficha>+ Nova ficha</button>',
+      topo: '<button class="btn btn-claro btn-sm" data-acao="colar" data-tipo="cardapio">' + FT.ic('colar') + 'Colar cardápio</button><button class="btn btn-primario btn-sm" data-nova-ficha>+ Nova ficha</button>',
       html: `
       <div class="ferramentas">
         <input class="input busca" type="search" placeholder="Buscar ficha" aria-label="Buscar ficha" id="fBusca" value="${esc(filtroFichas.busca)}">
@@ -174,7 +174,7 @@
             .sort((a, b) => a.f.nome.localeCompare(b.f.nome, 'pt-BR'));
           const rank = r => r.prejuizo ? 0 : r.abaixoMeta ? 1 : 2;
           const pior = x => [x.s, x.d].filter(r => r.vende).sort((a, b) => rank(a) - rank(b))[0] || x.s;
-          $('#listaFichas', el).innerHTML = !itens.length ? `<div class="vazio"><div class="ic">📋</div>${S.fichas.length ? 'Nenhuma ficha com esses filtros.' : 'Você ainda não tem fichas. Crie a primeira com o prato que mais vende.'}<br><button class="btn btn-primario btn-sm" style="margin-top:1rem" data-nova-ficha>+ Nova ficha</button></div>` : `
+          $('#listaFichas', el).innerHTML = !itens.length ? `<div class="vazio"><div class="ic">${FT.ic('fichas')}</div>${S.fichas.length ? 'Nenhuma ficha com esses filtros.' : 'Você ainda não tem fichas. Crie a primeira com o prato que mais vende.'}<br><button class="btn btn-primario btn-sm" style="margin-top:1rem" data-nova-ficha>+ Nova ficha</button></div>` : `
             <div class="tabela-wrap so-desktop"><table class="tabela num"><thead><tr><th>Ficha</th><th>Categoria</th><th class="dir">Custo${aj('custoLista')}</th><th class="dir">Preço salão</th><th class="dir">CMV${aj('cmv')}</th><th class="dir">Margem salão${aj('margem')}</th><th class="dir">Preço delivery</th><th class="dir">Margem delivery</th><th>Situação${aj('situacao')}</th></tr></thead>
             <tbody>${itens.map(x => `<tr>
               <td><a class="ficha-nome" href="#/fichas/${x.f.id}">${miniFoto(x.f)}${esc(x.f.nome)}</a></td>
@@ -243,7 +243,18 @@
       item('Preço Ideal', pm ? `o maior entre dois preços. Pela meta de margem: (custo${r.frete ? ' + frete' : ''}) ÷ (${den(m)}) = ${b(pm)}.${pc ? ` Pelo CMV máximo: custo ÷ ${p(r.cmvMax, 0)} = ${b(r.cmv)} ÷ ${p(r.cmvMax, 0)} = ${b(pc)}.` : ''} Vale ${pc && pc > pm ? 'o do CMV' : 'o da margem'}, arredondado para <b>${b(calc.arredondaPreco(Math.max(pm, pc || 0)))}</b>.` : 'inviável: com essas taxas a meta de margem não fecha.'),
       item('Arredondamento', 'os preços sugeridos sobem até o próximo final ,90 (por exemplo, 16,31 vira 16,90).')
     );
-    return `<details class="de-onde"><summary>🔍 De onde vem cada número?</summary><ol>${linhas.join('')}</ol></details>`;
+    return `<details class="de-onde"><summary>De onde vem cada número?</summary><ol>${linhas.join('')}</ol></details>`;
+  }
+
+  /* Para onde vai o preço: cada parte em % do preço de venda; o que sobra fica no fim, em verde */
+  function barraPreco(r) {
+    if (!(r.preco > 0)) return '';
+    const partes = [['Ingredientes', r.ingredientes, '#1B3F73'], ['Embalagens', r.embalagens, '#A9B6D6'], ['Impostos', r.imposto, '#6B7084'], [r.rotuloTaxa, r.taxa, '#C8161D'], ['Frete', r.frete, '#F2A3A6'], ['Despesas fixas', r.operacional, '#03264C']].filter(x => x[1] > 0.004);
+    const custos = partes.reduce((s, x) => s + x[1], 0), total = Math.max(r.preco, custos);
+    if (r.lucro > 0.004) partes.push(['Sobra', r.lucro, '#157A4B']);
+    const seg = partes.map(([n, v, c]) => `<span style="width:${(v / total * 100).toFixed(2)}%;background:${c}" title="${esc(n)}: ${fmt.brl(v)} (${fmt.pct(v / r.preco)} do preço)"></span>`).join('');
+    const txt = r.lucro > 0.004 ? `De cada ${fmt.brl(r.preco)}, sobram <b class="num">${fmt.brl(r.lucro)}</b>` : `Os custos passam do preço em <b class="num cor-ruim">${fmt.brl(custos - r.preco)}</b>`;
+    return `<div class="barra-preco" role="img" aria-label="${esc(partes.map(([n, v]) => `${n} ${fmt.pct(v / r.preco)}`).join(', '))}">${seg}</div><p class="tiny muted" style="margin:.35rem 0 .2rem">${txt}</p>`;
   }
 
   function resumoCanal(f, canal) {
@@ -264,7 +275,8 @@
       ${linha(`Margem de contribuição`, `${fmt.brl(r.mc)} · ${fmt.pct(r.mcPct)}`, '', 'rMc')}
       ${linha(`Despesas fixas (${fmt.pct(r.opPct, 0)})`, fmt.brl(r.operacional), '', 'rDespesas')}
       ${linha('<b>Lucro por venda</b>', `<b class="${r.lucro < 0 ? 'cor-ruim' : ''}">${fmt.brl(r.lucro)}</b>`, 'forte', 'rLucro')}
-      ${linha('<b>Margem</b> <span class="tiny muted">(lucro ÷ preço)</span>', `<b class="${corMargem(r)}">${fmt.pct(r.margem)}</b>`, '', 'rMargem')}` : ''}
+      ${linha('<b>Margem</b> <span class="tiny muted">(lucro ÷ preço)</span>', `<b class="${corMargem(r)}">${fmt.pct(r.margem)}</b>`, '', 'rMargem')}
+      ${barraPreco(r)}` : ''}
       <span class="rotulo">Preços sugeridos${aj('precosSugeridos')}</span>
       <div class="precos3">${sugeridos.map(p => `<button type="button" class="preco3 ${p.id === 'ideal' ? 'ideal' : ''} ${emUso(p) ? 'atual' : ''}" aria-pressed="${emUso(p)}" data-aplicar-preco="${canal}|${p.valor || ''}" ${p.valor ? '' : 'disabled'} title="${esc(p.desc)}"><span class="r">${p.rotulo}</span><span class="v">${p.valor ? fmt.brl(p.valor) : 'inviável'}</span><span class="d">${emUso(p) ? '✓ em uso' : esc(p.desc)}</span></button>`).join('')}</div>
       ${empate ? `<p class="aviso-empate ${r.valido && r.lucro < 0 ? 'ruim' : ''}">${r.valido && r.lucro < 0 ? `Seu preço está abaixo do empate de <b class="num">${fmt.brl(empate)}</b>: cada venda dá prejuízo.` : `Não venda por menos de <b class="num">${fmt.brl(empate)}</b>. Nesse preço você só empata: paga tudo e não sobra nada.`}${aj('precoEmpate')}</p>` : ''}
@@ -311,12 +323,12 @@
               <div id="fotoBox">${fotoHtml(f)}${f.foto ? '' : '<span class="small muted aviso-foto">' + (FT.pratos && FT.pratos.modeloDe(f) ? 'Foto ilustrativa. Coloque a foto do seu prato.' : 'Sem foto ainda.') + '</span>'}</div>
               <div class="grade" style="gap:.6rem">
                 <div class="campo"><label for="eNome">Nome do prato</label><input class="input" id="eNome" data-f="nome" value="${esc(f.nome)}"></div>
-                <div class="ferramentas"><label class="btn btn-claro btn-sm">📷 ${f.foto ? 'Trocar foto' : 'Colocar foto'}<input type="file" accept="image/*" hidden id="eFoto"></label>${f.foto ? '<button class="btn btn-fantasma btn-sm" id="eSemFoto">Remover foto</button>' : ''}</div>
+                <div class="ferramentas"><label class="btn btn-claro btn-sm">${FT.ic('foto')} ${f.foto ? 'Trocar foto' : 'Colocar foto'}<input type="file" accept="image/*" hidden id="eFoto"></label>${f.foto ? '<button class="btn btn-fantasma btn-sm" id="eSemFoto">Remover foto</button>' : ''}</div>
               </div>
             </div>
             <div class="campos" style="margin-top:1rem">
               <div class="campo"><label for="eCat">Categoria</label><input class="input" id="eCat" data-f="categoria" list="listaCats" value="${esc(f.categoria)}"><datalist id="listaCats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
-              <div class="campo"><label for="eEmoji">Ícone</label><input class="input" id="eEmoji" data-f="emoji" value="${esc(f.emoji || '')}" maxlength="4"></div>
+              
               ${FT.pratos ? `<div class="campo"><label for="e3d">Imagem do prato</label><select class="input" id="e3d" data-f="modelo3d"><option value="">Automática (pelo nome)</option>${FT.pratos.MODELOS.map(m => `<option value="${m.id}" ${f.modelo3d === m.id ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}<option value="nenhum" ${f.modelo3d === 'nenhum' ? 'selected' : ''}>Nenhuma (usar o ícone)</option></select></div>` : ''}
               <div class="campo"><label for="eRend">Rendimento</label>${aj('rendimento')}${grupo(campoNum('id="eRend" data-fn="rendimento"', f.rendimento), { suf: 'porções' })}</div>
               <div class="campo"><label for="ePorc">Porção</label>${aj('porcao')}<input class="input" id="ePorc" data-f="porcaoDesc" value="${esc(f.porcaoDesc || '')}" placeholder="Ex.: 8 peças"></div>
@@ -344,8 +356,8 @@
           <section class="card"><div class="campo"><label for="ePrep">Modo de preparo</label><textarea class="input" id="ePrep" data-f="modoPreparo">${esc(f.modoPreparo || '')}</textarea></div></section>
 
           <div class="ferramentas nao-imprimir">
-            <a class="btn btn-claro btn-sm" href="#/fichas/${f.id}/imprimir">🖨️ Imprimir ficha</a>
-            <a class="btn btn-claro btn-sm" href="#/nutricao/${f.id}">🥗 Tabela nutricional</a>
+            <a class="btn btn-claro btn-sm" href="#/fichas/${f.id}/imprimir">${FT.ic('imprimir')} Imprimir ficha</a>
+            <a class="btn btn-claro btn-sm" href="#/nutricao/${f.id}">${FT.ic('nutricao')} Tabela nutricional</a>
             <button class="btn btn-claro btn-sm" id="duplicar">Duplicar</button>
             <button class="btn btn-perigo btn-sm" id="excluir">Excluir ficha</button>
           </div>
@@ -353,7 +365,7 @@
 
         <aside class="editor-res">
           ${CANAIS.map(([canal, nome]) => `
-          <section class="card canal-res">
+          <section class="card canal-res comanda-borda">
             <div class="card-titulo" style="margin:0"><h2>${nome}${aj(canal === 'delivery' ? 'canalDelivery' : 'canalSalao')}</h2></div>
             <div class="campo"><label for="p_${canal}">Preço de venda</label>${aj('precoVenda')}${grupo(campoNum(`id="p_${canal}" data-preco="${canal}"`, store.precoCanal(f, canal)), { pre: 'R$' })}</div>
             <div class="canal-res" id="res_${canal}"></div>
@@ -444,7 +456,7 @@
       ${r.sugeridoMeta ? `<tr><td>Preço sugerido (ideal)</td><td class="dir"><b>${fmt.brl(r.sugeridoMeta)}</b></td></tr>` : ''}</tbody></table></div>`;
     return {
       titulo: `<a href="#/fichas/${f.id}" class="btn btn-fantasma btn-icone" aria-label="Voltar">←</a> Imprimir ficha`,
-      topo: '<button class="btn btn-primario btn-sm" data-imprimir>🖨️ Imprimir ou salvar PDF</button>',
+      topo: '<button class="btn btn-primario btn-sm" data-imprimir>' + FT.ic('imprimir') + 'Imprimir ou salvar PDF</button>',
       html: `<div class="grade">
         <section class="card">
           <div class="relatorio-cab"><div><span class="small muted">${esc(S.cfg.negocio)} · Ficha técnica</span><h2 style="margin:.2rem 0">${esc(f.nome)}</h2><span class="small">${esc(f.categoria || '')} · Rendimento: ${n2(f.rendimento)} porção(ões) · ${esc(f.porcaoDesc || '')}${f.pesoFinal ? ` · Peso final: ${n2(f.pesoFinal)} g` : ''}</span></div><span class="small muted">Emitida em ${new Date().toLocaleDateString('pt-BR')}${f.demo ? ' · DADOS DE DEMONSTRAÇÃO' : ''}</span></div>
@@ -488,14 +500,14 @@
           $('#cardGrid', el).innerHTML = itens.length ? itens.map(({ f, r }) => `
             <article class="card prato ${r.prejuizo ? 'ruim' : r.abaixoMeta ? 'abaixo' : ''}">
               <div style="position:relative">${fotoHtml(f)}<span class="selo-sobre">${seloStatus(r)}</span>
-                <label class="btn btn-claro btn-sm trocar${f.foto ? '' : ' colocar'}" title="${f.foto ? 'Trocar foto' : 'Colocar a foto do prato'}">📷${f.foto ? '' : ' Colocar foto'}<span class="sr-only"> de ${esc(f.nome)}</span><input type="file" accept="image/*" hidden data-foto="${f.id}"></label></div>
+                <label class="btn btn-claro btn-sm trocar${f.foto ? '' : ' colocar'}" title="${f.foto ? 'Trocar foto' : 'Colocar a foto do prato'}">${FT.ic('foto')}${f.foto ? '' : ' Colocar foto'}<span class="sr-only"> de ${esc(f.nome)}</span><input type="file" accept="image/*" hidden data-foto="${f.id}"></label></div>
               <div><h3>${esc(f.nome)}</h3><span class="small muted">${esc(f.categoria || '')} · ${esc(f.porcaoDesc || '')}</span></div>
               <div class="preco">${r.vende ? fmt.brl(r.preco) : '<span class="small muted">Sem preço no ' + nomeCanal(filtroCard.canal).toLowerCase() + '</span>'}</div>
               <div class="mets num"><div><span class="muted">Custo</span><b>${fmt.brl(r.cmv)}</b></div><div><span class="muted">Lucro</span><b class="${r.lucro < 0 ? 'cor-ruim' : ''}">${fmt.brl(r.lucro)}</b></div>
                 <div><span class="muted">Margem</span><b class="${corMargem(r)}">${fmt.pct(r.margem)}</b></div><div><span class="muted">CMV</span><b>${fmt.pct(r.cmvPct)}</b></div></div>
               ${r.abaixoMeta && r.sugeridoMeta ? `<div class="small" style="background:var(--atencao-bg);color:var(--atencao);border-radius:10px;padding:.45rem .6rem">Para a meta: <b>${fmt.brl(r.sugeridoMeta)}</b></div>` : ''}
               <div class="rod"><a class="btn btn-claro btn-sm" href="#/fichas/${f.id}" style="flex:1">Editar ficha</a>${r.abaixoMeta && r.sugeridoMeta ? `<button class="btn btn-primario btn-sm" data-aplicar="${f.id}|${r.sugeridoMeta}">Aplicar</button>` : ''}</div>
-            </article>`).join('') : '<div class="card vazio" style="grid-column:1/-1"><div class="ic">🍽️</div>Nenhum prato com esses filtros.</div>';
+            </article>`).join('') : '<div class="card vazio" style="grid-column:1/-1"><div class="ic">' + FT.ic('prato') + '</div>Nenhum prato com esses filtros.</div>';
         };
         desenhar();
         el.addEventListener('click', e => {
@@ -539,11 +551,11 @@
       html: S.combos.length ? `<div class="grade g2">${S.combos.map(cb => {
         const rs = store.comboCalc(cb, 'salao'), rd = store.comboCalc(cb, 'delivery');
         return `<a class="card" href="#/combos/${cb.id}" style="text-decoration:none;color:inherit;display:grid;gap:.6rem">
-          <div class="card-titulo" style="margin:0"><h2>${esc(cb.emoji || '🎁')} ${esc(cb.nome)}</h2>${cb.demo ? '<span class="selo selo-demo">Demo</span>' : ''}</div>
+          <div class="card-titulo" style="margin:0"><h2>${esc(cb.nome)}</h2>${cb.demo ? '<span class="selo selo-demo">Demo</span>' : ''}</div>
           <div class="small muted">${cb.itens.map(i => { const f = store.ficha(i.fichaId); return f ? `${i.qtd}× ${esc(f.nome)}` : ''; }).filter(Boolean).join(' · ')}</div>
           <div class="comparativo num small">${[[rs, 'Salão'], [rd, 'Delivery']].map(([r, n]) => `<div class="card" style="padding:.7rem;box-shadow:none;background:var(--fundo)"><b>${n}</b><div>${fmt.brl(r.preco)} <span class="muted">(avulso ${fmt.brl(r.avulso)})</span></div><div>Economia: <b>${r.desconto != null ? fmt.brl(r.desconto) : '—'}</b></div><div>Margem: <b class="${corMargem(r)}">${fmt.pct(r.margem)}</b></div></div>`).join('')}</div>
         </a>`;
-      }).join('')}</div>` : '<div class="card vazio"><div class="ic">🎁</div>Nenhum combo ainda. Junte pratos e veja a margem que sobra.</div>',
+      }).join('')}</div>` : '<div class="card vazio"><div class="ic">' + FT.ic('combos') + '</div>Nenhum combo ainda. Junte pratos e veja a margem que sobra.</div>',
       montar() {
         $('#novoCombo').onclick = () => { const cb = { id: store.uid('cmb'), nome: 'Novo combo', emoji: '🎁', itens: [], precoSalao: null, precoDelivery: null }; store.upsert('combos', cb); ir('combos/' + cb.id); };
       }
@@ -575,7 +587,7 @@
       topo: '<span class="salvo" id="salvo"></span>',
       html: `<div class="editor">
         <div class="grade">
-          <section class="card"><div class="campos"><div class="campo largo"><label for="cbNome">Nome do combo</label><input class="input" id="cbNome" value="${esc(cb.nome)}"></div><div class="campo"><label for="cbEmoji">Ícone</label><input class="input" id="cbEmoji" value="${esc(cb.emoji || '🎁')}" maxlength="4"></div>
+          <section class="card"><div class="campos"><div class="campo largo"><label for="cbNome">Nome do combo</label><input class="input" id="cbNome" value="${esc(cb.nome)}"></div>
             <div class="campo largo"><label for="cbVendas">Vendas estimadas por mês</label>${aj('vendasMesCombo')}${grupo(campoNum('id="cbVendas"', cb.vendasMes), { suf: 'un' })}<span class="ajuda">Opcional. Entra nas médias, no ponto de equilíbrio e na lista de compras.</span></div></div></section>
           <section class="card"><div class="card-titulo"><h2>Itens do combo${aj('comboItens')}</h2><span class="small muted">Preço avulso salão / delivery</span></div>
             <div class="combo-itens" id="cbItens">${cb.itens.map(linhaItem).join('')}</div>
@@ -595,7 +607,7 @@
           </ul></div></details>
         </div>
         <aside class="editor-res">${CANAIS.map(([canal, nome]) => `
-          <section class="card canal-res"><div class="card-titulo" style="margin:0"><h2>${nome}</h2></div>
+          <section class="card canal-res comanda-borda"><div class="card-titulo" style="margin:0"><h2>${nome}</h2></div>
             <div class="campo"><label for="cp_${canal}">Preço do combo</label>${aj('comboPreco')}${grupo(campoNum(`id="cp_${canal}" data-cpreco="${canal}"`, canal === 'delivery' ? cb.precoDelivery : cb.precoSalao), { pre: 'R$' })}</div>
             <div class="canal-res" id="cres_${canal}"></div></section>`).join('')}</aside>
       </div>`,

@@ -1,14 +1,14 @@
 /* Páginas de texto: créditos, termos e privacidade */
 body { background: var(--fundo); }
 main { max-width: 900px; margin: 0 auto; padding: 2rem 1rem 3rem; }
-.tabela-cred { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 20px rgba(11,21,48,.08); }
+.tabela-cred { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--raio); overflow: hidden; box-shadow: 0 6px 20px rgba(11,21,48,.08); }
 .tabela-cred th, .tabela-cred td { padding: .6rem .8rem; text-align: left; border-bottom: 1px solid var(--linha); font-size: .92rem; vertical-align: middle; }
 .tabela-cred th { background: var(--azul-900); color: #fff; font-weight: 600; }
 .tabela-cred img { border-radius: 50%; object-fit: cover; display: block; }
 .tabela-cred a { color: var(--azul-700); }
 @media (max-width: 600px) { .tabela-cred td:first-child, .tabela-cred th:first-child { display: none; } .tabela-cred td, .tabela-cred th { font-size: .82rem; padding: .5rem; } }
   
-.texto-legal { background: #fff; border-radius: 14px; box-shadow: 0 6px 20px rgba(11,21,48,.08); padding: clamp(1.2rem, 4vw, 2.2rem); line-height: 1.65; }
+.texto-legal { background: #fff; border-radius: var(--raio); box-shadow: 0 6px 20px rgba(11,21,48,.08); padding: clamp(1.2rem, 4vw, 2.2rem); line-height: 1.65; }
 .texto-legal h2 { font-size: 1.15rem; margin: 1.6rem 0 .4rem; }
 .texto-legal h2:first-child { margin-top: 0; }
 .texto-legal ul { padding-left: 1.2rem; }
@@ -19,7 +19,7 @@ main { max-width: 900px; margin: 0 auto; padding: 2rem 1rem 3rem; }
 .rodape-pagina a { color: var(--azul-700); }
 /* Página de conta */
 .pagina-conta main { max-width: 520px; }
-.cartao-conta { background: #fff; border-radius: 18px; box-shadow: 0 10px 30px rgba(11,21,48,.1); padding: clamp(1.3rem, 5vw, 2.2rem); border-top: 4px solid var(--ouro); }
+.cartao-conta { background: #fff; border-radius: var(--raio); box-shadow: 0 10px 30px rgba(11,21,48,.1); padding: clamp(1.3rem, 5vw, 2.2rem); border-top: 4px solid var(--ouro); }
 .cartao-conta .logo { display: inline-flex; margin-bottom: 1rem; }
 .cartao-conta h1 { font-size: 1.6rem; margin: 0 0 .3rem; }
 .cartao-conta .campos { display: grid; gap: .9rem; margin-top: 1rem; }
@@ -30,7 +30,7 @@ main { max-width: 900px; margin: 0 auto; padding: 2rem 1rem 3rem; }
 .check input { width: 20px; height: 20px; margin-top: .1rem; flex: none; accent-color: var(--azul-700); }
 .links-conta { margin-top: 1rem; font-size: .92rem; }
 .links-conta a, .cartao-conta a:not(.btn):not(.logo) { color: var(--azul-700); }
-.aviso-conta { border-radius: 10px; padding: .7rem .9rem; margin: 1rem 0 0; font-size: .92rem; }
+.aviso-conta { border-radius: var(--raio-sm); padding: .7rem .9rem; margin: 1rem 0 0; font-size: .92rem; }
 .aviso-erro { background: #FDECEA; color: #8A1C12; }
 .aviso-ok { background: #E7F5EC; color: #145A33; }
 .cartao-conta .logo-conta { display: block; width: 132px; margin: 0 auto 1.1rem; border-radius: 50%; }

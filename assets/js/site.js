@@ -14,7 +14,7 @@
     nav.classList.toggle('aberto', aberto);
     menuBtn.setAttribute('aria-expanded', aberto);
     menuBtn.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu');
-    menuBtn.textContent = aberto ? '✕' : '☰';
+    menuBtn.innerHTML = FT.ic(aberto ? 'fechar' : 'mais');
   }
   menuBtn.addEventListener('click', () => abrirMenu(!nav.classList.contains('aberto')));
   nav.addEventListener('click', e => { if (e.target.closest('a')) abrirMenu(false); });
@@ -107,7 +107,7 @@
   }
   /* Mesa giratória: pratos parados em volta da mesa; a mesa gira quando você clica */
   const N = pratosVitrine.length, PASSO = 360 / N, mesaEl = $('#mesa');
-  mesaEl.innerHTML = `<div class="mesa-disco" id="disco">${pratosVitrine.map((p, i) => `<button type="button" class="prato-mesa" data-i="${i}" style="--a:${i * PASSO}deg" tabindex="-1" aria-label="Mostrar ${esc(p.nome)}">${p.modelo ? `<img src="${FT.pratos.src(p.modelo)}" alt="" width="180" height="180" draggable="false" decoding="async"${i === 0 ? ' fetchpriority="high"' : ''}>` : `<span class="emoji-grande">${esc(p.emoji)}</span>`}</button>`).join('')}</div><div class="mesa-centro" id="mesaCentro" aria-hidden="true"></div>`;
+  mesaEl.innerHTML = `<div class="mesa-disco" id="disco">${pratosVitrine.map((p, i) => `<button type="button" class="prato-mesa" data-i="${i}" style="--a:${i * PASSO}deg" tabindex="-1" aria-label="Mostrar ${esc(p.nome)}">${p.modelo ? `<img src="${FT.pratos.src(p.modelo, true)}" alt="" width="180" height="180" draggable="false" decoding="async"${i === 0 ? ' fetchpriority="high"' : ''}>` : `<span class="emoji-grande">${esc(p.emoji)}</span>`}</button>`).join('')}</div><div class="mesa-centro" id="mesaCentro" aria-hidden="true"></div>`;
   const disco = $('#disco'), pratosMesa = [...mesaEl.querySelectorAll('.prato-mesa')];
   let rot = 0;
   function aplicarMesa() {
@@ -318,7 +318,7 @@
       ['Compras e fornecedores', 'Registre a nota e o preço por kg, litro ou unidade vira histórico. Se o insumo subir, você é avisado e as fichas recalculam. Compare cotações entre fornecedores e gere a lista de compras da semana pelas fichas.',
         al ? `<div class="linha"><span>${esc(al.insumo.nome)}</span><span class="cor-ruim">▲ ${fmt.pct(al.pct)}</span></div><div class="linha"><span>${fmt.brl(al.de)} → ${fmt.brl(al.para)}</span><span>${al.fichas.length} fichas</span></div><div class="small muted">Recalculadas automaticamente</div>` : ''],
       ['Cardápio com fotos', 'Cada prato com foto, preço, custo, lucro e margem. Itens abaixo da meta ganham destaque.',
-        `<div class="mini-card"><div class="foto-prato">${FT.pratos ? `<img class="pimg" src="${FT.pratos.src('temaki')}" alt="" width="56" height="56" loading="lazy">` : `<span class="emoji">${esc(temaki.emoji)}</span>`}</div><div><b class="small">${esc(temaki.nome)}</b><div class="tiny muted">Delivery · ${fmt.brl(rt.preco)} · lucro ${fmt.brl(rt.lucro)}</div><span class="selo selo-${stt.id}" style="margin-top:.25rem">${stt.icone} ${stt.rotulo} · ${fmt.pct(rt.margem)}</span></div></div>`],
+        `<div class="mini-card"><div class="foto-prato">${FT.pratos ? `<img class="pimg" src="${FT.pratos.src('temaki', true)}" alt="" width="56" height="56" loading="lazy">` : `<span class="emoji">${esc(temaki.emoji)}</span>`}</div><div><b class="small">${esc(temaki.nome)}</b><div class="tiny muted">Delivery · ${fmt.brl(rt.preco)} · lucro ${fmt.brl(rt.lucro)}</div><span class="selo selo-${stt.id}" style="margin-top:.25rem">${stt.icone} ${stt.rotulo} · ${fmt.pct(rt.margem)}</span></div></div>`],
       ['Salão e delivery', 'Preço, custos e resultado de cada canal, com taxa do aplicativo, embalagem e frete quando informados.',
         `<div class="linha"><span>Salão</span><span>${fmt.pct(rs.margem)}</span></div><div class="barra"><i style="width:${Math.max(rs.margem, 0) * 100}%;background:#1B3F73"></i></div><div class="linha"><span>Delivery</span><span>${fmt.pct(rd.margem)}</span></div><div class="barra"><i style="width:${Math.max(rd.margem, 0) * 100}%;background:#8FA9CF"></i></div><div class="tiny muted">Margem do ${esc(uramaki.nome)}</div>`],
       ['Combos', 'Junte pratos, veja o desconto dado, quanto o cliente economiza e a margem que ainda sobra.',

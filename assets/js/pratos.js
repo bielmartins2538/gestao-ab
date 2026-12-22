@@ -52,7 +52,8 @@
     const r = EMOJIS.find(([re]) => re.test(n));
     return r ? r[1] : '🍽️';
   }
-  const src = id => existe(id) ? 'assets/img/pratos/' + id + '.webp' : null;
+  /* pequena: versão de 360 px (pratos da mesa e miniaturas), bem mais leve que a de 720 px */
+  const src = (id, pequena) => existe(id) ? 'assets/img/pratos/' + (pequena ? 'p/' : '') + id + '.webp' : null;
 
   FT.pratos = { MODELOS, modeloDe, src, existe, emojiDe };
 })();

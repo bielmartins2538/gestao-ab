@@ -29,7 +29,7 @@
     // sushi
     arrozjp: ['Arroz japonês', 'kg', 15.9, 'Mercearia', 4, 'aproximada'],
     salmao: ['Salmão inteiro', 'kg', 72.9, 'Peixes', 316],
-    cream: ['Cream cheese', 'kg', 44.9, 'Laticínios'],
+    cream: ['Cream cheese', 'kg', 44.9, 'Laticínios', 468, 'aproximada'], // a TACO não tem cream cheese; o mais próximo é o requeijão cremoso
     nori: ['Alga nori (folha)', 'un', 0.95, 'Mercearia'],
     pepino: ['Pepino japonês', 'kg', 8.9, 'Hortifrúti', 142],
     gergelim: ['Gergelim', 'kg', 38.9, 'Mercearia', 593],
