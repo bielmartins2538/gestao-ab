@@ -463,3 +463,14 @@ body.tut-aberto { overflow: hidden; }
 .barra-preco span { display: block; height: 100%; }
 .barra-preco span + span { box-shadow: inset 1px 0 0 rgba(255, 255, 255, .7); }
 .lateral .logo-img { width: 52px; height: 52px; }
+/* Extras (freelancers) na tela de despesas */
+.extra-item { border: 1px solid var(--linha); border-radius: var(--raio-sm); padding: .7rem; display: grid; gap: .5rem; }
+.extra-topo { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: .5rem; align-items: center; }
+.extra-campos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.extra-conta { margin: 0; color: var(--tinta-2); }
+@media (max-width: 1280px) { .extra-campos { grid-template-columns: 1fr 1fr; } }
+.desp-linha { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 130px 40px; }
+@media (max-width: 560px) {
+  .desp-linha { grid-template-columns: minmax(0, 1fr) 130px 40px; padding-bottom: .6rem; border-bottom: 1px solid var(--linha); }
+  .desp-linha [data-d="nome"] { grid-column: 1 / -1; }
+}

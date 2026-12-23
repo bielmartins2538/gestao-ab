@@ -32,6 +32,12 @@
   const FOTO_OK = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
   const DATA_OK = /^\d{4}-\d{2}-\d{2}/;
   const numOu = (v, padrao) => typeof v === 'number' && isFinite(v) ? v : padrao;
+  /* Extras (freelancers): custo do mês = extras por dia × dias no mês × (diária + transporte e refeição por diária) */
+  const CAMPOS_EXTRA = ['qtd', 'dias', 'diaria', 'adicional'];
+  function custoExtra(d) {
+    const n = k => Math.max(0, numOu(d[k], 0));
+    return Math.round(n('qtd') * n('dias') * (n('diaria') + n('adicional')) * 100 + 1e-9) / 100;
+  }
   const txt = v => v == null ? '' : String(v);
   const embOk = e => Object.assign(e, { canal: ['salao', 'delivery', 'ambos'].includes(e.canal) ? e.canal : 'ambos', porPedido: e.porPedido === true });
   function higienizar(D) {
@@ -53,7 +59,8 @@
       i.pacoteQtd = numOu(i.pacoteQtd, null); if (!(i.pacoteQtd > 0)) { delete i.pacoteQtd; delete i.pacoteNome; } else i.pacoteNome = txt(i.pacoteNome).slice(0, 30) || 'pacote';
       if (i.fornecedorId != null && typeof i.fornecedorId !== 'string') delete i.fornecedorId;
       if (i.tipo === 'embalagem' && i.tacoId) { i.tacoId = null; i.tacoMatch = 'nenhuma'; }
-      const t = Number.isInteger(i.tacoId) && FT.TACO && FT.TACO.get(i.tacoId) ? i.tacoId : null;
+      // id acima de 1000 é do IBGE ou do USDA (tabelas-extra.js): fica guardado mesmo numa página que não carrega essas tabelas
+      const t = Number.isInteger(i.tacoId) && ((FT.TACO && FT.TACO.get(i.tacoId)) || i.tacoId > 1000) ? i.tacoId : null;
       i.tacoId = t; if (!['exata', 'aproximada', 'automatica', 'manual', 'nenhuma'].includes(i.tacoMatch)) i.tacoMatch = t ? 'manual' : 'nenhuma';
       if (i.rotulo) {
         const r = i.rotulo, ok = r && typeof r === 'object' && numOu(r.base, 0) > 0 && r.v && typeof r.v === 'object';
@@ -78,7 +85,10 @@
     });
     D.compras = D.compras.filter(c => DATA_OK.test(txt(c.data)) && numOu(c.qtd, 0) > 0 && numOu(c.valorTotal, -1) >= 0).map(c => Object.assign(c, { precoUnit: c.valorTotal / c.qtd }));
     D.cotacoes = D.cotacoes.filter(c => DATA_OK.test(txt(c.data)) && numOu(c.preco != null ? c.preco : c.precoUnit, -1) >= 0);
-    D.despesas.forEach(d => { d.valor = numOu(d.valor, 0); });
+    D.despesas.forEach(d => {
+      d.valor = numOu(d.valor, 0);
+      if (d.tipo === 'extra') { CAMPOS_EXTRA.forEach(k => { d[k] = Math.max(0, numOu(d[k], 0)); }); d.valor = custoExtra(d); }
+    });
     return D;
   }
   function load() {
@@ -516,6 +526,6 @@
   function segmentos() { return FT.demo.SEGMENTOS.concat(S ? (S.segmentosExtra || []) : []); }
   function segmentoAtual() { return segmentos().find(s => s.id === S.cfg.segmento) || segmentos()[0]; }
 
-  FT.store = { modoExterno, substituir, cotacoes, registrarCotacao, precosPorFornecedor, planoCompras, porcoesPrevistas, listaCompras, DIAS_PERIODO, KEY, uid, load, emMemoria, save, get, iniciar, recarregarExemplos, limparTudo, semDemo, planoSemDemo, fichaModelo, ficarSoModelo, insumo, ficha, fornecedor, upsert, remove,
+  FT.store = { custoExtra, modoExterno, substituir, cotacoes, registrarCotacao, precosPorFornecedor, planoCompras, porcoesPrevistas, listaCompras, DIAS_PERIODO, KEY, uid, load, emMemoria, save, get, iniciar, recarregarExemplos, limparTudo, semDemo, planoSemDemo, fichaModelo, ficarSoModelo, insumo, ficha, fornecedor, upsert, remove,
     precoCanal, fichaCalc, status, comboCalc, historico, variacao, variacaoPeriodo, embalagensCombo, faturamentoEstimado, ultimaCompra, fichasQueUsam, alertas, registrarCompra, excluirCompra, medias, composicaoMedia, equilibrio, segmentos, segmentoAtual };
 })();

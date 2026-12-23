@@ -56,7 +56,7 @@
 
   let indice = null;
   function montar() {
-    indice = FT.TACO.lista.map(t => {
+    indice = FT.TACO.lista.filter(t => (t.fonte || 'TACO') === 'TACO').map(t => {
       const tk = tokens(t.nome);
       return { t, tk: new Set(tk), principal: tk[0], tam: tk.length, preparo: tk.filter(x => PREPARO.has(x)), cru: tk.some(x => CRU.has(x)) };
     });

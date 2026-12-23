@@ -613,16 +613,31 @@
   const keys = ['kcal', 'carb', 'prot', 'gord', 'sat', 'trans', 'fibra', 'sodio'];
   const map = {};
   rows.forEach(r => {
-    const o = { id: r[0], nome: r[1], grupo: GRUPOS[r[10]] || 'Outros' };
+    const o = { id: r[0], nome: r[1], grupo: GRUPOS[r[10]] || 'Outros', fonte: 'TACO', acucarTot: null, acucarAd: null };
     keys.forEach((k, i) => { o[k] = r[i + 2]; });
     map[r[0]] = o;
   });
   window.FT = window.FT || {};
+  const ordenar = l => l.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  /* Tabelas que entram junto com a TACO (IBGE e USDA, em tabelas-extra.js). A TACO continua sendo a principal:
+   * a ligação automática dos insumos usa só ela, e o que o cliente já ligou não muda. */
+  const FONTES = {
+    TACO: 'TACO 4ª ed. (NEPA/UNICAMP, 2011)',
+    IBGE: 'IBGE, Tabela de Composição Nutricional dos Alimentos Consumidos no Brasil (POF 2008-2009)',
+    USDA: 'USDA FoodData Central, SR Legacy (2018)'
+  };
   FT.TACO = {
-    fonte: 'TACO 4ª ed. (NEPA/UNICAMP, 2011)',
+    fonte: FONTES.TACO,
+    FONTES,
     keys,
     grupos: Object.values(GRUPOS),
-    lista: rows.map(r => map[r[0]]).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
-    get: id => map[id] || null
+    lista: ordenar(rows.map(r => map[r[0]])),
+    get: id => map[id] || null,
+    /* quais tabelas um conjunto de alimentos usa, para citar a origem certa */
+    fontesDe: itens => [...new Set(itens.filter(Boolean).map(t => t.fonte || 'TACO'))].map(f => FONTES[f] || f),
+    adicionar(itens) {
+      itens.forEach(o => { if (!map[o.id]) { map[o.id] = o; FT.TACO.lista.push(o); if (!FT.TACO.grupos.includes(o.grupo)) FT.TACO.grupos.push(o.grupo); } });
+      ordenar(FT.TACO.lista);
+    }
   };
 })();

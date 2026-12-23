@@ -29,7 +29,7 @@
     // sushi
     arrozjp: ['Arroz japonês', 'kg', 15.9, 'Mercearia', 4, 'aproximada'],
     salmao: ['Salmão inteiro', 'kg', 72.9, 'Peixes', 316],
-    cream: ['Cream cheese', 'kg', 44.9, 'Laticínios', 468, 'aproximada'], // a TACO não tem cream cheese; o mais próximo é o requeijão cremoso
+    cream: ['Cream cheese', 'kg', 44.9, 'Laticínios', 173418], // a TACO não tem cream cheese; o USDA tem (id 173418)
     nori: ['Alga nori (folha)', 'un', 0.95, 'Mercearia'],
     pepino: ['Pepino japonês', 'kg', 8.9, 'Hortifrúti', 142],
     gergelim: ['Gergelim', 'kg', 38.9, 'Mercearia', 593],
@@ -194,7 +194,7 @@
   };
 
   const DESPESAS = [
-    ['Aluguel', 'Ocupação', 3200], ['Folha de pagamento com encargos', 'Pessoas', 7800], ['Energia elétrica', 'Contas', 980],
+    ['Aluguel', 'Ocupação', 3200], ['Folha de pagamento com encargos', 'Pessoas', 5800], ['Energia elétrica', 'Contas', 980],
     ['Água', 'Contas', 260], ['Gás', 'Contas', 540], ['Internet e telefone', 'Contas', 150],
     ['Contabilidade', 'Serviços', 450], ['Sistemas e assinaturas', 'Serviços', 120], ['Marketing', 'Vendas', 400]
   ];
@@ -248,6 +248,8 @@
     const combos = kit.combos.map(c => ({ id: uid('cmb'), nome: c.nome, emoji: '🎁', precoSalao: c.precoSalao, precoDelivery: c.precoDelivery, demo: true,
       itens: c.itens.map(([idx, qtd]) => ({ fichaId: fichas[idx].id, qtd })) }));
     const despesas = DESPESAS.map(([nome, categoria, valor]) => ({ id: uid('dsp'), nome, categoria, valor, demo: true }));
+    // extras de fim de semana: 2 por dia × 8 dias × (R$ 110 de diária + R$ 15 de transporte e refeição) = R$ 2.000
+    despesas.push({ id: uid('dsp'), tipo: 'extra', nome: 'Garçom extra (sábado e domingo)', categoria: 'Pessoas (extras)', qtd: 2, dias: 8, diaria: 110, adicional: 15, valor: 2000, demo: true });
     return { insumos: lista, fichas, combos, fornecedores, compras, cotacoes, despesas };
   }
 

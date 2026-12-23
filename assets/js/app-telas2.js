@@ -10,19 +10,24 @@
     aproximada: ['selo-atencao', 'correspondência aproximada'],
     automatica: ['selo-atencao', 'aproximação automática, confira'],
     manual: ['selo-azul', 'vínculo escolhido por você'],
-    nenhuma: ['selo-ruim', 'sem correspondência na TACO']
+    nenhuma: ['selo-ruim', 'sem dados nutricionais']
   };
   const CAMPOS_ROT = [['kcal', 'Valor energético', 'kcal'], ['carb', 'Carboidratos', 'g'], ['acucarTot', 'Açúcares totais', 'g'], ['acucarAd', 'Açúcares adicionados', 'g'], ['prot', 'Proteínas', 'g'], ['gord', 'Gorduras totais', 'g'], ['sat', 'Gorduras saturadas', 'g'], ['trans', 'Gorduras trans', 'g'], ['fibra', 'Fibras alimentares', 'g'], ['sodio', 'Sódio', 'mg']];
-  const seloTaco = ins => { if (ins.rotulo) return '<span class="selo selo-ok">rótulo da embalagem</span>'; const m = MATCH[ins.tacoId ? (ins.tacoMatch || 'exata') : 'nenhuma'] || MATCH.nenhuma; return `<span class="selo ${m[0]}">${ins.tacoId ? 'TACO ' + esc(ins.tacoId) + ' · ' : ''}${m[1]}</span>`; };
-  /* Lista da TACO agrupada por tipo de alimento; filtro = texto da busca (sem acento e sem maiúsculas) */
+  const seloTaco = ins => { if (ins.rotulo) return '<span class="selo selo-ok">rótulo da embalagem</span>'; const m = MATCH[ins.tacoId ? (ins.tacoMatch || 'exata') : 'nenhuma'] || MATCH.nenhuma; const t = ins.tacoId && FT.TACO.get(ins.tacoId); return `<span class="selo ${m[0]}">${ins.tacoId ? rotuloBase(t, ins.tacoId) + ' · ' : ''}${m[1]}</span>`; };
+  /* De qual tabela vem o alimento: "TACO 316", "IBGE" ou "USDA" */
+  const rotuloBase = (t, id) => !t || (t.fonte || 'TACO') === 'TACO' ? 'TACO ' + esc(id) : t.fonte;
+  /* Lista da TACO, do IBGE e do USDA agrupada por tipo de alimento; filtro = texto da busca (sem acento e sem maiúsculas) */
   const semAcento = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const opcoesTaco = (sel, filtro = '') => {
     const PULAR = ['de', 'da', 'do', 'das', 'dos', 'com', 'e', 'em', 'a', 'o'];
-    const SINONIMO = { mussarela: 'mozarela', mucarela: 'mozarela', muzarela: 'mozarela' };
-    const termos = semAcento(filtro).split(/[\s,]+/).filter(p => p && !PULAR.includes(p)).map(p => SINONIMO[p] || p);
-    const passa = t => +sel === t.id || termos.every(p => semAcento(t.nome).includes(p));
+    const QUEIJO = ['mozarela', 'mucarela', 'mussarela', 'muzarela'];
+    const SINONIMO = { mussarela: QUEIJO, mucarela: QUEIJO, muzarela: QUEIJO, mozarela: QUEIJO };
+    const termos = semAcento(filtro).split(/[\s,]+/).filter(p => p && !PULAR.includes(p)).map(p => SINONIMO[p] || [p]);
+    /* cada termo precisa ser o começo de uma palavra do nome: "alga" acha "Alga wakame", não "salgado" */
+    const palavras = t => t._palavras || (t._palavras = semAcento(t.nome).split(/[^a-z0-9]+/).filter(Boolean));
+    const passa = t => +sel === t.id || termos.every(alt => palavras(t).some(w => alt.some(p => w.startsWith(p))));
     const grupos = FT.TACO.grupos.map(g => [g, FT.TACO.lista.filter(t => t.grupo === g && passa(t))]).filter(([, l]) => l.length);
-    return `<option value="">Sem correspondência</option>` + grupos.map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(t => `<option value="${t.id}" ${+sel === t.id ? 'selected' : ''}>${esc(t.nome)} (nº ${t.id})</option>`).join('')}</optgroup>`).join('');
+    return `<option value="">Sem correspondência</option>` + grupos.map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(t => `<option value="${t.id}" ${+sel === t.id ? 'selected' : ''}>${esc(t.nome)} · ${rotuloBase(t, t.id)}</option>`).join('')}</optgroup>`).join('');
   };
 
   A.editarInsumo = (ins, nomeSugerido) => {
@@ -43,9 +48,9 @@
         <div class="campo largo"><label for="iPacQtd">Vem em embalagem fechada? Nome e quanto vem</label>${aj('pacote')}<div class="pacote-campos"><input class="input" id="iPacNome" value="${esc(d.pacoteNome || '')}" placeholder="pacote, caixa…" aria-label="Nome da embalagem fechada">${grupo(campoNum('id="iPacQtd" aria-label="Quanto vem nela"', d.pacoteQtd), { suf: `<span id="iPacUn">${d.unidade}</span>` })}</div><span class="ajuda">Ex.: pacote com 50 un, caixa com 12 un, saco com 5 kg. Opcional.</span></div>
         <div class="campo largo"><label for="iForn">Fornecedor de costume</label><select class="input" id="iForn"><option value="">Nenhum</option>${S.fornecedores.map(fo => `<option value="${fo.id}" ${fo.id === d.fornecedorId ? 'selected' : ''}>${esc(fo.nome)}</option>`).join('')}</select><span class="ajuda">Já vem escolhido ao registrar a compra deste insumo.</span></div>
         <div class="campo largo" id="iGunBox"><label for="iGun">Peso de 1 unidade</label>${aj('pesoUnidade')}${grupo(campoNum('id="iGun"', d.gUn), { suf: 'g' })}<span class="ajuda">Opcional, para a tabela nutricional.</span></div>
-        <div class="campo todo"><label for="iTaco">Correspondência na TACO</label>${aj('taco')}<input class="input" id="iTacoBusca" type="search" placeholder="Buscar entre ${FT.TACO.lista.length} alimentos (ex.: salmão cru)" autocomplete="off" style="margin-bottom:.4rem"><select class="input" id="iTaco">${opcoesTaco(d.tacoId)}</select><span class="ajuda" id="iTacoAjuda">Escolha só se o alimento for o mesmo (cru ou cozido também conta). Na dúvida, deixe sem correspondência.</span></div>
+        <div class="campo todo"><label for="iTaco">Correspondência na tabela nutricional (TACO, IBGE ou USDA)</label>${aj('taco')}<input class="input" id="iTacoBusca" type="search" placeholder="Buscar entre ${FT.TACO.lista.length} alimentos (ex.: salmão cru)" autocomplete="off" style="margin-bottom:.4rem"><select class="input" id="iTaco">${opcoesTaco(d.tacoId)}</select><span class="ajuda" id="iTacoAjuda">Escolha só se o alimento for o mesmo (cru ou cozido também conta). Na dúvida, deixe sem correspondência.</span></div>
         <div class="campo todo"><details class="de-onde rotulo-ins" id="iRot" ${d.rotulo ? 'open' : ''}><summary>Ou use os valores do rótulo da embalagem${aj('rotulo')}</summary>
-          <p class="ajuda" style="margin:.3rem 0 .6rem">Copie da tabela "Informação nutricional" da embalagem do produto que você compra. Preenchido, o rótulo vale no lugar da TACO. Para não usar, deixe tudo em branco.</p>
+          <p class="ajuda" style="margin:.3rem 0 .6rem">Copie da tabela "Informação nutricional" da embalagem do produto que você compra. Preenchido, o rótulo vale no lugar da tabela. Para não usar, deixe tudo em branco.</p>
           <div class="rot-grade">
             <div class="campo"><label for="iRotBase">Os valores são por</label><select class="input" id="iRotBase"><option value="100" ${!d.rotulo || d.rotulo.base === 100 ? 'selected' : ''}>100 g ou ml</option><option value="porcao" ${d.rotulo && d.rotulo.base !== 100 ? 'selected' : ''}>porção</option></select></div>
             <div class="campo" id="iRotPorcBox"><label for="iRotPorc">Tamanho da porção</label>${grupo(campoNum('id="iRotPorc"', d.rotulo && d.rotulo.base !== 100 ? d.rotulo.base : null), { suf: 'g ou ml' })}</div>
@@ -604,10 +609,18 @@
     return {
       titulo: 'Despesas e ponto de equilíbrio',
       html: `<div class="grade g-21">
+        <div class="grade">
         <section class="card"><div class="card-titulo"><h2>Despesas fixas mensais${aj('despesasFixas')}</h2><button class="btn btn-claro btn-sm" id="addDesp">+ Despesa</button></div>
           <div id="listaDesp" class="grade" style="gap:.5rem"></div>
-          <div class="item-linha" style="margin-top:.8rem;background:var(--azul-50)"><b>Total por mês</b><span class="acoes num"><b id="totDesp"></b></span></div>
+          <div class="item-linha" style="margin-top:.8rem;background:var(--azul-50)"><b>Despesas fixas no mês</b><span class="acoes num"><b id="totFixas"></b></span></div>
         </section>
+        <section class="card" id="cardExtras"><div class="card-titulo"><h2>Extras (freelancers)${aj('extras')}</h2><button class="btn btn-claro btn-sm" id="addExtra">+ Extra</button></div>
+          <p class="small muted" style="margin:0 0 .7rem">Quem você chama por diária para reforçar o salão, a cozinha ou a entrega nos dias de movimento.</p>
+          <div id="listaExtras" class="grade" style="gap:.7rem"></div>
+          <div class="item-linha" style="margin-top:.8rem;background:var(--azul-50)"><b>Extras no mês</b><span class="acoes num"><b id="totExtras"></b></span></div>
+          <div class="item-linha" style="margin-top:.5rem"><b>Total do mês (fixas + extras)</b><span class="acoes num"><b id="totDesp"></b></span></div>
+        </section>
+        </div>
         <div class="grade">
           <section class="card"><div class="card-titulo"><h2>Premissas</h2><span class="selo selo-ouro">editáveis</span></div>
             <div class="campos" style="grid-template-columns:1fr 1fr">
@@ -623,12 +636,27 @@
       </div>
       <section class="card" id="peDet"></section>`,
       montar(el) {
+        const contaExtra = d => `${n2(d.qtd)} extra${d.qtd === 1 ? '' : 's'} × ${n2(d.dias)} dia${d.dias === 1 ? '' : 's'} × (${fmt.brl(d.diaria)} de diária + ${fmt.brl(d.adicional)} de transporte e refeição) = <b>${fmt.brl(d.valor)}</b> no mês`;
+        const campoExtra = (i, k, rot, val, o) => `<div class="campo"><label for="x_${i}_${k}">${rot}</label>${grupo(campoNum(`id="x_${i}_${k}" data-x="${k}"`, val), o)}</div>`;
+        const listaExtras = () => {
+          const ex = S.despesas.map((d, i) => [d, i]).filter(([d]) => d.tipo === 'extra');
+          $('#listaExtras', el).innerHTML = ex.map(([d, i]) => `<div class="extra-item" data-i="${i}">
+            <div class="extra-topo"><input class="input" data-x="nome" value="${esc(d.nome)}" aria-label="Função do extra" placeholder="Função: garçom, cozinha, entregador..."><button class="btn btn-fantasma btn-icone" data-rem="${i}" aria-label="Remover extra">✕</button></div>
+            <div class="campos extra-campos">
+              ${campoExtra(i, 'diaria', 'Diária', d.diaria, { pre: 'R$' })}
+              ${campoExtra(i, 'adicional', 'Transporte e refeição', d.adicional, { pre: 'R$' })}
+              ${campoExtra(i, 'qtd', 'Extras por dia', d.qtd, { suf: 'pessoas' })}
+              ${campoExtra(i, 'dias', 'Dias no mês', d.dias, { suf: 'dias' })}
+            </div>
+            <p class="small extra-conta" data-conta>${contaExtra(d)}</p></div>`).join('') || '<p class="muted small">Nenhum extra cadastrado. Se você chama gente por diária, coloque aqui: entra no total do mês e no ponto de equilíbrio.</p>';
+        };
         const lista = () => {
-          $('#listaDesp', el).innerHTML = S.despesas.map((d, i) => `<div class="combo-item" data-i="${i}" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) 130px 40px">
+          listaExtras();
+          $('#listaDesp', el).innerHTML = S.despesas.map((d, i) => [d, i]).filter(([d]) => d.tipo !== 'extra').map(([d, i]) => `<div class="combo-item desp-linha" data-i="${i}">
             <input class="input" data-d="nome" value="${esc(d.nome)}" aria-label="Despesa">
             <input class="input" data-d="categoria" value="${esc(d.categoria || '')}" aria-label="Categoria" placeholder="Categoria">
             ${grupo(campoNum('data-d="valor" aria-label="Valor mensal"', d.valor), { pre: 'R$' })}
-            <button class="btn btn-fantasma btn-icone" data-rem="${i}" aria-label="Remover despesa">✕</button></div>`).join('') || '<p class="muted small">Nenhuma despesa cadastrada.</p>';
+            <button class="btn btn-fantasma btn-icone" data-rem="${i}" aria-label="Remover despesa">✕</button></div>`).join('') || '<p class="muted small">Nenhuma despesa fixa cadastrada.</p>';
         };
         /* Faturamento que as vendas das fichas indicam, para conferir o que foi digitado */
         const conferirFat = () => {
@@ -641,7 +669,10 @@
         const resultado = () => {
           conferirFat();
           const pe = store.equilibrio();
+          const totEx = S.despesas.reduce((s, d) => s + (d.tipo === 'extra' ? d.valor || 0 : 0), 0);
           $('#totDesp', el).textContent = fmt.brl(pe.despesas);
+          $('#totExtras', el).textContent = fmt.brl(totEx);
+          $('#totFixas', el).textContent = fmt.brl(pe.despesas - totEx);
           const seg = c.faturamentoMedio > 0 && pe.valido ? (c.faturamentoMedio - pe.mensal) / c.faturamentoMedio : null;
           $('#peRes', el).innerHTML = `<span class="rot">Faturamento necessário para cobrir as despesas${aj('resultadoEquilibrio')}</span>
             <span class="val">${pe.valido ? fmt.brl(pe.mensal) : '—'}<small style="font-size:.9rem"> /mês</small></span>
@@ -657,7 +688,7 @@
               ${lin('Menos: despesas fixas nas fichas', () => '− ' + fmt.pct(c.custoOperacionalPct / 100))}
               ${lin('Margem média, a mesma do Painel', x => fmt.pct(x[1]))}
             </tbody></table></div>
-            <p class="small" style="margin:.8rem 0 0"><b>Conta:</b> despesas de ${fmt.brl(pe.despesas)} ÷ ${fmt.pct(pe.mcPct, 2)} = <b>${pe.valido ? fmt.brl(pe.mensal) : '—'}</b> por mês. A porcentagem aparece com 2 casas, mas a conta usa o valor inteiro, sem arredondar.</p>
+            <p class="small" style="margin:.8rem 0 0"><b>Conta:</b> despesas do mês de ${fmt.brl(pe.despesas)}${totEx > 0 ? ` (fixas ${fmt.brl(pe.despesas - totEx)} + extras ${fmt.brl(totEx)})` : ''} ÷ ${fmt.pct(pe.mcPct, 2)} = <b>${pe.valido ? fmt.brl(pe.mensal) : '—'}</b> por mês. A porcentagem aparece com 2 casas, mas a conta usa o valor inteiro, sem arredondar.</p>
             <div class="formula" style="margin-top:1rem"><ul>
               <li><code>Margem de contribuição</code> de cada ficha = (preço − ingredientes − embalagens − frete − impostos − taxa do canal) ÷ preço. As despesas fixas não entram aqui, porque são elas que queremos cobrir.</li>
               <li><code>Média do canal</code> = média das fichas ponderada pelo faturamento estimado (preço × vendas por mês).</li>
@@ -671,12 +702,19 @@
           const t = e.target;
           if (t.dataset.cfg) { const v = fmt.parse(t.value); S.cfg[t.dataset.cfg] = isFinite(v) ? v : 0; }
           else if (t.dataset.d) { const d = S.despesas[+t.closest('[data-i]').dataset.i]; if (t.dataset.d === 'valor') { const v = fmt.parse(t.value); d.valor = isFinite(v) ? v : 0; } else d[t.dataset.d] = t.value; }
+          else if (t.dataset.x) {
+            const linha = t.closest('[data-i]'), d = S.despesas[+linha.dataset.i];
+            if (t.dataset.x === 'nome') d.nome = t.value;
+            else { const v = fmt.parse(t.value); d[t.dataset.x] = isFinite(v) && v > 0 ? v : 0; }
+            d.valor = store.custoExtra(d); $('[data-conta]', linha).innerHTML = contaExtra(d);
+          }
           else return;
           store.save(); resultado();
         });
         el.addEventListener('click', async e => {
           const t = e.target.closest('button'); if (!t) return;
-          if (t.id === 'addDesp') { S.despesas.push({ id: store.uid('dsp'), nome: '', categoria: '', valor: 0 }); store.save(); lista(); resultado(); const ins = el.querySelectorAll('[data-d="nome"]'); ins[ins.length - 1].focus(); }
+          if (t.id === 'addExtra') { S.despesas.push({ id: store.uid('dsp'), tipo: 'extra', nome: '', categoria: 'Pessoas (extras)', qtd: 1, dias: 8, diaria: 0, adicional: 0, valor: 0 }); store.save(); lista(); resultado(); const ins = el.querySelectorAll('[data-x="nome"]'); ins[ins.length - 1].focus(); }
+          if (t.id === 'addDesp') { S.despesas.push({ id: store.uid('dsp'), nome: '', categoria: '', valor: 0 }); store.save(); lista(); resultado(); const ins = el.querySelectorAll('[data-d="nome"]'); if (ins.length) ins[ins.length - 1].focus(); }
           if (t.dataset.rem != null) { S.despesas.splice(+t.dataset.rem, 1); store.save(); lista(); resultado(); }
           if (t.id === 'usarFatFichas') { const v = Math.round(store.faturamentoEstimado().valor * 100) / 100; S.cfg.faturamentoMedio = v; const i = $('#d_faturamentoMedio', el); if (i) i.value = n2(v); store.save(); toast(`Faturamento médio: ${fmt.brl(v)}.`); resultado(); }
           if (t.id === 'usarOp') {
@@ -727,7 +765,7 @@
       html: `
       <div class="ferramentas"><select class="input" style="width:auto;min-width:260px" id="nFicha" aria-label="Ficha">${S.fichas.map(x => `<option value="${x.id}" ${x.id === f.id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select><a class="btn btn-fantasma btn-sm" href="#/fichas/${f.id}">Abrir ficha</a></div>
       ${(auto => auto.length ? `<div class="item-linha alerta" role="note"><div><div class="tit">Confira: ${auto.length} ingrediente(s) ligados à TACO automaticamente</div><div class="det">${auto.map(l => `${esc(l.nome)} → ${esc(l.taco.nome)}`).join(' · ')}. O app escolheu pelo nome. Se não for o mesmo alimento, troque na tabela abaixo antes de usar o rótulo.</div></div></div>` : '')(n.linhas.filter(l => l.match === 'automatica' && l.taco))}
-      ${n.semBase.length ? `<div class="item-linha alerta" role="alert"><div><div class="tit">Tabela incompleta: ${n.semBase.length} ingrediente(s) sem dados nutricionais</div><div class="det">${n.semBase.map(l => esc(l.nome) + (l.g == null ? ' (sem peso por unidade)' : '')).join(', ')} · ${fmt.pct(pctSem)} do peso dos ingredientes. Os valores desses itens <b>não foram somados</b>. Vincule um alimento da TACO abaixo ou digite os valores do rótulo da embalagem em Compras › Insumos › Editar.</div></div></div>` : `<div class="item-linha" style="background:var(--ok-bg);border-color:#BFE3CD"><div class="tit cor-ok">Todos os ingredientes têm dados nutricionais (TACO ou rótulo da embalagem).</div></div>`}
+      ${n.semBase.length ? `<div class="item-linha alerta" role="alert"><div><div class="tit">Tabela incompleta: ${n.semBase.length} ingrediente(s) sem dados nutricionais</div><div class="det">${n.semBase.map(l => esc(l.nome) + (l.g == null ? ' (sem peso por unidade)' : '')).join(', ')} · ${fmt.pct(pctSem)} do peso dos ingredientes. Os valores desses itens <b>não foram somados</b>. Ligue um alimento da TACO, do IBGE ou do USDA abaixo, ou digite os valores do rótulo da embalagem em Compras › Insumos › Editar.</div></div></div>` : `<div class="item-linha" style="background:var(--ok-bg);border-color:#BFE3CD"><div class="tit cor-ok">Todos os ingredientes têm dados nutricionais (TACO ou rótulo da embalagem).</div></div>`}
       <div class="grade g2">
         <section class="card">
           <div class="campos nao-imprimir" style="grid-template-columns:1fr 1fr;margin-bottom:1rem">
@@ -744,20 +782,20 @@
             <div class="nota">*Percentual de valores diários fornecidos pela porção.</div>
           </div>
           <div class="small muted" style="margin-top:.8rem">
-            ${temAcucar('acucarTot') && temAcucar('acucarAd') ? '' : '<p style="margin:0 0 .4rem"><b>— Açúcares:</b> a TACO não informa açúcares. Eles aparecem só quando todos os ingredientes usam o rótulo da embalagem com os açúcares preenchidos.</p>'}
-            ${comFaltas.length ? `<p style="margin:0 0 .4rem"><b>* Valores ausentes</b> na TACO (traço, não aplicável ou não analisado) ou em branco no rótulo, contados como zero: ${comFaltas.map(([k, v]) => `${nomesNut[k]}: ${v.map(esc).join(', ')}`).join('; ')}.</p>` : ''}
+            ${temAcucar('acucarTot') && temAcucar('acucarAd') ? '' : `<p style="margin:0 0 .4rem"><b>— Açúcares:</b> aparecem só quando todos os ingredientes têm esse dado. A TACO não informa açúcares; o IBGE informa os totais e os adicionados; o USDA, só os totais. Para completar, ligue o ingrediente a um alimento do IBGE ou digite o rótulo da embalagem.${(f => f.length ? ` Sem açúcares: ${f.map(esc).join(', ')}.` : '')([...new Set([...(n.faltas.acucarTot || []), ...(n.faltas.acucarAd || [])])])}</p>`}
+            ${comFaltas.length ? `<p style="margin:0 0 .4rem"><b>* Valores ausentes</b> na tabela (traço, não aplicável ou não analisado) ou em branco no rótulo, contados como zero: ${comFaltas.map(([k, v]) => `${nomesNut[k]}: ${v.map(esc).join(', ')}`).join('; ')}.</p>` : ''}
             <p style="margin:0">Referência: RDC 429/2020 e IN 75/2020 (Anvisa). Valores diários: 2.000 kcal, 300 g de carboidratos, 50 g de proteínas, 65 g de gorduras totais, 20 g de saturadas, 25 g de fibras, 2.000 mg de sódio. Arredondamento simplificado. Confira o rótulo final com um nutricionista.</p>
           </div>
         </section>
         <section class="card origem">
-          <div class="card-titulo"><h2>Origem dos dados${aj('nutriOrigem')}</h2><span class="small muted">${FT.TACO.fonte}${usaRotulo ? ' e rótulos das embalagens' : ''}${aj('taco')}</span></div>
+          <div class="card-titulo"><h2>Origem dos dados${aj('nutriOrigem')}</h2><span class="small muted">${(FT.TACO.fontesDe(n.linhas.map(l => l.fonte === 'taco' ? l.taco : null)).join('; ') || FT.TACO.fonte)}${usaRotulo ? ' e rótulos das embalagens' : ''}${aj('taco')}</span></div>
           <div class="tabela-wrap"><table class="tabela num"><thead><tr><th>Ingrediente</th><th class="dir">Quantidade</th><th>Correspondência${aj('correspondencia')}</th></tr></thead><tbody>
             ${n.linhas.map(l => { const ins = store.insumo(l.insumoId); return `<tr><td><b>${esc(l.nome)}</b>${l.aviso ? `<div class="tiny cor-atencao">${esc(l.aviso)}</div>` : ''}</td><td class="dir">${l.g != null ? fmt.num(l.g, 0) + ' g' : '—'}</td>
               <td>${ins ? seloTaco(ins) : ''}${l.fonte === 'rotulo' ? '<div class="tiny muted">Valores digitados por você. Para mudar, edite o insumo em Compras › Insumos.</div>' : l.taco ? `<div class="tiny muted">${esc(l.taco.nome)}</div>` : ''}
-              ${ins && l.fonte !== 'rotulo' ? `<select class="input nao-imprimir" style="margin-top:.35rem;min-height:36px;font-size:.82rem" data-vinc="${ins.id}" aria-label="Vincular ${esc(l.nome)} à TACO">${opcoesTaco(ins.tacoId)}</select>` : ''}</td></tr>`; }).join('')}
+              ${ins && l.fonte !== 'rotulo' ? `<select class="input nao-imprimir" style="margin-top:.35rem;min-height:36px;font-size:.82rem" data-vinc="${ins.id}" aria-label="Vincular ${esc(l.nome)} a um alimento da tabela">${opcoesTaco(ins.tacoId)}</select>` : ''}</td></tr>`; }).join('')}
           </tbody></table></div>
           <div class="formula" style="margin-top:1rem"><ul>
-            <li>Nutrientes da receita = Σ (valor por 100 g × gramas do ingrediente ÷ 100), com ingredientes crus. O valor por 100 g vem do rótulo da embalagem, quando preenchido, ou da TACO.</li><li>Rótulo por porção: valor por 100 g = valor da porção × 100 ÷ tamanho da porção.</li>
+            <li>Nutrientes da receita = Σ (valor por 100 g × gramas do ingrediente ÷ 100), com ingredientes crus. O valor por 100 g vem do rótulo da embalagem, quando preenchido, ou da tabela ligada (TACO, IBGE ou USDA).</li><li>Rótulo por porção: valor por 100 g = valor da porção × 100 ÷ tamanho da porção.</li>
             <li>Por 100 g = total ÷ ${n.usouPesoFinal ? `peso final da receita (${fmt.num(n.pesoFinal, 0)} g)` : `soma dos ingredientes (${fmt.num(n.pesoFinal, 0)} g); informe o peso final na ficha para considerar a cocção`} × 100.</li>
             <li>Ingredientes em ml foram convertidos como 1 ml = 1 g. Unidades usam o peso por unidade do insumo.</li>
           </ul></div>
@@ -770,7 +808,7 @@
         el.addEventListener('change', e => {
           const t = e.target; if (!t.dataset.vinc) return;
           const ins = store.insumo(t.dataset.vinc); ins.tacoId = t.value ? +t.value : null; ins.tacoMatch = t.value ? 'manual' : 'nenhuma'; store.save();
-          toast(t.value ? `${esc(ins.nome)} vinculado à TACO nº ${t.value}.` : `${esc(ins.nome)} ficou sem correspondência.`); A.render();
+          toast(t.value ? `${esc(ins.nome)} ligado a ${esc(FT.TACO.get(+t.value).nome)} (${rotuloBase(FT.TACO.get(+t.value), t.value)}).` : `${esc(ins.nome)} ficou sem correspondência.`); A.render();
         });
       }
     };
@@ -819,7 +857,7 @@
         <li><code>CMV</code> = custo ÷ preço, com custo = ingredientes + embalagens. <code>Margem</code> = lucro ÷ preço, com lucro = preço − custo − frete − preço × (impostos + taxa + despesas fixas).</li>
         <li><code>Médias</code> ponderadas pelo faturamento estimado de cada ficha e de cada combo com vendas por mês (preço × vendas por mês).</li>
         <li><code>Preço mínimo p/ meta</code> = o menor preço que cumpre a margem de ${n2(c.metaMargem)}% e o CMV de até ${n2(c.metaCMV)}%. Se o seu preço já está acima, não precisa baixar: é um piso, não uma sugestão.</li>
-        <li><code>Ponto de equilíbrio</code> = despesas fixas (${fmt.brl(pe.despesas)}) ÷ margem de contribuição média (${fmt.pct(pe.mcPct, 2)}), que é a margem antes das despesas fixas.</li>
+        <li><code>Ponto de equilíbrio</code> = despesas do mês, fixas e extras (${fmt.brl(pe.despesas)}) ÷ margem de contribuição média (${fmt.pct(pe.mcPct, 2)}), que é a margem antes das despesas fixas.</li>
       </ul></div></details></section>`,
       montar(el) {
         $('#csv').onclick = () => {

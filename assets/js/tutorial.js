@@ -35,7 +35,7 @@
     { rota: 'compras/cotacao', alvo: () => porTitulo('Comparativo') || $('#tela section'), titulo: 'Cotação', texto: 'Mande a mesma lista para vários fornecedores pelo WhatsApp e compare os preços lado a lado.' },
     { rota: 'compras/fornecedores', alvo: () => primeiras('#tela .grade.g3 > section', 3), titulo: 'Fornecedores', texto: 'Cada fornecedor com o contato, quantas compras você fez e quanto já gastou com ele.' },
     { rota: 'combos', alvo: () => $('#tela .card'), titulo: 'Combos', texto: 'Monte combos e veja na hora se o desconto ainda deixa lucro.' },
-    { rota: 'despesas', alvo: () => $('#peRes'), titulo: 'Despesas do mês', texto: 'Coloque aluguel, folha e contas, e veja <b>quanto precisa vender por mês</b> para não ter prejuízo.' },
+    { rota: 'despesas', alvo: () => $('#peRes'), titulo: 'Despesas do mês', texto: 'Coloque aluguel, folha, contas e os <b>extras</b> que você chama por diária, e veja <b>quanto precisa vender por mês</b> para não ter prejuízo.' },
     { rota: 'cardapio', alvo: () => primeiras('#cardGrid > *', 3), titulo: 'Cardápio', texto: 'Seus pratos com foto, preço e quanto sobra em cada um, para decidir o que vale a pena vender.' },
     { rota: () => modeloId() ? 'nutricao/' + modeloId() : 'nutricao', alvo: () => $('#tela .rotulo-nutri') || $('#tela section.card'), titulo: 'Tabela nutricional', texto: 'A tabela do prato sai pronta, calculada com a tabela oficial de alimentos (TACO). É só imprimir.' },
     { rota: 'relatorios', alvo: () => $('#tela .grade'), titulo: 'Relatórios', texto: 'Tudo num lugar só, para imprimir ou salvar em PDF e mostrar ao sócio ou ao contador.' },

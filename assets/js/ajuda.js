@@ -147,14 +147,17 @@
     precoAtual: { t: 'Preço atual', h: () => `<p>O preço do insumo usado em todas as fichas.</p><p>Ele muda sozinho a cada compra registrada: vale sempre o preço da <b>compra mais recente</b>, pela data. Você também pode digitar no cadastro do insumo: as fichas recalculam, mas o valor digitado não vira compra no histórico.</p>` },
     variacaoPreco: { t: 'Variação', h: () => `<p>Quanto o preço em uso mudou contra a última compra registrada antes dele.</p><ul><li><b>Preço que veio de compra</b>: última compra ÷ compra anterior − 1.</li><li><b>Preço digitado à mão</b>: preço digitado ÷ última compra − 1.</li></ul><p>▲ vermelho = ficou mais caro; ▼ verde = ficou mais barato.</p>` },
     taco: { t: 'O que é a TACO', h: () => `<p>A <b>TACO</b> é a Tabela Brasileira de Composição de Alimentos, feita pela UNICAMP (NEPA). Ela diz quanto cada alimento tem de calorias, carboidratos, proteínas, gorduras, fibras e sódio a cada 100 g.</p>
-      <p>O app usa a 4ª edição completa, com ${FT.TACO ? FT.TACO.lista.length : 597} alimentos. Ligando cada insumo a um alimento da TACO, o app monta a tabela nutricional dos seus pratos sozinho.</p>
-      <p>A TACO não tem açúcares nem alguns produtos industrializados, como cream cheese e alga nori. Para esses, use o rótulo da embalagem.</p>` },
-    correspondencia: { t: 'Correspondência na TACO', h: () => `<ul>
-      <li><b>Exata</b>: o insumo é o mesmo alimento da TACO.</li>
+      <p>O app usa a 4ª edição completa, com 597 alimentos. Ligando cada insumo a um alimento, o app monta a tabela nutricional dos seus pratos sozinho.</p>
+      <p><b>Para completar a TACO</b>, a lista também tem duas tabelas oficiais, ${FT.TACO ? FT.TACO.lista.length.toLocaleString('pt-BR') : '2.762'} alimentos ao todo:</p>
+      <ul><li><b>IBGE</b> (POF 2008-2009): 1.971 alimentos e pratos brasileiros prontos, como coxinha, sushi e pão de hambúrguer, já com o preparo (cru, cozido, frito, assado). Traz açúcares totais, açúcar adicionado e gordura trans.</li>
+      <li><b>USDA</b> (governo dos EUA): 194 itens de cozinha profissional que faltam nas tabelas brasileiras, como cream cheese, kani, salmão de criação, wasabi, missô, shiitake e molhos prontos. Traz açúcares totais, mas não separa o açúcar adicionado.</li></ul>
+      <p>A ligação automática usa só a TACO. Para usar o IBGE ou o USDA, escolha o alimento na lista. Nenhuma das três tem a folha de alga nori seca nem o vinagre de arroz: para esses, use o rótulo da embalagem.</p>` },
+    correspondencia: { t: 'Correspondência na tabela nutricional', h: () => `<p>Cada insumo pode ser ligado a um alimento da TACO, do IBGE ou do USDA. O nome da tabela aparece ao lado do alimento.</p><ul>
+      <li><b>Exata</b>: o insumo é o mesmo alimento da tabela.</li>
       <li><b>Aproximada</b>: alimento parecido (por exemplo, arroz japonês ligado a arroz tipo 1). Os valores podem variar um pouco.</li>
-      <li><b>Aproximação automática</b>: o app escolheu sozinho o alimento da TACO com o nome mais parecido (por exemplo, tilápia ligada a pescada branca crua, porque a TACO não tem tilápia). Confira: se não for o mesmo alimento, troque no cadastro do insumo, em Correspondência na TACO. A sua escolha nunca é trocada pelo app.</li>
+      <li><b>Aproximação automática</b>: o app escolheu sozinho o alimento da TACO com o nome mais parecido (por exemplo, tilápia ligada a pescada branca crua, porque a TACO não tem tilápia). Confira: se não for o mesmo alimento, troque no cadastro do insumo, em Correspondência na tabela nutricional. Muitas vezes o IBGE ou o USDA têm o alimento certo (a tilápia, por exemplo, está no USDA). A sua escolha nunca é trocada pelo app.</li>
       <li><b>Escolhida por você</b>: você ligou o insumo a esse alimento.</li>
-      <li><b>Rótulo da embalagem</b>: o insumo usa os valores que você digitou do rótulo, no lugar da TACO.</li>
+      <li><b>Rótulo da embalagem</b>: o insumo usa os valores que você digitou do rótulo, no lugar da tabela.</li>
       <li><b>Sem correspondência</b>: o insumo não entra na soma da tabela nutricional.</li></ul>` },
     rotulo: { t: 'Valores do rótulo da embalagem', h: () => `<p>Copie os números da tabela "Informação nutricional" da embalagem do produto que você compra.</p>
       <ul><li>Escolha se os valores do rótulo são <b>por 100 g (ou ml)</b> ou <b>por porção</b>. Se for por porção, informe o tamanho dela.</li>
@@ -185,7 +188,11 @@
 
     /* ---------- despesas ---------- */
     despesasFixas: { t: 'Despesas fixas mensais', h: () => `<p>Gastos que você paga todo mês, vendendo muito ou pouco: aluguel, salários e encargos, luz, água, gás, internet, contador, sistema, marketing.</p>
-      <p>Não coloque aqui ingredientes e embalagens, porque eles já estão no custo de cada prato.</p>` },
+      <p>Não coloque aqui ingredientes e embalagens, porque eles já estão no custo de cada prato. Quem você chama por diária entra no quadro <b>Extras</b>, logo abaixo.</p>` },
+    extras: { t: 'Extras (freelancers)', h: () => `<p>Garçom, ajudante de cozinha ou entregador que você chama por diária nos dias de movimento.</p>
+      <p><b>Conta de cada linha:</b> extras por dia × dias no mês × (diária + transporte e refeição). Exemplo: 2 garçons × 8 dias × (R$ 110 + R$ 15) = R$ 2.000 no mês.</p>
+      <p>O total dos extras soma com as despesas fixas no <b>total do mês</b>, que é a base do ponto de equilíbrio e do peso das despesas no faturamento.</p>
+      <p>Dica: para "sábado e domingo", são uns 8 ou 9 dias no mês; de sexta a domingo, uns 13. Se o mesmo extra vem sempre nos mesmos dias, converse com o seu contador sobre a forma certa de contratar.</p>` },
     faturamentoMedio: { t: 'Faturamento médio mensal', h: () => `<p>Quanto você vende por mês, em média, somando salão e delivery.</p>
       <p>Serve para calcular quanto as despesas fixas pesam no faturamento (despesas ÷ faturamento) e a margem de segurança.</p>
       <p>Abaixo dele aparece o faturamento que as vendas por mês das fichas indicam. Se os dois ficarem mais de 20% longe um do outro, o app avisa.</p>` },
@@ -209,8 +216,8 @@
       <li><b>%VD</b> = quanto a porção dá dos valores diários de referência da Anvisa (2.000 kcal, 300 g de carboidratos, 50 g de proteínas, 65 g de gorduras, 20 g de saturadas, 25 g de fibras, 2.000 mg de sódio, 50 g de açúcares adicionados).</li>
       <li><b>*</b> = algum ingrediente não tem esse valor; ele foi contado como zero.</li></ul>
       <p>Confira o rótulo final com um nutricionista antes de imprimir na embalagem.</p>` },
-    nutriOrigem: { t: 'Origem dos dados', h: () => `<p>De onde vêm os números de cada ingrediente: da <b>TACO</b> ou do <b>rótulo da embalagem</b> que você digitou.</p>
-      <p>Para ligar um ingrediente à TACO, escolha o alimento na lista ao lado dele. Para usar o rótulo, edite o insumo em <a href="#/compras/insumos">Compras › Insumos</a>.</p>` },
+    nutriOrigem: { t: 'Origem dos dados', h: () => `<p>De onde vêm os números de cada ingrediente: da <b>TACO</b>, do <b>IBGE</b>, do <b>USDA</b> ou do <b>rótulo da embalagem</b> que você digitou.</p>
+      <p>Para ligar um ingrediente, escolha o alimento na lista ao lado dele. Para usar o rótulo, edite o insumo em <a href="#/compras/insumos">Compras › Insumos</a>.</p>` },
 
     /* ---------- relatórios ---------- */
     cmvCategoria: { t: 'CMV médio por categoria', h: () => `<p>A média do CMV % no salão de cada categoria do cardápio (entradas, pratos, bebidas...), em média simples: todas as fichas da categoria com preço no salão pesam igual.</p><p>Ajuda a ver qual parte do cardápio está mais cara de produzir.</p>` },
