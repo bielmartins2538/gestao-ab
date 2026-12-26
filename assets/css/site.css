@@ -286,3 +286,10 @@ h1, h2, h3, .preco, .grande, .passo-n { font-family: 'Archivo', var(--fonte); fo
 .esc-total .esc-dia { background: var(--azul-900); color: #fff; }
 @media (max-width: 900px) { .escala-in { grid-template-columns: 1fr; } .esc-quadro { max-width: 520px; } }
 @media (max-width: 420px) { .esc-linha { grid-template-columns: 4.6rem repeat(7, 1fr); gap: .2rem; } .esc-quadro { font-size: .72rem; padding: .7rem; } }
+
+/* ---------- Quem faz ---------- */
+.quem-faz { border-left: 4px solid #C8161D; padding: .25rem 0 .25rem 1.1rem; margin-bottom: 3rem; max-width: 62ch; }
+.quem-faz h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 600; margin-bottom: .5rem; }
+.quem-faz p { margin: 0; color: var(--tinta-2); }
+.quem-andre { display: flex; gap: 1.25rem; align-items: center; max-width: 72ch; }
+.quem-andre img { flex: none; width: clamp(96px, 24vw, 150px); height: auto; border-radius: var(--raio-sm); }

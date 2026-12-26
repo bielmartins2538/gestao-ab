@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://mcpdhiulbminfylyyutk.supabase.co wss://mcpdhiulbminfylyyutk.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="assets/js/quadro.js?v=78"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fichas e CMV · Gestão A &amp; B</title>
+  <link rel="icon" type="image/png" href="assets/img/logo-64.png">
+  <link rel="apple-touch-icon" href="assets/img/logo-160.png">
+  <meta name="description" content="Ficha técnica, CMV e margem de cada prato do seu restaurante, bar ou delivery. Salão e delivery separados, combos, compras e ponto de equilíbrio.">
+  <meta name="theme-color" content="#03264C">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,600..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/base.css?v=78">
+  <link rel="stylesheet" href="assets/css/site.css?v=92">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo" id="topo">
+    <div class="wrap topo-in">
+      <a class="logo" href="index.html" aria-label="Gestão A &amp; B, página inicial"><img class="logo-img" src="assets/img/logo-160.png" alt="" width="48" height="48">Gestão <b>A&nbsp;&amp;&nbsp;B</b></a>
+      <nav class="nav" id="nav" aria-label="Seções do site">
+        <a href="index.html"><svg class="icone" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg> Início</a>
+        <a href="#demo">Demonstração</a>
+        <a href="#recursos">Recursos</a>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#planos">Planos</a>
+        <a href="#contato" data-se-contato="algum">Contato</a>
+        <span class="nav-ctas">
+          <a class="btn btn-fantasma btn-sm" href="conta.html#entrar" data-se-nuvem hidden>Entrar</a>
+          <button class="btn btn-claro btn-sm" data-abrir-conta>Criar conta</button>
+          <a class="btn btn-primario btn-sm" href="app.html">Testar o app</a>
+        </span>
+      </nav>
+      <button class="btn btn-claro btn-icone menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="Abrir menu"><svg class="icone" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="wrap hero-in">
+        <div class="hero-txt">
+          <h1>Quanto sobra, de verdade, em cada prato?</h1>
+          <p class="lead">Para restaurante, bar e delivery. O Fichas e CMV faz parte das Soluções A&amp;B: junta receita, compra e taxa e mostra o custo da ficha, o CMV, a margem e o preço que protege o seu resultado.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-ouro" href="app.html">Testar com dados de exemplo</a>
+            <a class="btn btn-contorno" href="#demo">Calcular um prato agora</a>
+          </div>
+          <ul class="hero-pontos">
+            <li>Salão e delivery em contas separadas</li>
+            <li>Fórmulas sempre à vista</li>
+            <li>Funciona no celular e no computador</li>
+          </ul>
+        </div>
+        <div class="vitrine" id="vitrine">
+          <div class="mesa-lado">
+          <div class="mesa" id="mesa" role="group" aria-roledescription="mesa giratória" aria-label="Mesa giratória com pratos. Clique nas setas, em um prato ou arraste para girar a mesa."></div>
+          <div class="vitrine-ctrl">
+            <button class="seta" type="button" id="vitAnt" aria-label="Prato anterior">‹</button>
+            <span class="contador num" id="vitCont" aria-live="polite">1 de 8</span>
+            <button class="seta" type="button" id="vitProx" aria-label="Próximo prato">›</button>
+          </div>
+          </div>
+          <div class="comanda"><div class="comanda-papel" id="vitInfo" aria-live="polite"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROBLEMA -->
+    <section class="secao" id="problema">
+      <div class="wrap">
+        <div class="secao-cab">
+          <h2>O prato que mais vende pode ser o que menos deixa no caixa</h2>
+          <p class="muted">Multiplicar o custo por três parece seguro, até a conta incluir o que fica escondido entre a compra e a entrega.</p>
+        </div>
+        <div class="problema-grid">
+          <article class="achometro">
+            <p class="lado-rot">No achômetro</p>
+            <h3>“Custa uns R$ 10, vendo a R$ 30.”</h3>
+            <ul class="lista-x">
+              <li>Conta o peixe pelo preço do quilo inteiro, sem a limpeza</li>
+              <li>Cobra o mesmo no aplicativo e no salão</li>
+              <li>Esquece embalagem, sacola e talher</li>
+              <li>Descobre o aumento do fornecedor só no fim do mês</li>
+            </ul>
+          </article>
+          <article class="com-ficha">
+            <p class="lado-rot">Com ficha técnica</p>
+            <h3>Cada centavo tem lugar na conta</h3>
+            <ul class="lista-v">
+              <li>Perda e rendimento entram no custo de cada ingrediente</li>
+              <li>Preço e margem calculados por canal de venda</li>
+              <li>Embalagens contadas só onde são usadas</li>
+              <li>Compra registrada atualiza todas as fichas na hora</li>
+            </ul>
+          </article>
+        </div>
+        <div class="custos-ocultos" id="custosOcultos"></div>
+      </div>
+    </section>
+
+    <!-- DEMO -->
+    <section class="secao secao-clara" id="demo">
+      <div class="wrap">
+        <div class="secao-cab">
+          <h2>Mude um número e veja a margem mudar</h2>
+          <p>Esta ficha usa dados de exemplo. Edite quantidades, perdas, preços de compra e o preço de venda: o cálculo é o mesmo do app.</p>
+        </div>
+        <div class="demo" id="demoApp"></div>
+      </div>
+    </section>
+
+    <!-- RECURSOS -->
+    <section class="secao" id="recursos">
+      <div class="wrap">
+        <div class="secao-cab">
+          <h2>Tudo o que mexe na sua margem, num lugar só</h2>
+          <p class="muted">Os exemplos abaixo são calculados ao vivo com o cardápio de demonstração.</p>
+        </div>
+        <div class="recursos-grid" id="recursosGrid"></div>
+      </div>
+    </section>
+
+    <!-- COMO FUNCIONA -->
+    <section class="secao secao-passos" id="como-funciona">
+      <div class="wrap">
+        <div class="secao-cab">
+          <h2>Da nota do fornecedor ao preço do cardápio em quatro passos</h2>
+        </div>
+        <ol class="passos">
+          <li><span class="passo-n" aria-hidden="true">1</span><h3>Escolha sua cozinha</h3><p>Sushi, pizza, lanches, marmitas ou outro segmento. O app começa com insumos e pratos parecidos com os seus.</p></li>
+          <li><span class="passo-n" aria-hidden="true">2</span><h3>Registre o que compra</h3><p>Fornecedor, quantidade e valor da nota. O preço por quilo, litro ou unidade sai sozinho e fica no histórico.</p></li>
+          <li><span class="passo-n" aria-hidden="true">3</span><h3>Monte a ficha</h3><p>Ingredientes, quantidades, perdas, rendimento e embalagens. Custo, CMV e margem aparecem enquanto você digita.</p></li>
+          <li><span class="passo-n" aria-hidden="true">4</span><h3>Decida com números</h3><p>Escolha entre dois preços sugeridos, compare salão e delivery e acompanhe no painel o que saiu da meta.</p></li>
+        </ol>
+        <a class="btn btn-claro" href="app.html">Começar pelo meu segmento</a>
+      </div>
+    </section>
+
+    <!-- ESCALA 5x2 (app grátis) -->
+    <section class="secao secao-clara" id="escala">
+      <div class="wrap escala-in">
+        <div class="escala-txt">
+          <h2>Escala 5x2 da equipe, grátis</h2>
+          <p class="muted">Um app à parte, sem cadastro, para montar a escala de folgas do restaurante. Ele é do mesmo time da Gestão A&nbsp;&amp;&nbsp;B.</p>
+          <ul class="lista-v">
+            <li>Horário de saída calculado sozinho (8h24 de trabalho + 1h de intervalo)</li>
+            <li>Folgas distribuídas pelo movimento de cada dia, com quantas pessoas ficam na casa</li>
+            <li>Confere 44h semanais, intervalo e 11h de descanso entre turnos</li>
+            <li>Ficha mensal de cada pessoa para imprimir e assinar</li>
+          </ul>
+          <div class="hero-ctas"><a class="btn btn-primario" href="https://bielmartins2538.github.io/escala-5x2/" target="_blank" rel="noopener">Abrir o app de escala 5x2</a></div>
+          <p class="small muted">Abre numa aba nova. Os dados da escala ficam só no seu aparelho.</p>
+        </div>
+        <div class="esc-quadro" aria-hidden="true"><div class="esc-linha esc-cab"><span class="esc-nome">Equipe</span><span class="esc-dia">Seg</span><span class="esc-dia">Ter</span><span class="esc-dia">Qua</span><span class="esc-dia">Qui</span><span class="esc-dia">Sex</span><span class="esc-dia">Sáb</span><span class="esc-dia">Dom</span></div><div class="esc-linha"><span class="esc-nome">Sushiman</span><span class="esc-dia f">F</span><span class="esc-dia f">F</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span></div><div class="esc-linha"><span class="esc-nome">Garçonete</span><span class="esc-dia">T</span><span class="esc-dia f">F</span><span class="esc-dia f">F</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span></div><div class="esc-linha"><span class="esc-nome">Cozinheiro</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia f">F</span><span class="esc-dia f">F</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span></div><div class="esc-linha"><span class="esc-nome">Caixa</span><span class="esc-dia f">F</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia f">F</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span></div><div class="esc-linha"><span class="esc-nome">Pizzaiolo</span><span class="esc-dia f">F</span><span class="esc-dia">T</span><span class="esc-dia f">F</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span></div><div class="esc-linha esc-total"><span class="esc-nome">Na casa</span><span class="esc-dia">2</span><span class="esc-dia">3</span><span class="esc-dia">2</span><span class="esc-dia">3</span><span class="esc-dia">5</span><span class="esc-dia">5</span><span class="esc-dia">5</span></div></div>
+      </div>
+    </section>
+
+    <!-- PLANOS -->
+    <section class="secao" id="planos">
+      <div class="wrap">
+        <div class="secao-cab">
+          <h2>Planos e preços</h2>
+          <p class="muted">Comece grátis com os seus pratos. Quando precisar de fichas sem limite, compras e relatórios, escolha um plano. Seus dados continuam os mesmos.</p>
+          <p data-se-contato="whatsapp"><a class="btn btn-claro btn-sm" data-whats="Olá! Quero saber os valores dos planos da Gestão A &amp; B."><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.2Z"/></svg>Perguntar valores no WhatsApp</a></p>
+        </div>
+        <div class="planos-grid" id="planosGrid"></div>
+        <p class="planos-nota"><b>Fase de lançamento:</b> por enquanto, toda conta usa o sistema completo. A assinatura é combinada pelo WhatsApp e paga por Pix. Os limites do plano gratuito só passam a valer com aviso antes. Veja as regras de pagamento nos <a href="termos.html#planos">termos de uso</a>.</p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="secao secao-clara" id="duvidas">
+      <div class="wrap estreito">
+        <div class="secao-cab"><h2>Perguntas frequentes</h2></div>
+        <div class="faq">
+          <details><summary>O que é CMV?</summary><p>É o Custo da Mercadoria Vendida: quanto do preço de venda vai para os ingredientes e as embalagens. No app ele aparece em porcentagem, e o custo em reais fica ao lado.</p></details>
+          <details><summary>Qual a diferença entre CMV e margem?</summary><p>O CMV olha só para a mercadoria. A margem mostra o que sobra depois de também tirar impostos, taxas do canal, frete que você absorve e a parte das despesas fixas. As fórmulas ficam visíveis em cada tela.</p></details>
+          <details><summary>A tabela nutricional substitui um nutricionista?</summary><p>Não. Ela é gerada a partir da Tabela Brasileira de Composição de Alimentos (TACO) e mostra quais ingredientes não têm correspondência. O rótulo final deve ser revisado por um profissional habilitado.</p></details>
+          <details><summary>Onde ficam os meus dados?</summary><p>Sem conta, somente no seu navegador, neste aparelho; se você limpar os dados do navegador, as fichas são apagadas. Com conta grátis, elas também ficam salvas na nuvem (Supabase) e aparecem em qualquer aparelho.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTATO -->
+    <section class="secao" id="contato" data-se-contato="algum">
+      <div class="wrap estreito">
+        <div class="quem-faz quem-andre" id="quem-faz">
+          <img src="assets/img/andre-gestao-ab.webp" width="963" height="1280" loading="lazy" alt="André Cardoso, com a dólmã da Gestão A&amp;B">
+          <div>
+            <h2>Quem faz</h2>
+            <p><b>André Cardoso</b> faz a consultoria da Gestão A&amp;B: gestão operacional, engenharia de cardápios, treinamento de equipes, precificação e controle de custos. O Fichas e CMV faz parte das Soluções A&amp;B. <a href="index.html#quem-faz">Conhecer o André</a></p>
+          </div>
+        </div>
+        <div class="secao-cab"><h2>Fale com a gente</h2>
+          <p class="muted">Tire dúvidas, peça uma demonstração com os pratos do seu cardápio ou conte o que falta para o seu negócio.</p></div>
+        <div class="contato-cards">
+          <div class="card contato-card" data-se-contato="whatsapp">
+            <span class="contato-ic contato-ic-whats"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.2Z"/></svg></span>
+            <div><h3>WhatsApp</h3><p class="small muted"><span data-contato="fone"></span> · resposta em horário comercial</p></div>
+            <a class="btn btn-ouro" data-whats>Chamar no WhatsApp</a>
+          </div>
+          <div class="card contato-card" data-se-contato="email">
+            <span class="contato-ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 7 8.5-7"/></svg></span>
+            <div><h3>E-mail</h3><p class="small muted"><a data-contato="email"></a></p></div>
+            <a class="btn btn-claro" data-contato-mail>Enviar e-mail</a>
+          </div>
+        </div>
+        <p class="small muted contato-aviso">Ao chamar no WhatsApp, a conversa acontece no aplicativo do WhatsApp. Veja a <a href="privacidade.html">política de privacidade</a>.</p>
+      </div>
+    </section>
+
+    <!-- CTA FINAL -->
+    <section class="cta-final">
+      <div class="wrap cta-in">
+        <h2>Comece pelo prato que você mais vende.</h2>
+        <p>Em poucos minutos você sabe quanto ele custa, quanto cobrar e quanto sobra.</p>
+        <div class="hero-ctas centro">
+          <a class="btn btn-ouro" href="app.html">Testar o app</a>
+          <button class="btn btn-claro" data-abrir-conta>Criar conta</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="wrap rodape-in">
+      <a class="logo logo-claro" href="index.html"><img class="logo-img" src="assets/img/logo-160.png" alt="" width="48" height="48">Gestão <b>A&nbsp;&amp;&nbsp;B</b></a>
+      <div class="rodape-txt">
+        <p class="small">Protótipo de demonstração. Valores, fornecedores e pratos exibidos são fictícios. Dados nutricionais: TACO 4ª ed. (NEPA/UNICAMP). Fotos dos pratos são ilustrativas.</p>
+        <nav class="rodape-links small" aria-label="Informações legais"><a href="termos.html">Termos de uso</a><a href="privacidade.html">Privacidade</a><a href="creditos.html">Créditos das fotos</a><a href="#contato" data-se-contato="algum">Contato</a><a href="https://bielmartins2538.github.io/escala-5x2/" target="_blank" rel="noopener">Escala 5x2 (grátis)</a></nav>
+      </div>
+    </div>
+  </footer>
+
+  <dialog class="dialogo" id="dlgConta" aria-labelledby="dlgContaTit">
+    <form method="dialog">
+      <h2 id="dlgContaTit">Criar conta</h2>
+      <p>O cadastro de contas ainda não está disponível nesta versão de demonstração, e nenhuma conta é criada por aqui.</p>
+      <p class="muted small">Você já pode testar o app completo com dados de exemplo. Tudo o que fizer fica salvo apenas neste navegador.</p>
+      <p class="small" data-se-contato="whatsapp">Quer ser avisado quando as contas abrirem? <a data-whats="Olá! Quero ser avisado quando as contas da Gestão A &amp; B abrirem.">Fale com a gente no WhatsApp</a>.</p>
+      <div class="dialogo-acoes">
+        <button class="btn btn-claro" value="fechar">Fechar</button>
+        <a class="btn btn-primario" href="app.html">Testar o app</a>
+      </div>
+    </form>
+  </dialog>
+  <a class="whats-flutuante" data-whats aria-label="Falar no WhatsApp" hidden><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.2Z"/></svg></a>
+  <script src="assets/js/contato.js?v=90"></script>
+  <script src="assets/js/taco.js?v=78"></script>
+  <script src="assets/js/calc.js?v=78"></script>
+  <script src="assets/js/demo.js?v=78"></script>
+  <script src="assets/js/store.js?v=78"></script>
+  <script src="assets/js/pratos.js?v=78"></script>
+  <script src="assets/js/nuvem-config.js?v=78"></script>
+  <script src="assets/js/icones.js?v=78"></script>
+  <script src="assets/js/site.js?v=78"></script>
+</body>
+</html>

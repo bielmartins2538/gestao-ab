@@ -6,10 +6,10 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <script src="assets/js/quadro.js?v=78"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gestão A &amp; B · Saiba quanto sobra em cada prato</title>
+  <title>Gestão A &amp; B · Consultoria em alimentos e bebidas</title>
   <link rel="icon" type="image/png" href="assets/img/logo-64.png">
   <link rel="apple-touch-icon" href="assets/img/logo-160.png">
-  <meta name="description" content="Ficha técnica, CMV e margem de cada prato do seu restaurante, bar ou delivery. Salão e delivery separados, combos, compras e ponto de equilíbrio.">
+  <meta name="description" content="Consultoria presencial para restaurante, bar e delivery: custo dos pratos, preço, compras e equipe. Com as Soluções A&amp;B: Fichas e CMV e Escala 5x2.">
   <meta name="theme-color" content="#03264C">
   <meta name="robots" content="noindex">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,187 +17,293 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,600..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/base.css?v=78">
   <link rel="stylesheet" href="assets/css/site.css?v=78">
+  <link rel="stylesheet" href="assets/css/inicio.css?v=92">
+  <script src="assets/js/links-antigos.js?v=79"></script>
 </head>
-<body>
+<body class="inicio">
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
   <header class="topo" id="topo">
     <div class="wrap topo-in">
-      <a class="logo" href="#topo" aria-label="Gestão A &amp; B, início"><img class="logo-img" src="assets/img/logo-160.png" alt="" width="48" height="48">Gestão <b>A&nbsp;&amp;&nbsp;B</b></a>
-      <nav class="nav" id="nav" aria-label="Seções do site">
-        <a href="#problema">O problema</a>
-        <a href="#demo">Demonstração</a>
-        <a href="#recursos">Recursos</a>
-        <a href="#como-funciona">Como funciona</a>
-        <a href="#planos">Planos</a>
-        <a href="#contato" data-se-contato="algum">Contato</a>
-        <span class="nav-ctas">
-          <a class="btn btn-fantasma btn-sm" href="conta.html#entrar" data-se-nuvem hidden>Entrar</a>
-          <button class="btn btn-claro btn-sm" data-abrir-conta>Criar conta</button>
-          <a class="btn btn-primario btn-sm" href="app.html">Testar o app</a>
-        </span>
+      <button class="btn btn-claro ini-barras" id="menuBtn" type="button" aria-haspopup="dialog" aria-controls="menu" aria-label="Abrir menu"><svg class="icone" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
+      <a class="logo" href="#top" aria-label="Gestão A &amp; B, página inicial"><img class="logo-img" src="assets/img/logo-160.png" alt="" width="56" height="56">Gestão <b>A&nbsp;&amp;&nbsp;B</b></a>
+      <nav class="ini-nav" aria-label="Página inicial">
+        <a class="ini-casa" href="#top" aria-current="page"><svg class="icone" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></a>
+        <a href="#consultoria">A consultoria</a>
+        <a href="#quem-faz">Quem faz</a>
+        <a href="#solucoes">Soluções A&amp;B</a>
+        <a href="#contato">Contato</a>
+        <a class="btn btn-claro btn-sm ini-entrar" href="conta.html#entrar" data-entrar>Entrar</a>
+        <a class="btn btn-primario btn-sm" data-whats="Olá! Vi o site da Gestão A &amp; B e quero conversar sobre a consultoria no meu restaurante.">Falar com a gente</a>
       </nav>
-      <button class="btn btn-claro btn-icone menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="Abrir menu"><svg class="icone" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     </div>
   </header>
 
+  <dialog class="ini-menu" id="menu" aria-label="Menu do site">
+    <div class="ini-menu-topo"><b>Menu</b><button class="btn btn-claro btn-icone" type="button" id="menuFechar" aria-label="Fechar menu"><svg class="icone" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <nav aria-label="Menu completo">
+      <a href="#top" aria-current="page"><svg class="icone" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Início</a>
+      <a href="#consultoria"><svg class="icone" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>A consultoria</a>
+      <a href="#como-funciona"><svg class="icone" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Como funciona</a>
+      <a href="#quem-faz"><svg class="icone" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 14a4.5 4.5 0 1 1 1.5-8.7 4 4 0 0 1 7 0A4.5 4.5 0 1 1 17 14v6H7zM7 17h10"/></svg>Quem faz</a>
+      <a href="#duvidas"><svg class="icone" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 16.5h.01"/></svg>Dúvidas</a>
+      <a href="#contato"><svg class="icone" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>Contato</a>
+      <a href="conta.html#entrar" data-entrar><svg class="icone" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Entrar</a>
+      <p>Soluções A&amp;B</p>
+      <a href="fichas.html"><svg class="icone" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg>Fichas e CMV</a>
+      <a href="https://bielmartins2538.github.io/escala-5x2/" target="_blank" rel="noopener"><svg class="icone" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>Escala 5x2<span class="sr-only"> (abre em outra aba)</span></a>
+    </nav>
+    <a class="btn btn-ouro" data-whats="Olá! Vi o site da Gestão A &amp; B e quero conversar sobre a consultoria no meu restaurante.">Chamar no WhatsApp</a>
+  </dialog>
+
+  <dialog class="ini-login" id="login" aria-labelledby="loginTit">
+    <button class="btn btn-claro btn-icone ini-login-x" type="button" id="loginFechar" aria-label="Fechar"><svg class="icone" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <img src="assets/img/logo-160.png" width="84" height="84" alt="">
+    <h2 id="loginTit">Entrar</h2>
+    <form id="loginForm" novalidate>
+      <div class="campo"><label for="lEmail">E-mail</label><input class="input" type="email" id="lEmail" autocomplete="email" inputmode="email" required></div>
+      <div class="campo"><label for="lSenha">Senha</label><div class="ini-senha"><input class="input" type="password" id="lSenha" autocomplete="current-password" required><button type="button" class="btn btn-fantasma btn-sm" id="lVer" aria-label="Mostrar senha">Mostrar</button></div></div>
+      <p class="ini-login-msg" id="lMsg" role="alert"></p>
+      <button class="btn btn-ouro" type="submit">Entrar</button>
+      <p class="small"><a href="conta.html#esqueci">Esqueci a senha</a><a href="conta.html#criar">Criar conta grátis</a></p>
+    </form>
+    <div id="loginDentro" hidden>
+      <p>Você já entrou como <b id="lQuem"></b>.</p>
+      <a class="btn btn-ouro" href="app.html">Abrir o app</a>
+      <p class="small"><a href="conta.html">Sair ou usar outra conta</a></p>
+    </div>
+  </dialog>
+
   <main id="conteudo">
-    <!-- HERO -->
-    <section class="hero">
-      <div class="wrap hero-in">
-        <div class="hero-txt">
-          <h1>Quanto sobra, de verdade, em cada prato?</h1>
-          <p class="lead">Para restaurante, bar e delivery. A Gestão A&nbsp;&amp;&nbsp;B junta receita, compra e taxa e mostra o custo da ficha, o CMV, a margem e o preço que protege o seu resultado.</p>
+    <section class="hero ini-hero">
+      <div class="ini-fundo" id="fundo" aria-hidden="true">
+        <img class="ativa" src="assets/img/pratos/p/uramaki.webp" alt="">
+        <img data-src="assets/img/pratos/p/burger.webp" alt="">
+        <img data-src="assets/img/pratos/p/pizza-calabresa.webp" alt="">
+        <img data-src="assets/img/pratos/p/prato-bife.webp" alt="">
+        <img data-src="assets/img/pratos/p/marmita-frango.webp" alt="">
+      </div>
+      <div class="wrap ini-hero-in">
+        <div>
+          <h1 aria-label="Seu restaurante cheio também precisa dar lucro."><span id="hCasa">Seu restaurante</span> <span id="hCheio">cheio também</span> <span>precisa dar <u>lucro.</u></span></h1>
+          <p class="lead">A Gestão A&nbsp;&amp;&nbsp;B é uma consultoria presencial em alimentos e bebidas. A gente trabalha com você, dentro da sua casa, no custo dos pratos, no preço, nas compras e na equipe.</p>
           <div class="hero-ctas">
-            <a class="btn btn-ouro" href="app.html">Testar com dados de exemplo</a>
-            <a class="btn btn-contorno" href="#demo">Calcular um prato agora</a>
+            <a class="btn btn-ouro" data-whats="Olá! Vi o site da Gestão A &amp; B e quero conversar sobre a consultoria no meu restaurante.">Conversar sobre o meu restaurante</a>
+            <a class="btn btn-contorno" href="#solucoes">Ver as Soluções A&amp;B</a>
           </div>
-          <ul class="hero-pontos">
-            <li>Salão e delivery em contas separadas</li>
-            <li>Fórmulas sempre à vista</li>
-            <li>Funciona no celular e no computador</li>
-          </ul>
         </div>
-        <div class="vitrine" id="vitrine">
-          <div class="mesa-lado">
-          <div class="mesa" id="mesa" role="group" aria-roledescription="mesa giratória" aria-label="Mesa giratória com pratos. Clique nas setas, em um prato ou arraste para girar a mesa."></div>
-          <div class="vitrine-ctrl">
-            <button class="seta" type="button" id="vitAnt" aria-label="Prato anterior">‹</button>
-            <span class="contador num" id="vitCont" aria-live="polite">1 de 8</span>
-            <button class="seta" type="button" id="vitProx" aria-label="Próximo prato">›</button>
+        <div class="ini-palco" id="palco" role="group" aria-label="Fotos por tipo de cozinha">
+          <div class="ini-fotos">
+            <img class="ativa" src="assets/img/pratos/uramaki.webp" width="720" height="720" alt="Uramaki de salmão em tábua de madeira">
+            <img data-src="assets/img/pratos/burger.webp" width="720" height="720" alt="Hambúrguer duplo com queijo">
+            <img data-src="assets/img/pratos/pizza-calabresa.webp" width="720" height="720" alt="Pizza de calabresa com azeitona">
+            <img data-src="assets/img/pratos/prato-bife.webp" width="720" height="720" alt="Bife acebolado com fritas e vagem">
+            <img data-src="assets/img/pratos/marmita-frango.webp" width="720" height="720" alt="Marmita de arroz com frango">
           </div>
+          <img class="ini-brasao" src="assets/img/logo-512.png" width="512" height="512" alt="Brasão da Gestão A&amp;B, Consultoria, Alimentos e Bebidas">
+          <div class="ini-cozinhas" hidden>
+            <button type="button" aria-pressed="true" data-casa="Seu restaurante" data-cheio="cheio também">Sushi</button>
+            <button type="button" aria-pressed="false" data-casa="Sua hamburgueria" data-cheio="cheia também">Hambúrguer</button>
+            <button type="button" aria-pressed="false" data-casa="Sua pizzaria" data-cheio="cheia também">Pizza</button>
+            <button type="button" aria-pressed="false" data-casa="Seu restaurante" data-cheio="cheio também">Prato feito</button>
+            <button type="button" aria-pressed="false" data-casa="Seu delivery" data-cheio="cheio também">Marmita</button>
+            <button type="button" class="ini-pausa" id="palcoPausa">Pausar</button>
           </div>
-          <div class="comanda"><div class="comanda-papel" id="vitInfo" aria-live="polite"></div></div>
         </div>
       </div>
     </section>
 
-    <!-- PROBLEMA -->
-    <section class="secao" id="problema">
+    <div class="ini-faixa" aria-hidden="true">
+      <div id="faixa">
+        <img src="assets/img/pratos/p/temaki.webp" width="360" height="360" loading="lazy" alt="">
+        <img src="assets/img/pratos/p/pizza-margherita.webp" width="360" height="360" loading="lazy" alt="">
+        <img src="assets/img/pratos/p/burger-bacon.webp" width="360" height="360" loading="lazy" alt="">
+        <img src="assets/img/pratos/p/sashimi.webp" width="360" height="360" loading="lazy" alt="">
+        <img src="assets/img/pratos/p/pizza-frango.webp" width="360" height="360" loading="lazy" alt="">
+        <img src="assets/img/pratos/p/prato-bife.webp" width="360" height="360" loading="lazy" alt="">
+        <img src="assets/img/pratos/p/niguiri.webp" width="360" height="360" loading="lazy" alt="">
+        <img src="assets/img/pratos/p/pizza-mussarela.webp" width="360" height="360" loading="lazy" alt="">
+        <img src="assets/img/pratos/p/marmita-fit.webp" width="360" height="360" loading="lazy" alt="">
+        <img src="assets/img/pratos/p/burger-salada.webp" width="360" height="360" loading="lazy" alt="">
+        <img src="assets/img/pratos/p/hossomaki.webp" width="360" height="360" loading="lazy" alt="">
+        <img src="assets/img/pratos/p/fritas.webp" width="360" height="360" loading="lazy" alt="">
+      </div>
+    </div>
+
+    <section class="secao" id="consultoria">
       <div class="wrap">
-        <div class="secao-cab">
-          <h2>O prato que mais vende pode ser o que menos deixa no caixa</h2>
-          <p class="muted">Multiplicar o custo por três parece seguro, até a conta incluir o que fica escondido entre a compra e a entrega.</p>
+        <div class="ini-abre">
+          <div class="secao-cab">
+            <h2>A consultoria entra na cozinha, nas compras e na equipe</h2>
+            <p>O André vai até a sua casa, olha como ela funciona no dia a dia e trabalha com você no que precisa mudar.</p>
+          </div>
+          <div class="ini-casas">
+            <figure><img src="assets/img/pratos/p/prato-executivo.webp" width="360" height="360" loading="lazy" alt="Prato executivo"><figcaption>Restaurante</figcaption></figure>
+            <figure><img src="assets/img/pratos/p/mandioca.webp" width="360" height="360" loading="lazy" alt="Porção de mandioca frita"><figcaption>Bar</figcaption></figure>
+            <figure><img src="assets/img/pratos/p/marmita-bife.webp" width="360" height="360" loading="lazy" alt="Marmita de carne com arroz"><figcaption>Delivery</figcaption></figure>
+          </div>
         </div>
-        <div class="problema-grid">
-          <article class="achometro">
-            <p class="lado-rot">No achômetro</p>
-            <h3>“Custa uns R$ 10, vendo a R$ 30.”</h3>
-            <ul class="lista-x">
-              <li>Conta o peixe pelo preço do quilo inteiro, sem a limpeza</li>
-              <li>Cobra o mesmo no aplicativo e no salão</li>
-              <li>Esquece embalagem, sacola e talher</li>
-              <li>Descobre o aumento do fornecedor só no fim do mês</li>
-            </ul>
-          </article>
-          <article class="com-ficha">
-            <p class="lado-rot">Com ficha técnica</p>
-            <h3>Cada centavo tem lugar na conta</h3>
-            <ul class="lista-v">
-              <li>Perda e rendimento entram no custo de cada ingrediente</li>
-              <li>Preço e margem calculados por canal de venda</li>
-              <li>Embalagens contadas só onde são usadas</li>
-              <li>Compra registrada atualiza todas as fichas na hora</li>
-            </ul>
-          </article>
+
+        <div class="ini-abas" role="tablist" aria-label="Áreas da consultoria" hidden>
+          <button type="button" role="tab" id="aba-operacao" aria-controls="area-operacao" aria-selected="true">Operação</button>
+          <button type="button" role="tab" id="aba-cardapio" aria-controls="area-cardapio" aria-selected="false" tabindex="-1">Cardápio</button>
+          <button type="button" role="tab" id="aba-custos" aria-controls="area-custos" aria-selected="false" tabindex="-1">Custos e preços</button>
+          <button type="button" role="tab" id="aba-compras" aria-controls="area-compras" aria-selected="false" tabindex="-1">Compras</button>
+          <button type="button" role="tab" id="aba-equipe" aria-controls="area-equipe" aria-selected="false" tabindex="-1">Equipe</button>
+          <button type="button" role="tab" id="aba-eventos" aria-controls="area-eventos" aria-selected="false" tabindex="-1">Eventos</button>
         </div>
-        <div class="custos-ocultos" id="custosOcultos"></div>
+        <article class="ini-area" id="area-operacao" role="tabpanel" aria-labelledby="aba-operacao">
+          <img src="assets/img/pratos/prato-bife.webp" width="720" height="720" loading="lazy" alt="Bife acebolado com fritas e vagem">
+          <div><h3>A casa funciona bem quando você não está?</h3><p>Da mercadoria que chega ao prato que sai, cada etapa precisa de um jeito combinado de fazer.</p>
+            <ul><li>Rotina de abertura e fechamento</li><li>Fluxo entre cozinha, salão e delivery</li><li>Padrão de preparo e de montagem</li><li>Responsável por cada etapa</li></ul></div>
+        </article>
+        <article class="ini-area" id="area-cardapio" role="tabpanel" aria-labelledby="aba-cardapio">
+          <img src="assets/img/pratos/pizza-margherita.webp" width="720" height="720" loading="lazy" alt="Pizza margherita">
+          <div><h3>Quais pratos seguram o seu lucro?</h3><p>A engenharia de cardápio cruza o que mais vende com o que mais deixa dinheiro.</p>
+            <ul><li>Pratos que vendem muito e deixam pouco</li><li>Pratos que ocupam a cozinha e quase não saem</li><li>Ordem e destaque de cada item</li><li>Desenvolvimento de pratos novos</li></ul></div>
+        </article>
+        <article class="ini-area" id="area-custos" role="tabpanel" aria-labelledby="aba-custos">
+          <img src="assets/img/pratos/uramaki.webp" width="720" height="720" loading="lazy" alt="Uramaki de salmão">
+          <div><h3>Quanto custa fazer cada prato?</h3><p>Receita, perda na limpeza, rendimento e embalagem entram na conta, prato por prato.</p>
+            <ul><li>Ficha técnica de cada prato</li><li>CMV e margem</li><li>Preço do salão e preço do delivery</li><li>Taxas, impostos e despesas fixas</li></ul></div>
+        </article>
+        <article class="ini-area" id="area-compras" role="tabpanel" aria-labelledby="aba-compras">
+          <img src="assets/img/pratos/sashimi.webp" width="720" height="720" loading="lazy" alt="Sashimi de salmão">
+          <div><h3>Você está comprando bem?</h3><p>Um aumento pequeno na nota passa despercebido quando ninguém compara.</p>
+            <ul><li>Comparação entre fornecedores</li><li>Quantidade certa para o movimento</li><li>Aumento percebido já na nota</li><li>Conferência no recebimento</li></ul></div>
+        </article>
+        <article class="ini-area" id="area-equipe" role="tabpanel" aria-labelledby="aba-equipe">
+          <img src="assets/img/pratos/burger-salada.webp" width="720" height="720" loading="lazy" alt="Hambúrguer com salada">
+          <div><h3>Tem gente certa no dia certo?</h3><p>Equipe treinada e com função clara mantém o padrão até no dia de casa cheia.</p>
+            <ul><li>Contratação</li><li>Treinamento e capacitação</li><li>Folgas e horários pelo movimento</li><li>Função clara para cada pessoa</li></ul></div>
+        </article>
+        <article class="ini-area" id="area-eventos" role="tabpanel" aria-labelledby="aba-eventos">
+          <img src="assets/img/pratos/hossomaki.webp" width="720" height="720" loading="lazy" alt="Hossomaki variado">
+          <div><h3>Quanto cobrar por um evento?</h3><p>O evento precisa fechar a conta antes de começar: cardápio, equipe e custo por pessoa.</p>
+            <ul><li>Cardápio do evento</li><li>Orçamento e custo por pessoa</li><li>Equipe e horários do dia</li><li>Coordenação durante o serviço</li></ul></div>
+        </article>
       </div>
     </section>
 
-    <!-- DEMO -->
-    <section class="secao secao-clara" id="demo">
-      <div class="wrap">
-        <div class="secao-cab">
-          <h2>Mude um número e veja a margem mudar</h2>
-          <p>Esta ficha usa dados de exemplo. Edite quantidades, perdas, preços de compra e o preço de venda: o cálculo é o mesmo do app.</p>
+    <section class="secao secao-clara" id="sinais">
+      <div class="wrap ini-sinais">
+        <div>
+          <div class="secao-cab"><h2>O que acontece na sua casa?</h2><p>Marque e veja por onde a consultoria pode começar.</p></div>
+          <div class="ini-lista" role="group" aria-label="O que acontece na sua casa">
+            <label><input type="checkbox" value="A casa enche, mas sobra pouco no fim do mês" data-area="custos"><span>A casa enche, mas sobra pouco no fim do mês</span></label>
+            <label><input type="checkbox" value="Não sei quanto custa fazer cada prato" data-area="custos"><span>Não sei quanto custa fazer cada prato</span></label>
+            <label><input type="checkbox" value="Cobro no delivery o mesmo preço do salão" data-area="custos"><span>Cobro no delivery o mesmo preço do salão</span></label>
+            <label><input type="checkbox" value="Tem prato no cardápio que quase não sai" data-area="cardapio"><span>Tem prato no cardápio que quase não sai</span></label>
+            <label><input type="checkbox" value="Compro sem comparar fornecedores" data-area="compras"><span>Compro sem comparar fornecedores</span></label>
+            <label><input type="checkbox" value="Vai muita comida para o lixo" data-area="operacao"><span>Vai muita comida para o lixo</span></label>
+            <label><input type="checkbox" value="Cada cozinheiro faz o prato de um jeito" data-area="equipe"><span>Cada cozinheiro faz o prato de um jeito</span></label>
+            <label><input type="checkbox" value="Falta gente em um dia e sobra no outro" data-area="equipe"><span>Falta gente em um dia e sobra no outro</span></label>
+            <label><input type="checkbox" value="A casa só anda quando eu estou lá" data-area="operacao"><span>A casa só anda quando eu estou lá</span></label>
+          </div>
         </div>
-        <div class="demo" id="demoApp"></div>
+        <aside class="ini-resultado">
+          <p class="ini-conta-n" aria-live="polite"><b id="sN">0</b> <span id="sTxt">marcados</span></p>
+          <div id="sAreas" hidden><p>Por onde começar:</p><div id="sLista"></div></div>
+          <p id="sDica">A sua lista vai pronta para o André no WhatsApp. Nada é enviado antes de você tocar no botão.</p>
+          <a class="btn btn-ouro" id="sEnviar" data-whats="Olá, André! Vi o site da Gestão A &amp; B e quero conversar sobre a consultoria.">Falar com o André</a>
+        </aside>
       </div>
     </section>
 
-    <!-- RECURSOS -->
-    <section class="secao" id="recursos">
+    <section class="secao" id="como-funciona">
       <div class="wrap">
-        <div class="secao-cab">
-          <h2>Tudo o que mexe na sua margem, num lugar só</h2>
-          <p class="muted">Os exemplos abaixo são calculados ao vivo com o cardápio de demonstração.</p>
-        </div>
-        <div class="recursos-grid" id="recursosGrid"></div>
-      </div>
-    </section>
-
-    <!-- COMO FUNCIONA -->
-    <section class="secao secao-passos" id="como-funciona">
-      <div class="wrap">
-        <div class="secao-cab">
-          <h2>Da nota do fornecedor ao preço do cardápio em quatro passos</h2>
-        </div>
-        <ol class="passos">
-          <li><span class="passo-n" aria-hidden="true">1</span><h3>Escolha sua cozinha</h3><p>Sushi, pizza, lanches, marmitas ou outro segmento. O app começa com insumos e pratos parecidos com os seus.</p></li>
-          <li><span class="passo-n" aria-hidden="true">2</span><h3>Registre o que compra</h3><p>Fornecedor, quantidade e valor da nota. O preço por quilo, litro ou unidade sai sozinho e fica no histórico.</p></li>
-          <li><span class="passo-n" aria-hidden="true">3</span><h3>Monte a ficha</h3><p>Ingredientes, quantidades, perdas, rendimento e embalagens. Custo, CMV e margem aparecem enquanto você digita.</p></li>
-          <li><span class="passo-n" aria-hidden="true">4</span><h3>Decida com números</h3><p>Escolha entre dois preços sugeridos, compare salão e delivery e acompanhe no painel o que saiu da meta.</p></li>
+        <div class="secao-cab"><h2>Como funciona</h2></div>
+        <ol class="ini-passos" id="passos">
+          <li><h3>Conversa</h3><p>Você conta o tipo de cozinha, a cidade e o que mais preocupa hoje.</p></li>
+          <li><h3>Visita</h3><p>O André vai até a sua casa e olha de perto a cozinha, as compras, o cardápio e a equipe.</p></li>
+          <li><h3>Plano</h3><p>Vocês definem juntos o que mudar primeiro e quem cuida de cada parte.</p></li>
+          <li><h3>Mudança na rotina</h3><p>O que foi combinado entra no dia a dia, com a equipe treinada.</p></li>
         </ol>
-        <a class="btn btn-claro" href="app.html">Começar pelo meu segmento</a>
-      </div>
-    </section>
-
-    <!-- ESCALA 5x2 (app grátis) -->
-    <section class="secao secao-clara" id="escala">
-      <div class="wrap escala-in">
-        <div class="escala-txt">
-          <h2>Escala 5x2 da equipe, grátis</h2>
-          <p class="muted">Um app à parte, sem cadastro, para montar a escala de folgas do restaurante. Ele é do mesmo time da Gestão A&nbsp;&amp;&nbsp;B.</p>
-          <ul class="lista-v">
-            <li>Horário de saída calculado sozinho (8h24 de trabalho + 1h de intervalo)</li>
-            <li>Folgas distribuídas pelo movimento de cada dia, com quantas pessoas ficam na casa</li>
-            <li>Confere 44h semanais, intervalo e 11h de descanso entre turnos</li>
-            <li>Ficha mensal de cada pessoa para imprimir e assinar</li>
-          </ul>
-          <div class="hero-ctas"><a class="btn btn-primario" href="https://bielmartins2538.github.io/escala-5x2/" target="_blank" rel="noopener">Abrir o app de escala 5x2</a></div>
-          <p class="small muted">Abre numa aba nova. Os dados da escala ficam só no seu aparelho.</p>
+        <div class="ini-maos">
+          <h3>Ajuda ter em mãos na primeira conversa</h3>
+          <ul><li>Cardápio atual com os preços</li><li>Últimas notas de compra</li><li>Faturamento do mês</li><li>Quantas pessoas trabalham na casa</li></ul>
         </div>
-        <div class="esc-quadro" aria-hidden="true"><div class="esc-linha esc-cab"><span class="esc-nome">Equipe</span><span class="esc-dia">Seg</span><span class="esc-dia">Ter</span><span class="esc-dia">Qua</span><span class="esc-dia">Qui</span><span class="esc-dia">Sex</span><span class="esc-dia">Sáb</span><span class="esc-dia">Dom</span></div><div class="esc-linha"><span class="esc-nome">Sushiman</span><span class="esc-dia f">F</span><span class="esc-dia f">F</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span></div><div class="esc-linha"><span class="esc-nome">Garçonete</span><span class="esc-dia">T</span><span class="esc-dia f">F</span><span class="esc-dia f">F</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span></div><div class="esc-linha"><span class="esc-nome">Cozinheiro</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia f">F</span><span class="esc-dia f">F</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span></div><div class="esc-linha"><span class="esc-nome">Caixa</span><span class="esc-dia f">F</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia f">F</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span></div><div class="esc-linha"><span class="esc-nome">Pizzaiolo</span><span class="esc-dia f">F</span><span class="esc-dia">T</span><span class="esc-dia f">F</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span></div><div class="esc-linha esc-total"><span class="esc-nome">Na casa</span><span class="esc-dia">2</span><span class="esc-dia">3</span><span class="esc-dia">2</span><span class="esc-dia">3</span><span class="esc-dia">5</span><span class="esc-dia">5</span><span class="esc-dia">5</span></div></div>
       </div>
     </section>
 
-    <!-- PLANOS -->
-    <section class="secao" id="planos">
+    <section class="secao ini-quem" id="quem-faz">
+      <div class="wrap ini-quem-in">
+        <div class="ini-retrato"><img src="assets/img/andre-gestao-ab.webp" width="963" height="1280" loading="lazy" alt="André Cardoso, de braços cruzados, com a dólmã da Gestão A&amp;B"></div>
+        <div class="ini-quem-txt">
+          <h2>Quem faz</h2>
+          <p class="ini-nome">André Cardoso</p>
+          <p class="ini-bio">André Luís Cardoso da Silva desenvolveu, ao longo da carreira, expertise na gestão completa de operações. Foi responsável por contratação e desenvolvimento de equipes, gestão de compras, formação de preços e coordenação de eventos.</p>
+          <h3>Principais competências</h3>
+          <ul class="ini-comp">
+            <li>Gestão operacional de restaurantes</li>
+            <li>Desenvolvimento e engenharia de cardápios</li>
+            <li>Treinamento e capacitação de equipes</li>
+            <li>Precificação e controle de custos</li>
+            <li>Planejamento e coordenação de eventos</li>
+          </ul>
+          <a class="btn btn-ouro" data-whats="Olá! Vi o site da Gestão A &amp; B e quero marcar uma conversa com o André sobre a consultoria.">Marcar uma conversa</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao secao-clara" id="solucoes">
       <div class="wrap">
         <div class="secao-cab">
-          <h2>Planos e preços</h2>
-          <p class="muted">Comece grátis com os seus pratos. Quando precisar de fichas sem limite, compras e relatórios, escolha um plano. Seus dados continuam os mesmos.</p>
-          <p data-se-contato="whatsapp"><a class="btn btn-claro btn-sm" data-whats="Olá! Quero saber os valores dos planos da Gestão A &amp; B."><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.2Z"/></svg>Perguntar valores no WhatsApp</a></p>
+          <h2>Soluções A&amp;B</h2>
+          <p>São as ferramentas on-line que acompanham o trabalho. Você também pode usar cada uma sozinha, sem contratar a consultoria.</p>
         </div>
-        <div class="planos-grid" id="planosGrid"></div>
-        <p class="planos-nota"><b>Fase de lançamento:</b> por enquanto, toda conta usa o sistema completo. A assinatura é combinada pelo WhatsApp e paga por Pix. Os limites do plano gratuito só passam a valer com aviso antes. Veja as regras de pagamento nos <a href="termos.html#planos">termos de uso</a>.</p>
+        <div class="ini-ext">
+          <article>
+            <div class="ini-vis">
+              <dl class="ini-conta num" id="conta" aria-label="Exemplo de conta de um prato">
+                <div class="tit"><dt><img src="assets/img/pratos/p/uramaki.webp" width="56" height="56" loading="lazy" alt="">Uramaki de salmão (8 un)</dt><dd id="cPreco">R$ 39,90</dd></div>
+                <div><dt>Ingredientes</dt><dd>− R$ 11,52</dd></div>
+                <div><dt>Impostos, taxa e despesas fixas</dt><dd id="cTaxas">− R$ 9,57</dd></div>
+                <div class="sobra"><dt id="cRot">Sobra</dt><dd id="cSobra">R$ 18,81</dd></div>
+              </dl>
+              <div class="ini-preco" hidden>
+                <label for="cFaixa">Mude o preço e veja quanto sobra</label>
+                <input type="range" id="cFaixa" min="9.9" max="59.9" step="1" value="39.9">
+              </div>
+              <p class="tiny muted">Exemplo com preços de demonstração, no salão.</p>
+            </div>
+            <h3>Fichas e CMV</h3>
+            <p>Custo, margem e preço de cada prato, no salão e no delivery. Também cuida de compras, cotações e despesas.</p>
+            <div class="ini-acoes"><a class="btn btn-primario" href="fichas.html">Conhecer as fichas</a><a class="btn btn-claro" href="app.html">Abrir o app</a></div>
+          </article>
+          <article>
+            <div class="ini-vis"><div class="esc-quadro" aria-hidden="true"><div class="esc-linha esc-cab"><span class="esc-nome">Equipe</span><span class="esc-dia">Seg</span><span class="esc-dia">Ter</span><span class="esc-dia">Qua</span><span class="esc-dia">Qui</span><span class="esc-dia">Sex</span><span class="esc-dia">Sáb</span><span class="esc-dia">Dom</span></div><div class="esc-linha"><span class="esc-nome">Sushiman</span><span class="esc-dia f">F</span><span class="esc-dia f">F</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span></div><div class="esc-linha"><span class="esc-nome">Garçonete</span><span class="esc-dia">T</span><span class="esc-dia f">F</span><span class="esc-dia f">F</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span></div><div class="esc-linha"><span class="esc-nome">Cozinheiro</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia f">F</span><span class="esc-dia f">F</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span></div><div class="esc-linha"><span class="esc-nome">Caixa</span><span class="esc-dia f">F</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia f">F</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span></div><div class="esc-linha"><span class="esc-nome">Pizzaiolo</span><span class="esc-dia f">F</span><span class="esc-dia">T</span><span class="esc-dia f">F</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span><span class="esc-dia">T</span></div><div class="esc-linha esc-total"><span class="esc-nome">Na casa</span><span class="esc-dia">2</span><span class="esc-dia">3</span><span class="esc-dia">2</span><span class="esc-dia">3</span><span class="esc-dia">5</span><span class="esc-dia">5</span><span class="esc-dia">5</span></div></div></div>
+            <h3>Escala 5x2</h3>
+            <p>Folgas e horários da equipe, com quantas pessoas ficam na casa em cada dia. Grátis e sem cadastro.</p>
+            <div class="ini-acoes"><a class="btn btn-primario" href="https://bielmartins2538.github.io/escala-5x2/" target="_blank" rel="noopener">Abrir a escala<span class="sr-only"> (abre em outra aba)</span></a></div>
+          </article>
+        </div>
       </div>
     </section>
 
-    <!-- FAQ -->
-    <section class="secao secao-clara" id="duvidas">
-      <div class="wrap estreito">
-        <div class="secao-cab"><h2>Perguntas frequentes</h2></div>
-        <div class="faq">
-          <details><summary>O que é CMV?</summary><p>É o Custo da Mercadoria Vendida: quanto do preço de venda vai para os ingredientes e as embalagens. No app ele aparece em porcentagem, e o custo em reais fica ao lado.</p></details>
-          <details><summary>Qual a diferença entre CMV e margem?</summary><p>O CMV olha só para a mercadoria. A margem mostra o que sobra depois de também tirar impostos, taxas do canal, frete que você absorve e a parte das despesas fixas. As fórmulas ficam visíveis em cada tela.</p></details>
-          <details><summary>A tabela nutricional substitui um nutricionista?</summary><p>Não. Ela é gerada a partir da Tabela Brasileira de Composição de Alimentos (TACO) e mostra quais ingredientes não têm correspondência. O rótulo final deve ser revisado por um profissional habilitado.</p></details>
-          <details><summary>Onde ficam os meus dados?</summary><p>Sem conta, somente no seu navegador, neste aparelho; se você limpar os dados do navegador, as fichas são apagadas. Com conta grátis, elas também ficam salvas na nuvem (Supabase) e aparecem em qualquer aparelho.</p></details>
+    <section class="secao" id="duvidas">
+      <div class="wrap ini-duas">
+        <div class="secao-cab"><h2>Dúvidas sobre a consultoria</h2></div>
+        <div class="ini-faq">
+          <details><summary>A consultoria é presencial?</summary><p>Sim. O trabalho acontece dentro da sua casa, com você e a sua equipe.</p></details>
+          <details><summary>Serve para que tipo de negócio?</summary><p>Restaurante, bar e delivery, de qualquer tipo de cozinha.</p></details>
+          <details><summary>Quais cidades são atendidas?</summary><p>Mande a sua cidade no WhatsApp e o André confirma a visita.</p></details>
+          <details><summary>Quanto custa?</summary><p>Depende do tamanho da casa e do que precisa ser feito. O André passa o valor depois de entender o seu caso.</p></details>
+          <details><summary>Dá para tratar só um assunto?</summary><p>Dá para começar pelo que mais preocupa, como custo ou cardápio. Conte isso na primeira conversa.</p></details>
+          <details><summary>Preciso usar o Fichas e CMV ou a Escala 5x2?</summary><p>Não é obrigatório. As Soluções A&amp;B ajudam a manter os números e a escala em dia, e você também pode usar sem a consultoria.</p></details>
         </div>
       </div>
     </section>
 
-    <!-- CONTATO -->
-    <section class="secao" id="contato" data-se-contato="algum">
+    <section class="secao ini-contato" id="contato" data-se-contato="algum">
       <div class="wrap estreito">
-        <div class="secao-cab"><h2>Fale com a gente</h2>
-          <p class="muted">Tire dúvidas, peça uma demonstração com os pratos do seu cardápio ou conte o que falta para o seu negócio.</p></div>
+        <div class="secao-cab"><h2>Conte como está a sua casa</h2>
+          <p class="muted">Diga o tipo de cozinha, a cidade e o que mais preocupa você hoje.</p></div>
         <div class="contato-cards">
           <div class="card contato-card" data-se-contato="whatsapp">
             <span class="contato-ic contato-ic-whats"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.2Z"/></svg></span>
             <div><h3>WhatsApp</h3><p class="small muted"><span data-contato="fone"></span> · resposta em horário comercial</p></div>
-            <a class="btn btn-ouro" data-whats>Chamar no WhatsApp</a>
+            <a class="btn btn-ouro" data-whats="Olá! Vi o site da Gestão A &amp; B e quero conversar sobre a consultoria no meu restaurante.">Chamar no WhatsApp</a>
           </div>
           <div class="card contato-card" data-se-contato="email">
             <span class="contato-ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 7 8.5-7"/></svg></span>
@@ -208,51 +314,18 @@
         <p class="small muted contato-aviso">Ao chamar no WhatsApp, a conversa acontece no aplicativo do WhatsApp. Veja a <a href="privacidade.html">política de privacidade</a>.</p>
       </div>
     </section>
-
-    <!-- CTA FINAL -->
-    <section class="cta-final">
-      <div class="wrap cta-in">
-        <h2>Comece pelo prato que você mais vende.</h2>
-        <p>Em poucos minutos você sabe quanto ele custa, quanto cobrar e quanto sobra.</p>
-        <div class="hero-ctas centro">
-          <a class="btn btn-ouro" href="app.html">Testar o app</a>
-          <button class="btn btn-claro" data-abrir-conta>Criar conta</button>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer class="rodape">
     <div class="wrap rodape-in">
-      <a class="logo logo-claro" href="#topo"><img class="logo-img" src="assets/img/logo-160.png" alt="" width="48" height="48">Gestão <b>A&nbsp;&amp;&nbsp;B</b></a>
+      <a class="logo logo-claro" href="#top"><img class="logo-img" src="assets/img/logo-160.png" alt="" width="56" height="56">Gestão <b>A&nbsp;&amp;&nbsp;B</b></a>
       <div class="rodape-txt">
-        <p class="small">Protótipo de demonstração. Valores, fornecedores e pratos exibidos são fictícios. Dados nutricionais: TACO 4ª ed. (NEPA/UNICAMP). Fotos dos pratos são ilustrativas.</p>
-        <nav class="rodape-links small" aria-label="Informações legais"><a href="termos.html">Termos de uso</a><a href="privacidade.html">Privacidade</a><a href="creditos.html">Créditos das fotos</a><a href="#contato" data-se-contato="algum">Contato</a><a href="https://bielmartins2538.github.io/escala-5x2/" target="_blank" rel="noopener">Escala 5x2 (grátis)</a></nav>
+        <p class="small">Consultoria em alimentos e bebidas.</p>
+        <nav class="rodape-links small" aria-label="Soluções A&amp;B e informações legais"><a href="fichas.html">Fichas e CMV</a><a href="https://bielmartins2538.github.io/escala-5x2/" target="_blank" rel="noopener">Escala 5x2</a><a href="termos.html">Termos de uso</a><a href="privacidade.html">Privacidade</a><a href="creditos.html">Créditos das fotos</a></nav>
       </div>
     </div>
   </footer>
-
-  <dialog class="dialogo" id="dlgConta" aria-labelledby="dlgContaTit">
-    <form method="dialog">
-      <h2 id="dlgContaTit">Criar conta</h2>
-      <p>O cadastro de contas ainda não está disponível nesta versão de demonstração, e nenhuma conta é criada por aqui.</p>
-      <p class="muted small">Você já pode testar o app completo com dados de exemplo. Tudo o que fizer fica salvo apenas neste navegador.</p>
-      <p class="small" data-se-contato="whatsapp">Quer ser avisado quando as contas abrirem? <a data-whats="Olá! Quero ser avisado quando as contas da Gestão A &amp; B abrirem.">Fale com a gente no WhatsApp</a>.</p>
-      <div class="dialogo-acoes">
-        <button class="btn btn-claro" value="fechar">Fechar</button>
-        <a class="btn btn-primario" href="app.html">Testar o app</a>
-      </div>
-    </form>
-  </dialog>
-  <a class="whats-flutuante" data-whats aria-label="Falar no WhatsApp" hidden><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.2Z"/></svg></a>
-  <script src="assets/js/contato.js?v=78"></script>
-  <script src="assets/js/taco.js?v=78"></script>
-  <script src="assets/js/calc.js?v=78"></script>
-  <script src="assets/js/demo.js?v=78"></script>
-  <script src="assets/js/store.js?v=78"></script>
-  <script src="assets/js/pratos.js?v=78"></script>
-  <script src="assets/js/nuvem-config.js?v=78"></script>
-  <script src="assets/js/icones.js?v=78"></script>
-  <script src="assets/js/site.js?v=78"></script>
+  <script src="assets/js/contato.js?v=90"></script>
+  <script src="assets/js/inicio.js?v=91"></script>
 </body>
 </html>

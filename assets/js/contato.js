@@ -5,8 +5,8 @@
 (function () {
   window.FT = window.FT || {};
   const CONTATO = {
-    whatsapp: '16991212551',
-    email: 'bielmartins2538@gmail.com',
+    whatsapp: '16992051993',
+    email: '', // vazio = some do site inteiro. Colocar aqui o e-mail do André quando tiver
     responsavel: 'Gabriel Antônio Martins',
     documento: '', // CPF ou CNPJ, se quiser mostrar na política de privacidade
     mensagem: 'Olá! Vi o site da Gestão A & B e quero saber mais.'
