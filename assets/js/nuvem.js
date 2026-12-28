@@ -105,6 +105,14 @@
   /* Exclusão definitiva (LGPD): apaga a linha do negócio e o login */
   async function apagarConta() {
     await exigir();
+    // as fotos do Checklist CVS 3 ficam em arquivos, que não saem junto com a conta: vão antes
+    const fotos = sb.storage.from('checklist-fotos');
+    for (;;) {
+      const l = await fotos.list(usuario.id, { limit: 1000 }); if (l.error) throw traduzir(l.error);
+      if (!l.data.length) break;
+      const r = await fotos.remove(l.data.map(f => usuario.id + '/' + f.name)); if (r.error) throw traduzir(r.error);
+      if (!r.data.length) throw new Error('Não consegui apagar as fotos do Checklist. A conta não foi apagada: tente de novo.');
+    }
     const { error } = await sb.rpc('apagar_minha_conta');
     if (error) throw traduzir(error);
     await sair();
