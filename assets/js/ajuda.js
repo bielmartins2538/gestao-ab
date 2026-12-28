@@ -163,21 +163,24 @@
       <ul><li>Escolha se os valores do rótulo são <b>por 100 g (ou ml)</b> ou <b>por porção</b>. Se for por porção, informe o tamanho dela.</li>
       <li>Por porção, o app converte: valor por 100 g = valor da porção × 100 ÷ tamanho da porção.</li>
       <li>Preenchido, o rótulo vale no lugar da TACO. Para voltar à TACO, apague todos os campos.</li></ul>` },
-    compradoPor: { t: 'Comprado por', h: () => `<p>A unidade em que você compra: quilo (kg), litro (L) ou unidade (un).</p><p>O preço do insumo é sempre por essa unidade. Nas fichas, você pode usar g, ml ou unidade, e o app converte.</p><p>Depois que o insumo está numa ficha, a unidade não muda, para não estragar as contas.</p>` },
+    compradoPor: { t: 'Comprado por', h: () => `<p>A unidade em que você compra: quilo (kg), litro (L) ou unidade (un).</p><p>O preço do insumo é sempre por essa unidade. Nas fichas, você pode usar g, ml ou unidade, e o app converte.</p><p>Se o insumo já está em fichas ou compras, dá para trocar: o app pergunta quanto vem em cada unidade (por exemplo, 1 unidade tem 1 kg) e converte o preço, as fichas, as compras e o estoque. O custo dos pratos não muda.</p>` },
     pesoUnidade: { t: 'Peso de 1 unidade', h: () => `<p>Só para insumos comprados por unidade, como ovo ou folha de alga.</p><p>Serve para a tabela nutricional saber quantos gramas cada unidade tem. Não muda o custo.</p>` },
     tipoInsumo: { t: 'Tipo', h: () => `<p><b>Ingrediente</b> vai na receita e entra na tabela nutricional.</p><p><b>Embalagem</b> (pote, sacola, hashi) aparece na parte de embalagens da ficha e não entra na tabela nutricional.</p>` },
-    listaPeriodo: { t: 'Quanto você espera vender', h: (S) => `<p>Escolha o período e quantas porções de cada prato você espera vender nele.</p>
+    estoqueMinMax: { t: 'Estoque mínimo, máximo e contagem', h: () => `<ul><li><b>Contagem</b>: o que você tem agora.</li><li><b>Mínimo</b>: quando a contagem chega nele, está na hora de comprar.</li><li><b>Máximo</b>: até quanto completar.</li></ul><p>Exemplo: mínimo 5 kg, máximo 20 kg. Contou 4 kg? A lista pede 16 kg. Contou 8 kg? Não pede nada, a não ser que as vendas previstas precisem de mais que 8 kg.</p><p>Só com o máximo, a lista completa sempre. Só com o mínimo, volta até o mínimo. Item sem contagem aparece como <b>falta contar</b>.</p>` },
+    listaPeriodo: { t: 'Montar a lista', h: (S) => `<p>Escolha o período e quantas porções de cada prato você espera vender nele.</p>
       <p>Vem preenchido com a <b>média de vendas do mês</b> de cada ficha e combo, proporcional ao período (por exemplo, 7 de 30 dias na semana). Mude à vontade. Cada combo conta os pratos e as embalagens dele.</p>
-      <p><b>Vendas pelo delivery</b> serve para contar as embalagens de entrega. Vem da Configuração (${pc(S.cfg.mixDeliveryPct)}); mude aqui só se a semana for diferente.</p>` },
+      <p><b>Categorias</b>: escolha uma ou mais (Hortifrúti, Bebidas…) para ver e pedir só aquele setor.</p>
+      <p>As embalagens de entrega usam a parte do delivery que está na Configuração (${pc(S.cfg.mixDeliveryPct)}).</p>` },
     listaComprar: { t: 'O que comprar', h: () => `<ul>
       <li><b>Precisa</b> = porções ÷ rendimento da ficha × quantidade usada ÷ (1 − perda), somando todas as fichas.</li>
-      <li><b>Já tem</b>: o que você tem em estoque. Digite para descontar.</li>
+      <li><b>Contagem</b>: o que você tem em estoque. Digite para descontar.</li>
+      <li><b>Mínimo e máximo</b>: com a contagem no mínimo ou abaixo, a lista completa até o máximo.</li>
       <li><b>Embalagens</b>: as de 1 por pedido são divididas pelos itens por pedido. Combos entram com os pratos e as embalagens deles.</li>
-      <li><b>Comprar</b> = precisa − já tem. Itens em unidade são arredondados para cima; com embalagem fechada, em pacotes inteiros.</li>
+      <li><b>Comprar</b> = o maior entre o que precisa e o que falta para completar o estoque − contagem. Itens em unidade são arredondados para cima; com embalagem fechada, em pacotes inteiros.</li>
       <li><b>Custo</b> = comprar × preço, em centavos. O total de cada fornecedor e o total geral somam as linhas.</li>
       <li><b>Fornecedor</b>: o de menor preço na última compra ou cotação de cada um. Sem preço registrado, o fornecedor de costume do insumo.</li>
       <li><b>Economia pelo melhor preço</b>: quanto você deixa de gastar comprando de cada fornecedor mais barato, comparado ao preço atual dos insumos.</li></ul>` },
-    pedirCotacao: { t: 'Pedir cotação', h: () => `<p>Peça preço de <b>vários itens a vários fornecedores</b> de uma vez.</p><ol><li><b>Itens:</b> marque o que quer cotar. A quantidade é opcional. <b>Usar a lista de compras</b> marca tudo o que falta comprar, já com a quantidade.</li><li><b>Fornecedores:</b> marque para quem pedir.</li><li><b>Enviar:</b> cada fornecedor ganha um botão com a mensagem pronta e o nome dele. O WhatsApp não deixa um site mandar sozinho para vários contatos, então toque em um por vez. Sem WhatsApp cadastrado, use <b>Copiar</b>.</li></ol>` },
+    pedirCotacao: { t: 'Pedir cotação', h: () => `<p>Peça preço de <b>vários itens a vários fornecedores</b> de uma vez.</p><ol><li><b>Itens:</b> marque o que quer cotar. A quantidade é opcional. <b>Usar a lista de compras</b> marca tudo o que falta comprar, já com a quantidade.</li><li><b>Fornecedores:</b> marque para quem pedir.</li><li><b>Enviar:</b> cada fornecedor ganha um botão com a mensagem pronta, só com os itens que ele fornece. O que cada um fornece se marca em Fornecedores, Editar. O WhatsApp não deixa um site mandar sozinho para vários contatos, então toque em um por vez. Sem WhatsApp cadastrado, use <b>Copiar</b>.</li></ol>` },
     registrarPrecos: { t: 'Registrar os preços recebidos', h: () => `<p>Quando o fornecedor responder, escolha o nome dele e digite os preços de cada item, <b>por unidade do insumo</b> (por kg, L ou un). O que ele não passou, deixe em branco.</p><p>Os preços vão para o <b>Comparativo</b> e para a lista de compras, que sugere o fornecedor mais barato. O custo das fichas só muda quando você registra uma <b>compra</b>.</p>` },
     cotacao: { t: 'Cotação', h: () => `<p>Anote preços que os fornecedores ofereceram, mesmo sem comprar.</p>
       <ul><li><b>Comparativo</b>: o último preço de cada fornecedor para cada insumo, com o mais barato em destaque.</li>
@@ -248,6 +251,6 @@
       <li>Salve como <b>.xlsx</b> (ou .csv) e toque em <b>Importar planilha de fichas</b>.</li></ol>
       <p>Antes de importar aparece uma prévia com o que entra e os pontos para conferir. Nada do que você já tem é apagado, e fichas com um nome que já existe ficam de fora.</p>
       <p>Linhas que começam com <b>"Ex.:"</b> são exemplos e são ignoradas. O formato antigo .xls não é aceito: salve como .xlsx.</p>` },
-    tipoCozinha: { t: 'Tipo de cozinha', h: () => `<p>Define quais exemplos o app oferece (insumos, fichas e combos parecidos com o seu cardápio).</p><p>Trocar o tipo não apaga nada. Para carregar os exemplos do tipo novo, use "Carregar exemplos deste tipo".</p>` }
+    tipoCozinha: { t: 'Tipo de cozinha', h: () => `<p>Define quais exemplos o app oferece (insumos, fichas e combos parecidos com o seu cardápio).</p><p>Se o seu negócio tem mais de uma cozinha, marque <b>Mostrar só os itens desta cozinha</b> e as categorias do cardápio que são dela. Fichas, Cardápio, Insumos, Lista de compras e Cotação passam a mostrar só esses itens.</p><p>Trocar o tipo não apaga nada. Para carregar os exemplos do tipo novo, use "Carregar exemplos deste tipo".</p>` }
   };
 })();

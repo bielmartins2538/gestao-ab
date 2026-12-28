@@ -35,7 +35,9 @@
   const telas = {};
 
   /* ---------- componentes ---------- */
-  const campoNum = (attrs, val, extra = '') => `<input class="input num" inputmode="decimal" autocomplete="off" ${attrs} value="${esc(n2(val))}" ${extra}>`;
+  /* Número para dentro de um campo: sem ponto de milhar ("1.200" seria lido de volta como 1,2) e com até 4 casas abaixo de 1 */
+  const nCampo = v => v == null || !isFinite(v) ? '' : (Math.abs(v) < 1 && Math.abs(v * 100 % 1) > 1e-6 ? String(Math.round(v * 1e4) / 1e4).replace('.', ',') : n2(v).replace(/\./g, ''));
+  const campoNum = (attrs, val, extra = '') => `<input class="input num" inputmode="decimal" autocomplete="off" ${attrs} value="${esc(nCampo(val))}" ${extra}>`;
   const grupo = (input, { pre, suf } = {}) => `<div class="input-grupo">${pre ? `<span class="prefixo">${pre}</span>` : ''}${input}${suf ? `<span class="sufixo">${suf}</span>` : ''}</div>`;
   function seloStatus(res) { const s = store.status(res); return `<span class="selo selo-${s.id}"><span aria-hidden="true">${s.icone}</span>${s.rotulo}</span>`; }
   const corMargem = res => !res.valido ? '' : res.prejuizo ? 'cor-ruim' : (res.margemBaixa != null ? res.margemBaixa : res.abaixoMeta) ? 'cor-atencao' : 'cor-ok';
@@ -340,6 +342,7 @@
   document.addEventListener('click', async e => {
     const a = e.target.closest('[data-acao]'); if (!a) return;
     if (a.dataset.acao === 'mais') abrirMais();
+    if (a.dataset.acao === 'cozinha-tudo') { store.get().cfg.soCozinha = false; store.save(); render(); }
     if (a.dataset.acao === 'importar' && FT.importar) FT.importar.abrir();
     if (a.dataset.acao === 'colar' && FT.colar) FT.colar.abrir(a.dataset.tipo);
     if (a.dataset.acao === 'backup') baixarCopia();
@@ -411,7 +414,12 @@
         <div class="campos">
           <div class="campo largo"><label for="c_negocio">Nome do negócio</label><input class="input" id="c_negocio" value="${esc(c.negocio)}"></div>
           <div class="campo largo"><label for="c_seg">Tipo de cozinha</label>${aj('tipoCozinha')}<select class="input" id="c_seg">${store.segmentos().map(s => `<option value="${s.id}" ${s.id === c.segmento ? 'selected' : ''}>${esc(s.nome)}</option>`).join('')}</select>
-          <span class="ajuda">Trocar o tipo muda os exemplos sugeridos. Para carregar os exemplos do novo tipo, use o botão abaixo.</span></div>
+          <span class="ajuda">Trocar o tipo não apaga nada.</span></div>
+          ${store.categoriasFichas().length > 1 ? `<div class="campo todo">
+            <label class="linha-cx"><input type="checkbox" id="c_so" ${c.soCozinha ? 'checked' : ''}><span>Mostrar só os itens desta cozinha<small>Em Fichas, Cardápio, Insumos, Lista de compras e Cotação. Painel, Despesas e Relatórios continuam somando tudo.</small></span></label>
+            <span class="rotulo-campo" style="margin-top:.8rem">Categorias do cardápio que são de ${esc(store.segmentoAtual().nome)}</span>
+            <div class="chips-f" role="group" aria-label="Categorias desta cozinha">${store.categoriasFichas().map(x => `<button type="button" data-segcat="${esc(x)}" aria-pressed="${store.catsCozinha().includes(x)}">${esc(x)}</button>`).join('')}</div>
+            <span class="ajuda">${c.soCozinha && !store.catsCozinha().length ? 'Marque pelo menos uma categoria. Enquanto isso, o app mostra tudo.' : 'Toque para marcar ou desmarcar. Cada tipo de cozinha guarda a sua escolha.'}</span></div>` : ''}
         </div>
         <div class="ferramentas" style="margin-top:1rem">
           <button class="btn btn-claro btn-sm" id="novoSeg">+ Cadastrar outro tipo de cozinha</button>
@@ -440,7 +448,19 @@
           if (t.dataset.cfg) { const v = fmt.parse(t.value); if (isFinite(v)) { S.cfg[t.dataset.cfg] = v; store.save(); } }
           if (t.id === 'c_negocio') { S.cfg.negocio = t.value; store.save(); }
         });
-        el.addEventListener('change', e => { if (e.target.id === 'c_seg') { S.cfg.segmento = e.target.value; store.save(); toast('Tipo de cozinha atualizado.'); render(); } });
+        el.addEventListener('change', e => {
+          if (e.target.id === 'c_seg') {
+            S.cfg.segmento = e.target.value;
+            if (!S.demo && store.categoriasFichas().length > 1 && store.catsCozinha().length) S.cfg.soCozinha = true; // escolheu a cozinha: puxa só o que é dela
+            store.save(); toast(store.soCozinha() ? `Mostrando só ${esc(store.segmentoAtual().nome)}.` : 'Tipo de cozinha atualizado.'); render();
+          }
+          if (e.target.id === 'c_so') { S.cfg.soCozinha = e.target.checked; store.save(); render(); }
+        });
+        el.addEventListener('click', e => {
+          const b = e.target.closest('[data-segcat]'); if (!b) return;
+          const x = b.dataset.segcat, on = store.catsCozinha(); S.cfg.segCats = S.cfg.segCats || {};
+          S.cfg.segCats[S.cfg.segmento] = on.includes(x) ? on.filter(y => y !== x) : on.concat(x); store.save(); render();
+        });
         $('#recarregar', el).onclick = async () => {
           const seg = store.segmentoAtual();
           if (await confirmar('Carregar exemplos?', `Os dados atuais serão substituídos pelos exemplos de <b>${esc(seg.nome)}</b>. Metas e taxas continuam.`, 'Substituir pelos exemplos', 'btn-perigo')) {
@@ -488,5 +508,7 @@
     render();
   }
 
-  FT.app = { telas, aj, iniciar, render, ir, toast, modal, confirmar, esc, n2, hoje, $, $$, campoNum, grupo, seloStatus, corMargem, fotoHtml, miniFoto, lerFoto, barras };
+  /* Aviso nas telas filtradas por "Mostrar só os itens desta cozinha" */
+  const avisoCozinha = () => store.soCozinha() ? `<div class="aviso-cozinha nao-imprimir" role="note"><span>Mostrando só <b>${esc(store.segmentoAtual().nome)}</b>.</span><span class="ferramentas"><a class="btn btn-fantasma btn-sm" href="#/config">Trocar de cozinha</a><button type="button" class="btn btn-claro btn-sm" data-acao="cozinha-tudo">Mostrar tudo</button></span></div>` : '';
+  FT.app = { avisoCozinha, telas, aj, iniciar, render, ir, toast, modal, confirmar, esc, n2, hoje, $, $$, nCampo, campoNum, grupo, seloStatus, corMargem, fotoHtml, miniFoto, lerFoto, barras };
 })();

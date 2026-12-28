@@ -2,7 +2,7 @@
 (function () {
   const { fmt, calc, store } = FT;
   const A = FT.app;
-  const { telas, aj, esc, n2, $, $$, campoNum, grupo, seloStatus, corMargem, toast, confirmar, modal, ir, hoje } = A;
+  const { telas, aj, esc, n2, $, $$, nCampo, campoNum, grupo, seloStatus, corMargem, toast, confirmar, modal, ir, hoje } = A;
 
   /* =================== INSUMOS (modal reutilizado no editor de ficha) =================== */
   const MATCH = {
@@ -30,12 +30,17 @@
     return `<option value="">Sem correspondência</option>` + grupos.map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(t => `<option value="${t.id}" ${+sel === t.id ? 'selected' : ''}>${esc(t.nome)} · ${rotuloBase(t, t.id)}</option>`).join('')}</optgroup>`).join('');
   };
 
+  const CATS_PRONTAS = ['Sushi', 'Cozinha', 'Salão', 'Hortifrúti', 'Bebidas', 'Embalagens', 'Limpeza'];
+  const NOME_UN = { kg: 'kg', L: 'litros', un: 'unidades' }, UMA = { kg: '1 kg', L: '1 litro', un: '1 unidade' };
+  /* Pergunta da troca: sempre do jeito mais fácil de responder ("1 unidade tem quantos kg?"). inverte = a resposta é antiga por nova */
+  const perguntaUn = (de, para) => de === 'un' || (de === 'L' && para === 'kg') ? { txt: `${UMA[de]} tem quantos ${NOME_UN[para]}?`, inverte: false, suf: para } : { txt: `${UMA[para]} tem quantos ${NOME_UN[de]}?`, inverte: true, suf: de };
   A.editarInsumo = (ins, nomeSugerido) => {
     const S = store.get();
     const novo = !ins;
     const usado = ins ? store.fichasQueUsam(ins.id).length : 0;
     const d = ins || { nome: nomeSugerido || '', tipo: 'ingrediente', categoria: '', unidade: 'kg', preco: null, gUn: null, tacoId: null };
-    const cats = [...new Set(S.insumos.map(i => i.categoria).filter(Boolean))];
+    const cats = [...new Set(S.insumos.map(i => i.categoria).filter(Boolean).concat(CATS_PRONTAS))];
+    const converte = !novo && store.temHistorico(ins.id), cont = ins ? store.planoCompras().estoque[ins.id] : null;
     let salvo = null, tocouTaco = false;
     return modal({
       titulo: novo ? 'Novo insumo' : 'Editar insumo',
@@ -43,9 +48,11 @@
         <div class="campo todo"><label for="iNome">Nome</label><input class="input" id="iNome" required value="${esc(d.nome)}" placeholder="Ex.: Muçarela"></div>
         <div class="campo largo"><label for="iTipo">Tipo</label>${aj('tipoInsumo')}<select class="input" id="iTipo"><option value="ingrediente" ${d.tipo !== 'embalagem' ? 'selected' : ''}>Ingrediente</option><option value="embalagem" ${d.tipo === 'embalagem' ? 'selected' : ''}>Embalagem</option></select></div>
         <div class="campo largo"><label for="iCat">Categoria</label><input class="input" id="iCat" list="iCats" value="${esc(d.categoria)}"><datalist id="iCats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
-        <div class="campo largo"><label for="iUn">Comprado por</label>${aj('compradoPor')}<select class="input" id="iUn" ${usado ? 'disabled' : ''}>${[['kg', 'quilo (kg)'], ['L', 'litro (L)'], ['un', 'unidade (un)']].map(([v, n]) => `<option value="${v}" ${v === d.unidade ? 'selected' : ''}>${n}</option>`).join('')}</select>${usado ? '<span class="ajuda">Em uso em fichas: a unidade não pode mudar.</span>' : ''}</div>
+        <div class="campo largo"><label for="iUn">Comprado por</label>${aj('compradoPor')}<select class="input" id="iUn">${[['kg', 'quilo (kg)'], ['L', 'litro (L)'], ['un', 'unidade (un)']].map(([v, n]) => `<option value="${v}" ${v === d.unidade ? 'selected' : ''}>${n}</option>`).join('')}</select><div id="iConv" class="conv-un" hidden><label for="iConvX" id="iConvT"></label>${grupo(campoNum('id="iConvX"', null), { suf: '<span id="iConvS"></span>' })}<span class="ajuda" id="iConvA"></span></div></div>
         <div class="campo largo"><label for="iPreco">Preço atual por unidade de compra</label>${aj('precoAtual')}${grupo(campoNum('id="iPreco"', d.preco), { pre: 'R$' })}<span class="ajuda">Atualizado sozinho a cada compra registrada. Mudar aqui recalcula as fichas, mas não entra no histórico de compras.</span></div>
         <div class="campo largo"><label for="iPacQtd">Vem em embalagem fechada? Nome e quanto vem</label>${aj('pacote')}<div class="pacote-campos"><input class="input" id="iPacNome" value="${esc(d.pacoteNome || '')}" placeholder="pacote, caixa…" aria-label="Nome da embalagem fechada">${grupo(campoNum('id="iPacQtd" aria-label="Quanto vem nela"', d.pacoteQtd), { suf: `<span id="iPacUn">${d.unidade}</span>` })}</div><span class="ajuda">Ex.: pacote com 50 un, caixa com 12 un, saco com 5 kg. Opcional.</span></div>
+        <div class="campo todo"><span class="rotulo-campo">Estoque${aj('estoqueMinMax')}</span><div class="est-campos">
+          ${[['iMin', 'Mínimo', d.estMin], ['iMax', 'Máximo', d.estMax], ['iCont', 'Contagem', cont]].map(([id, n, v]) => `<div><label for="${id}">${n}</label>${grupo(campoNum(`id="${id}"`, v), { suf: `<span data-un>${d.unidade}</span>` })}</div>`).join('')}</div><span class="ajuda">Opcional. Quando a contagem chega no mínimo, a lista de compras completa até o máximo.</span></div>
         <div class="campo largo"><label for="iForn">Fornecedor de costume</label><select class="input" id="iForn"><option value="">Nenhum</option>${S.fornecedores.map(fo => `<option value="${fo.id}" ${fo.id === d.fornecedorId ? 'selected' : ''}>${esc(fo.nome)}</option>`).join('')}</select><span class="ajuda">Já vem escolhido ao registrar a compra deste insumo.</span></div>
         <div class="campo largo" id="iGunBox"><label for="iGun">Peso de 1 unidade</label>${aj('pesoUnidade')}${grupo(campoNum('id="iGun"', d.gUn), { suf: 'g' })}<span class="ajuda">Opcional, para a tabela nutricional.</span></div>
         <div class="campo todo"><label for="iTaco">Correspondência na tabela nutricional (TACO, IBGE ou USDA)</label>${aj('taco')}<input class="input" id="iTacoBusca" type="search" placeholder="Buscar entre ${FT.TACO.lista.length} alimentos (ex.: salmão cru)" autocomplete="off" style="margin-bottom:.4rem"><select class="input" id="iTaco">${opcoesTaco(d.tacoId)}</select><span class="ajuda" id="iTacoAjuda">Escolha só se o alimento for o mesmo (cru ou cozido também conta). Na dúvida, deixe sem correspondência.</span></div>
@@ -58,7 +65,18 @@
           </div></details></div>
       </div>`,
       acoes: [{ rotulo: 'Cancelar', valor: null }, { rotulo: novo ? 'Cadastrar' : 'Salvar', classe: 'btn-primario', valor: 'ok', submit: true }],
-      aoAbrir: dlg => { const ajusta = () => { $('#iGunBox', dlg).hidden = $('#iUn', dlg).value !== 'un'; $('#iPacUn', dlg).textContent = $('#iUn', dlg).value; }; $('#iUn', dlg).onchange = ajusta; ajusta();
+      aoAbrir: dlg => {
+        const CONV = [['#iPreco', d.preco, -1], ['#iPacQtd', d.pacoteQtd, 1], ['#iMin', d.estMin, 1], ['#iMax', d.estMax, 1], ['#iCont', cont, 1]];
+        const preencher = k => CONV.forEach(([q, v, s]) => { if (v != null && v !== '') $(q, dlg).value = nCampo(s > 0 ? v * k : v / k); });
+        const conv = () => { // a resposta da pessoa já ajusta preço, pacote e estoque na tela, para ela conferir
+          const nova = $('#iUn', dlg).value, muda = converte && nova !== d.unidade; $('#iConv', dlg).hidden = !muda; if (!muda) return;
+          const p = perguntaUn(d.unidade, nova), x = fmt.parse($('#iConvX', dlg).value); $('#iConvT', dlg).textContent = p.txt; $('#iConvS', dlg).textContent = p.suf;
+          $('#iConvA', dlg).textContent = x > 0 ? `O preço passa a ser por ${nova} e as ${usado === 1 ? 'quantidades da ficha' : `quantidades das ${usado} fichas`} são convertidas. O custo dos pratos continua o mesmo.` : 'O app converte o preço, as fichas, as compras e o estoque.';
+          if (x > 0) preencher(p.inverte ? 1 / x : x);
+        };
+        $('#iConvX', dlg).addEventListener('input', conv);
+        const ajusta = e => { const u = $('#iUn', dlg).value; $('#iGunBox', dlg).hidden = u !== 'un'; $('#iPacUn', dlg).textContent = u; dlg.querySelectorAll('[data-un]').forEach(x => { x.textContent = u; });
+          if (e && converte) { preencher(1); const p = u !== d.unidade && perguntaUn(d.unidade, u); $('#iConvX', dlg).value = p && d.unidade === 'un' && u === 'kg' && d.gUn > 0 ? nCampo(d.gUn / 1000) : ''; conv(); if (p) $('#iConvX', dlg).focus(); } }; $('#iUn', dlg).onchange = ajusta; ajusta();
         const base = () => { $('#iRotPorcBox', dlg).hidden = $('#iRotBase', dlg).value === '100'; }; $('#iRotBase', dlg).onchange = base; base();
         const busca = $('#iTacoBusca', dlg), selT = $('#iTaco', dlg);
         /* Sugestão enquanto digita o nome: aparece como botão e só vale se a pessoa clicar. Nada é ligado sozinho. */
@@ -96,8 +114,18 @@
           if (vals.kcal == null) { $('#iRot', f).open = true; $('#iR_kcal', f).focus(); toast('Preencha pelo menos o valor energético (kcal) do rótulo.', 'aviso'); return false; }
           rotulo = { base: b, v: vals };
         }
+        const nova = $('#iUn', f).value, est = {}; let estRuim = null;
+        ['iMin', 'iMax', 'iCont'].forEach(k => { const t = $('#' + k, f).value.trim(); est[k] = t === '' ? null : fmt.parse(t); if (est[k] != null && !(est[k] >= 0)) estRuim = estRuim || k; });
+        if (estRuim) { $('#' + estRuim, f).focus(); toast('Confira o número do estoque.', 'aviso'); return false; }
+        if (est.iMin > 0 && est.iMax > 0 && est.iMin > est.iMax) { $('#iMax', f).focus(); toast('O estoque máximo precisa ser maior que o mínimo.', 'aviso'); return false; }
+        if (converte && nova !== d.unidade) {
+          const x = fmt.parse($('#iConvX', f).value), p = perguntaUn(d.unidade, nova);
+          if (!(x > 0)) { $('#iConvX', f).focus(); toast('Responda: ' + p.txt, 'aviso'); return false; }
+          store.converterUnidade(ins.id, nova, p.inverte ? 1 / x : x);
+          if (cot.itens && ins.id in cot.itens) delete cot.itens[ins.id]; // quantidade digitada na unidade antiga
+        }
         const o = Object.assign(ins || { id: store.uid('ins') }, {
-          nome, tipo: $('#iTipo', f).value, categoria: $('#iCat', f).value.trim(), unidade: usado ? d.unidade : $('#iUn', f).value, preco,
+          nome, tipo: $('#iTipo', f).value, categoria: $('#iCat', f).value.trim(), unidade: nova, preco: ins && $('#iPreco', f).value.trim() === nCampo(ins.preco) ? ins.preco : preco,
           gUn: fmt.parse($('#iGun', f).value) || null
         });
         // embalagem nunca tem TACO; escolha feita pela pessoa (na lista ou no botão "Usar este") é dela
@@ -107,26 +135,30 @@
         const pac = fmt.parse($('#iPacQtd', f).value);
         if (pac > 0) { o.pacoteQtd = pac; o.pacoteNome = $('#iPacNome', f).value.trim().slice(0, 30) || 'pacote'; } else { delete o.pacoteQtd; delete o.pacoteNome; }
         if ($('#iForn', f).value) o.fornecedorId = $('#iForn', f).value; else delete o.fornecedorId;
+        if (est.iMin > 0) o.estMin = est.iMin; else delete o.estMin;
+        if (est.iMax > 0) o.estMax = est.iMax; else delete o.estMax;
         o.tacoAuto = 1;
         if (rotulo) o.rotulo = rotulo; else delete o.rotulo;
         store.upsert('insumos', o); salvo = o;
+        const antes = store.planoCompras().estoque[o.id]; if (est.iCont == null ? antes != null : antes == null || Math.abs(antes - est.iCont) > 0.004) store.contar(o.id, est.iCont == null ? NaN : est.iCont, hoje());
       }
     }).then(() => salvo);
   };
 
   async function editarFornecedor(fo) {
-    let salvo = null;
+    let salvo = null; const cats = store.categoriasInsumos(), marcadas = fo ? store.catsFornecedor(fo) : [];
     await modal({
       titulo: fo ? 'Editar fornecedor' : 'Novo fornecedor',
       corpo: `<div class="campos"><div class="campo todo"><label for="foNome">Nome</label><input class="input" id="foNome" value="${esc(fo ? fo.nome : '')}"></div>
-        <div class="campo largo"><label for="foCat">O que fornece</label><input class="input" id="foCat" value="${esc(fo ? fo.categoria : '')}" placeholder="Ex.: Hortifrúti"></div>
+        ${cats.length ? `<fieldset class="campo todo marca-cats"><legend>O que ele fornece</legend><div class="chips-f">${cats.map(c => `<label><input type="checkbox" name="foCats" value="${esc(c)}" ${marcadas.includes(c) ? 'checked' : ''}><span>${esc(c)}</span></label>`).join('')}</div><span class="ajuda">Na cotação, ele recebe só os itens destas categorias e os insumos em que é o fornecedor de costume.</span></fieldset>` : ''}
+        <div class="campo largo"><label for="foCat">Observação</label><input class="input" id="foCat" value="${esc(fo ? fo.categoria : '')}" placeholder="Ex.: atacado, entrega às terças"></div>
         <div class="campo largo"><label for="foCont">Contato</label><input class="input" id="foCont" value="${esc(fo ? fo.contato : '')}"></div>
         <div class="campo largo"><label for="foTel">Telefone / WhatsApp</label><input class="input" id="foTel" inputmode="tel" value="${esc(fo ? fo.telefone : '')}"></div></div>`,
       acoes: [{ rotulo: 'Cancelar', valor: null }, { rotulo: 'Salvar', classe: 'btn-primario', valor: 'ok', submit: true }],
       aoAbrir: d => $('#foNome', d).focus(),
       aoConfirmar: f => {
         const nome = $('#foNome', f).value.trim(); if (!nome) { $('#foNome', f).focus(); return false; }
-        salvo = store.upsert('fornecedores', Object.assign(fo || { id: store.uid('for') }, { nome, categoria: $('#foCat', f).value.trim(), contato: $('#foCont', f).value.trim(), telefone: $('#foTel', f).value.trim() }));
+        salvo = store.upsert('fornecedores', Object.assign(fo || { id: store.uid('for') }, { nome, cats: [...f.querySelectorAll('[name=foCats]:checked')].map(x => x.value), categoria: $('#foCat', f).value.trim(), contato: $('#foCont', f).value.trim(), telefone: $('#foTel', f).value.trim() }));
       }
     });
     return salvo;
@@ -205,21 +237,25 @@
     }
     if (aba === 'lista') corpo = htmlLista(S);
     if (aba === 'cotacao') corpo = htmlCotacao(S);
-    if (aba === 'insumos') {
-      corpo = `<div class="ferramentas"><button class="btn btn-primario btn-sm" id="novoInsumo">+ Novo insumo</button><button class="btn btn-claro btn-sm" data-acao="colar" data-tipo="insumos">${FT.ic('colar')}Colar lista</button><span class="small muted">O preço é o da compra mais recente, ou o que você digitou depois dela.</span></div>
-        <section class="card" style="padding:.6rem"><div class="tabela-wrap"><table class="tabela num"><thead><tr><th>Insumo</th><th>Categoria</th><th class="dir">Preço atual${aj('precoAtual')}</th><th class="dir">Variação${aj('variacaoPreco')}</th><th>TACO${aj('correspondencia')}</th><th class="dir">Fichas</th><th></th></tr></thead><tbody>
-        ${S.insumos.slice().sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).map(i => { const v = store.variacao(i.id); const n = store.fichasQueUsam(i.id).length; return `<tr>
+    const passa = store.filtroCozinha();
+    if (aba === 'insumos' && params[1] === 'contagem') corpo = htmlContagem(S);
+    else if (aba === 'insumos') {
+      const est = store.planoCompras().estoque;
+      corpo = `${A.avisoCozinha()}<div class="ferramentas"><button class="btn btn-primario btn-sm" id="novoInsumo">+ Novo insumo</button><a class="btn btn-claro btn-sm" href="#/compras/insumos/contagem">Contar estoque</a><button class="btn btn-claro btn-sm" data-acao="colar" data-tipo="insumos">${FT.ic('colar')}Colar lista</button><span class="small muted">O preço é o da compra mais recente, ou o que você digitou depois dela.</span></div>
+        <section class="card" style="padding:.6rem"><div class="tabela-wrap"><table class="tabela num"><thead><tr><th>Insumo</th><th>Categoria</th><th class="dir">Preço atual${aj('precoAtual')}</th><th class="dir">Variação${aj('variacaoPreco')}</th><th class="dir">Estoque${aj('estoqueMinMax')}</th><th>TACO${aj('correspondencia')}</th><th class="dir">Fichas</th><th></th></tr></thead><tbody>
+        ${S.insumos.filter(passa).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).map(i => { const v = store.variacao(i.id); const n = store.fichasQueUsam(i.id).length; return `<tr>
           <td><b>${esc(i.nome)}</b>${i.tipo === 'embalagem' ? ' <span class="selo selo-azul">embalagem</span>' : ''}${i.demo ? ' <span class="selo selo-demo">demo</span>' : ''}</td><td>${esc(i.categoria || '—')}</td>
           <td class="dir">${fmt.brl(i.preco)}/${i.unidade}</td>
           <td class="dir">${v ? `<span class="${v.pct > 0 ? 'cor-ruim' : v.pct < 0 ? 'cor-ok' : ''}">${v.pct > 0 ? '▲' : v.pct < 0 ? '▼' : ''} ${fmt.pct(v.pct)}</span><br><span class="tiny muted">${v.manual ? 'digitado à mão · última compra' : 'antes'} ${fmt.brl(v.de)}</span>` : '<span class="muted">—</span>'}</td>
+          <td class="dir">${est[i.id] != null ? `<b class="${store.reporAte(i) > est[i.id] ? 'cor-ruim' : ''}">${n2(est[i.id])} ${i.unidade}</b>` : '<span class="muted">—</span>'}${i.estMin || i.estMax ? `<br><span class="tiny muted">${[i.estMin ? 'mín. ' + n2(i.estMin) : '', i.estMax ? 'máx. ' + n2(i.estMax) : ''].filter(Boolean).join(' · ')}</span>` : ''}</td>
           <td>${i.tipo === 'embalagem' ? '<span class="muted small">não se aplica</span>' : seloTaco(i)}</td><td class="dir">${n}</td>
-          <td style="white-space:nowrap"><button class="btn btn-fantasma btn-sm" data-edit-ins="${i.id}">Editar</button><button class="btn btn-fantasma btn-sm" data-hist="${i.id}">Histórico</button><button class="btn btn-fantasma btn-icone" data-del-ins="${i.id}" aria-label="Excluir ${esc(i.nome)}">✕</button></td></tr>`; }).join('') || '<tr><td colspan="7" class="vazio">Nenhum insumo cadastrado.</td></tr>'}
+          <td style="white-space:nowrap"><button class="btn btn-fantasma btn-sm" data-edit-ins="${i.id}">Editar</button><button class="btn btn-fantasma btn-sm" data-hist="${i.id}">Histórico</button><button class="btn btn-fantasma btn-icone" data-del-ins="${i.id}" aria-label="Excluir ${esc(i.nome)}">✕</button></td></tr>`; }).join('') || '<tr><td colspan="8" class="vazio">Nenhum insumo cadastrado.</td></tr>'}
         </tbody></table></div></section>`;
     }
     if (aba === 'fornecedores') {
       corpo = `<div class="ferramentas"><button class="btn btn-primario btn-sm" id="novoForn">+ Novo fornecedor</button></div>
         <div class="grade g3">${S.fornecedores.map(fo => { const cs = S.compras.filter(c => c.fornecedorId === fo.id).sort((a, b) => b.data.localeCompare(a.data)); const total = cs.reduce((s, c) => s + c.valorTotal, 0); return `<section class="card"><div class="card-titulo"><h2>${esc(fo.nome)}</h2>${fo.demo ? '<span class="selo selo-demo">demo</span>' : ''}</div>
-          <div class="small muted">${esc(fo.categoria || '')}${fo.contato ? ' · ' + esc(fo.contato) : ''}${fo.telefone ? ' · ' + esc(fo.telefone) : ''}</div>
+          <div class="small muted">${[Array.isArray(fo.cats) && fo.cats.length ? 'Fornece: ' + fo.cats.join(', ') : '', fo.categoria, fo.contato, fo.telefone].filter(Boolean).map(esc).join(' · ')}</div>
           <p class="small" style="margin:.6rem 0">${cs.length} compra(s) · ${fmt.brl(total)}${cs[0] ? ` · última em ${fmt.data(cs[0].data)}` : ''}</p>
           <div class="ferramentas"><button class="btn btn-claro btn-sm" data-edit-forn="${fo.id}">Editar</button><button class="btn btn-fantasma btn-sm" data-del-forn="${fo.id}">Excluir</button></div></section>`; }).join('') || '<div class="card vazio">Nenhum fornecedor cadastrado.</div>'}</div>`;
     }
@@ -264,6 +300,7 @@
             }
           }
         });
+        if (aba === 'insumos' && params[1] === 'contagem') montarContagem(el);
         if (aba === 'lista') montarLista(el);
         if (aba === 'cotacao') montarCotacao(el);
         if (aba === 'historico' && $('#gHist', el)) {
@@ -363,33 +400,91 @@
   }
   const origemTxt = p => `${esc((store.fornecedor(p.fornecedorId) || {}).nome || '')} · ${p.origem} de ${fmt.data(p.data)}`;
 
+  /* Botões de categoria: nenhum marcado = todas */
+  const chipsCat = (cats, on, attr, todas) => `<div class="chips-f" role="group" aria-label="Categorias"><button type="button" ${attr}="" aria-pressed="${!on.length}">${todas}</button>${cats.map(c => `<button type="button" ${attr}="${esc(c)}" aria-pressed="${on.includes(c)}">${esc(c)}</button>`).join('')}</div>`;
+
+  /* =================== CONTAGEM DE ESTOQUE =================== */
+  const filtroCont = { busca: '', cat: '' };
+  function situacaoEst(i) {
+    const c = store.planoCompras().estoque[i.id], r = store.reporAte(i);
+    if (c == null) return i.estMin || i.estMax ? '<span class="selo selo-atencao">falta contar</span>' : '<span class="muted">—</span>';
+    if (r > c) return `<span class="selo selo-ruim">repor ${qtdTxt(r - c, i.unidade)}</span>`;
+    return i.estMin || i.estMax ? '<span class="selo selo-ok">suficiente</span>' : '<span class="muted">contado</span>';
+  }
+  function htmlContagem(S) {
+    const p = store.planoCompras(), passa = store.filtroCozinha(), itens = ordenar(S.insumos.filter(passa)), cats = [...new Set(itens.map(store.catInsumo))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    if (!cats.includes(filtroCont.cat)) filtroCont.cat = '';
+    const campo = (i, k, v, n) => `<td class="dir est-num">${grupo(campoNum(`data-${k}="${i.id}" aria-label="${n} de ${esc(i.nome)}"`, v), { suf: i.unidade })}</td>`;
+    return `${A.avisoCozinha()}<div class="ferramentas"><a class="btn btn-fantasma btn-sm" href="#/compras/insumos">Voltar aos insumos</a><a class="btn btn-primario btn-sm" href="#/compras/lista">Ver a lista de compras</a></div>
+      <section class="card"><div class="card-titulo"><h2>Contagem de estoque${aj('estoqueMinMax')}</h2><span class="small muted" id="contN"></span></div>
+        <p class="small muted" style="margin:0 0 .8rem">Digite o que tem agora. Quando a contagem chega no mínimo, a lista de compras completa até o máximo. Salva sozinho.</p>
+        <input class="input" type="search" id="contBusca" placeholder="Buscar insumo" aria-label="Buscar insumo" value="${esc(filtroCont.busca)}" style="max-width:360px">
+        ${cats.length > 1 ? chipsCat(cats, filtroCont.cat ? [filtroCont.cat] : [], 'data-cont-cat', 'Todas') : ''}
+        <datalist id="contCats">${[...new Set(cats.filter(c => c !== 'Sem categoria').concat(CATS_PRONTAS))].map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+        <div class="tabela-wrap"><table class="tabela num tabela-empilhada tab-cont"><thead><tr><th>Insumo</th><th class="dir">Contagem</th><th class="dir">Mínimo</th><th class="dir">Máximo</th><th>Categoria</th><th>Situação</th></tr></thead><tbody>
+        ${itens.map(i => `<tr data-linha="${i.id}" data-cat="${esc(store.catInsumo(i))}" data-nome="${esc(semAcentoCot(i.nome))}"><td><b>${esc(i.nome)}</b><br><span class="tiny muted" data-quando>${p.contadoEm[i.id] ? 'contado em ' + fmt.data(p.contadoEm[i.id]) : ''}</span></td>
+          ${campo(i, 'ct', p.estoque[i.id], 'Contagem')}${campo(i, 'mn', i.estMin, 'Mínimo')}${campo(i, 'mx', i.estMax, 'Máximo')}
+          <td><input class="input" list="contCats" data-ccat="${i.id}" value="${esc(i.categoria || '')}" aria-label="Categoria de ${esc(i.nome)}"></td><td data-sit>${situacaoEst(i)}</td></tr>`).join('') || '<tr><td colspan="6" class="vazio">Nenhum insumo cadastrado.</td></tr>'}
+        </tbody></table></div><p class="muted small" id="contVazio" hidden>Nenhum insumo com esse filtro.</p></section>`;
+  }
+  function montarContagem(el) {
+    rotular(el);
+    const linhas = [...el.querySelectorAll('[data-linha]')];
+    const filtrar = () => {
+      const q = semAcentoCot(filtroCont.busca).trim(); let n = 0;
+      linhas.forEach(l => { const ok = (!q || l.dataset.nome.includes(q)) && (!filtroCont.cat || l.dataset.cat === filtroCont.cat); l.hidden = !ok; if (ok) n++; });
+      $('#contVazio', el).hidden = n > 0 || !linhas.length;
+      el.querySelectorAll('[data-cont-cat]').forEach(b => b.setAttribute('aria-pressed', b.dataset.contCat === filtroCont.cat));
+      const e = store.planoCompras().estoque; $('#contN', el).textContent = `${linhas.filter(l => e[l.dataset.linha] != null).length} de ${linhas.length} contados`;
+    };
+    filtrar();
+    $('#contBusca', el).addEventListener('input', e => { filtroCont.busca = e.target.value; filtrar(); });
+    el.addEventListener('click', e => { const b = e.target.closest('[data-cont-cat]'); if (b) { filtroCont.cat = b.dataset.contCat; filtrar(); } });
+    el.addEventListener('keydown', e => { // Enter desce para o próximo item, como numa planilha
+      const k = ['ct', 'mn', 'mx'].find(x => e.target.dataset[x]); if (e.key !== 'Enter' || !k) return; e.preventDefault();
+      const vis = linhas.filter(l => !l.hidden), prox = vis[vis.indexOf(e.target.closest('tr')) + 1]; if (prox) { const c = $(`[data-${k}]`, prox); c.focus(); c.select(); } else e.target.blur();
+    });
+    el.addEventListener('change', e => {
+      const t = e.target, tr = t.closest('[data-linha]'); if (!tr) return; const i = store.insumo(tr.dataset.linha);
+      if (t.dataset.ccat) { i.categoria = t.value.trim(); tr.dataset.cat = store.catInsumo(i); store.save(); return; }
+      const txt = t.value.trim(), v = txt === '' ? null : fmt.parse(txt);
+      t.classList.toggle('invalido', v != null && !(v >= 0)); if (v != null && !(v >= 0)) { toast('Confira o número digitado.', 'aviso'); return; }
+      if (t.dataset.ct) { store.contar(i.id, v == null ? NaN : v, hoje()); $('[data-quando]', tr).textContent = v == null ? '' : 'contado em ' + fmt.data(hoje()); }
+      else { const k = t.dataset.mn ? 'estMin' : 'estMax'; if (v > 0) i[k] = v; else delete i[k]; store.save(); if (i.estMin > i.estMax) toast(`${esc(i.nome)}: o mínimo está maior que o máximo.`, 'aviso'); }
+      $('[data-sit]', tr).innerHTML = situacaoEst(i); filtrar();
+    });
+  }
+
   function htmlLista(S) {
-    const p = store.planoCompras();
-    const fichas = ordenar(S.fichas);
-    if (!fichas.length) return '<section class="card vazio">Cadastre fichas técnicas para montar a lista de compras.</section>';
-    return `<div class="grade">
-      <section class="card nao-imprimir"><div class="card-titulo"><h2>Quanto você espera vender${aj('listaPeriodo')}</h2></div>
+    const p = store.planoCompras(), passa = store.filtroCozinha();
+    const fichas = ordenar(S.fichas.filter(passa)), L = store.listaCompras();
+    if (!fichas.length && !L.cats.length) return '<section class="card vazio">Cadastre fichas técnicas, ou o estoque mínimo e máximo dos insumos, para montar a lista de compras.</section>';
+    const pratos = fichas.concat(ordenar(S.combos.filter(passa)).map(c => Object.assign(Object.create(c), { combo: true })));
+    return `<div class="grade">${A.avisoCozinha()}
+      <section class="card nao-imprimir"><div class="card-titulo"><h2>Montar a lista${aj('listaPeriodo')}</h2><a class="btn btn-claro btn-sm" href="#/compras/insumos/contagem">Contar estoque</a></div>
         <div class="campos">
           <div class="campo largo"><label for="lPer">Período</label><select class="input" id="lPer">${[['semana', 'Próximos 7 dias'], ['quinzena', 'Próximos 15 dias'], ['mes', 'Próximos 30 dias']].map(([v, n]) => `<option value="${v}" ${p.periodo === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-          <div class="campo largo"><label for="lDlv">Vendas pelo delivery</label>${grupo(campoNum('id="lDlv"', p.deliveryPct), { suf: '%' })}<span class="ajuda">${p.dlvManual ? `Mudado só nesta lista. Na Configuração está ${n2(S.cfg.mixDeliveryPct)}%. <button type="button" class="btn btn-fantasma btn-sm" id="lDlvCfg">Usar o da Configuração</button>` : 'O mesmo da Configuração. Mude aqui só se esta semana for diferente.'}</span></div>
+          <div class="campo todo"><span class="rotulo-campo">Categorias</span>${chipsCat(L.cats, L.escolhidas, 'data-lcat', 'Todas')}<span class="ajuda">Escolha uma ou mais para montar o pedido por setor. A categoria de cada insumo se muda em Contar estoque.</span></div>
         </div>
+        ${pratos.length ? `<details class="de-onde" id="lPratos" style="margin-top:1rem" ${listaPratos ? 'open' : ''}><summary>Quanto você espera vender (${pratos.length} ${pratos.length === 1 ? 'prato' : 'pratos'})</summary>
         <p class="small muted" style="margin:.8rem 0 .4rem">Já vem preenchido com a média de vendas do mês de cada ficha e combo. Cada combo conta os pratos e as embalagens dele.</p>
         <div class="tabela-wrap"><table class="tabela num tabela-empilhada"><thead><tr><th>Prato</th><th class="dir">Média no mês</th><th class="dir">Porções no período</th></tr></thead><tbody>
-          ${fichas.concat(ordenar(S.combos).map(c => Object.assign(Object.create(c), { combo: true }))).map(f => `<tr><td>${esc(f.nome)}${f.combo ? ' <span class="selo selo-azul">combo</span>' : ''}</td><td class="dir">${f.vendasMes ? fmt.num(f.vendasMes, 0) : '—'}</td><td class="dir" style="width:9rem">${campoNum(`data-porc="${f.id}" aria-label="Porções de ${esc(f.nome)} no período"`, store.porcoesPrevistas(f))}</td></tr>`).join('')}
+          ${pratos.map(f => `<tr><td>${esc(f.nome)}${f.combo ? ' <span class="selo selo-azul">combo</span>' : ''}</td><td class="dir">${f.vendasMes ? fmt.num(f.vendasMes, 0) : '—'}</td><td class="dir" style="width:9rem">${campoNum(`data-porc="${f.id}" aria-label="Porções de ${esc(f.nome)} no período"`, store.porcoesPrevistas(f))}</td></tr>`).join('')}
         </tbody></table></div>
-        <div class="ferramentas" style="margin-top:.6rem"><button type="button" class="btn btn-claro btn-sm" id="lMedia">Voltar para a média de vendas</button></div>
+        <div class="ferramentas" style="margin-top:.6rem"><button type="button" class="btn btn-claro btn-sm" id="lMedia">Voltar para a média de vendas</button></div></details>` : ''}
       </section>
       <div id="listaRes"></div>
     </div>`;
   }
+  let listaPratos = false;
   function desenharLista(box) {
     const L = store.listaCompras();
-    if (!L.itens.length) { box.innerHTML = '<section class="card vazio">Informe quantas porções espera vender para ver a lista.</section>'; return; }
+    if (!L.itens.length) { box.innerHTML = '<section class="card vazio">Nada para comprar ainda. Informe quantas porções espera vender, ou o mínimo e o máximo em Contar estoque.</section>'; return; }
     const grupos = {};
     L.itens.forEach(i => { const k = i.fornecedorId || 'sem'; (grupos[k] = grupos[k] || []).push(i); });
     const ordem = Object.keys(grupos).sort((a, b) => (a === 'sem') - (b === 'sem') || ((store.fornecedor(a) || {}).nome || '').localeCompare((store.fornecedor(b) || {}).nome || '', 'pt-BR'));
     setTimeout(() => rotular(box), 0);
-    box.innerHTML = `<section class="card"><div class="so-impressao cab-impressao"><b>${esc(store.get().cfg.negocio || 'Lista de compras')}</b> · Lista de compras · próximos ${L.dias} dias · ${fmt.data(hoje())}</div><div class="card-titulo"><h2>O que comprar${aj('listaComprar')}</h2><span class="small muted">próximos ${L.dias} dias</span></div>
+    box.innerHTML = `<section class="card"><div class="so-impressao cab-impressao"><b>${esc(store.get().cfg.negocio || 'Lista de compras')}</b> · Lista de compras · próximos ${L.dias} dias · ${fmt.data(hoje())}</div><div class="card-titulo"><h2>O que comprar${aj('listaComprar')}</h2><span class="small muted">${L.escolhidas.length ? esc(L.escolhidas.join(', ')) + ' · ' : ''}próximos ${L.dias} dias</span></div>
       <dl class="kpis-mini num">
         <div><dt>Custo estimado</dt><dd>${fmt.brl(L.total)}</dd></div>
         <div><dt>Itens a comprar</dt><dd>${L.itens.filter(i => i.comprar > 0).length} de ${L.itens.length}</dd></div>
@@ -400,20 +495,21 @@
         return `<div class="grupo-compra">
         <div class="grupo-compra-topo"><div><b>${fo ? esc(fo.nome) : 'Sem fornecedor com preço registrado'}</b><span class="small muted"> · ${fmt.brl(sub)}</span></div>
           ${comprar.length ? `<div class="ferramentas"><button type="button" class="btn btn-claro btn-sm" data-copiar="${k}">Copiar pedido</button>${wa ? `<a class="btn btn-ouro btn-sm" href="${wa}" target="_blank" rel="noopener">Enviar no WhatsApp</a>` : fo ? `<span class="tiny muted">Cadastre o WhatsApp do fornecedor para enviar direto.</span>` : ''}</div>` : ''}</div>
-        <div class="tabela-wrap"><table class="tabela num tabela-empilhada"><thead><tr><th>Insumo</th><th class="dir">Precisa</th><th class="dir">Já tem</th><th class="dir">Comprar</th><th class="dir">Preço</th><th class="dir">Custo</th></tr></thead><tbody>
+        <div class="tabela-wrap"><table class="tabela num tabela-empilhada"><thead><tr><th>Insumo</th><th class="dir">Precisa</th><th class="dir">Contagem</th><th class="dir">Comprar</th><th class="dir">Preço</th><th class="dir">Custo</th></tr></thead><tbody>
         ${its.map(i => `<tr class="${i.comprar > 0 ? '' : 'linha-ok'}"><td><b>${esc(i.ins.nome)}</b>${i.ins.tipo === 'embalagem' ? ' <span class="selo selo-azul">embalagem</span>' : ''}</td>
-          <td class="dir">${qtdTxt(i.precisa, i.ins.unidade)}</td>
-          <td class="dir" style="width:8.5rem">${grupo(campoNum(`data-est="${i.ins.id}" aria-label="Estoque de ${esc(i.ins.nome)}"`, i.estoque || null), { suf: i.ins.unidade })}</td>
-          <td class="dir"><b>${i.comprar > 0 ? comprarTxt(i) : '<span class="cor-ok">tem o suficiente</span>'}</b></td>
+          <td class="dir">${i.precisa > 0 ? qtdTxt(i.precisa, i.ins.unidade) : '—'}${i.ins.estMin || i.ins.estMax ? `<br><span class="tiny muted">${[i.ins.estMin ? 'mín. ' + n2(i.ins.estMin) : '', i.ins.estMax ? 'máx. ' + n2(i.ins.estMax) : ''].filter(Boolean).join(' · ')}</span>` : ''}</td>
+          <td class="dir" style="width:8.5rem">${grupo(campoNum(`data-est="${i.ins.id}" aria-label="Estoque de ${esc(i.ins.nome)}"`, i.contado ? i.estoque : null), { suf: i.ins.unidade })}</td>
+          <td class="dir"><b>${i.comprar > 0 ? comprarTxt(i) : i.contado || i.precisa > 0 ? '<span class="cor-ok">tem o suficiente</span>' : ''}</b>${!i.contado && (i.ins.estMin || i.ins.estMax) ? '<span class="tiny cor-atencao"> falta contar</span>' : i.comprar > 0 && i.repor > i.precisa ? '<br><span class="tiny muted">completa o estoque</span>' : ''}</td>
           <td class="dir">${fmt.brl(i.preco)}/${i.ins.unidade}${i.melhor ? '' : `<br><span class="tiny muted">preço atual${i.fornecedorId ? ' · fornecedor de costume' : ''}</span>`}</td>
           <td class="dir">${fmt.brl(i.custo)}</td></tr>`).join('')}
         </tbody></table></div></div>`; }).join('')}
       <details class="formulas" style="margin-top:1rem"><summary>Como a lista é calculada</summary><div class="formula" style="margin-top:.5rem"><ul>
         <li><code>Ingrediente</code> = porções ÷ rendimento da ficha × quantidade líquida ÷ (1 − perda)</li>
-        <li><code>Embalagem 1 por prato</code> = porções × quantidade × parte das vendas no canal (delivery ${n2(store.planoCompras().deliveryPct)}%)</li>
+        <li><code>Embalagem 1 por prato</code> = porções × quantidade × parte das vendas no canal (delivery ${n2(store.planoCompras().deliveryPct)}%, em Configurações)</li>
         <li><code>Embalagem 1 por pedido</code> (sacola, kit) = o mesmo ÷ ${n2(store.get().cfg.itensPorPedido)} itens por pedido</li>
         <li><code>Combo</code> = os pratos dele × quantidade no combo, mais as embalagens do combo (as de 1 por pedido entram uma vez por combo)</li>
-        <li><code>Comprar</code> = precisa − já tem. Itens em unidade são arredondados para cima; com embalagem fechada (pacote, caixa), em pacotes inteiros.</li>
+        <li><code>Mínimo e máximo</code>: com a contagem no mínimo ou abaixo dele, a lista completa até o máximo. Se as vendas previstas pedirem mais que isso, vale o que as vendas pedem.</li>
+        <li><code>Comprar</code> = o maior entre o que precisa e o que falta para completar o estoque − contagem. Itens em unidade são arredondados para cima; com embalagem fechada (pacote, caixa), em pacotes inteiros.</li>
         <li><code>Custo</code> = comprar × preço, em centavos. Os totais somam os valores de cada linha.</li>
         <li><code>Fornecedor sugerido</code> = o de menor preço na última compra ou cotação de cada um. Sem isso, o fornecedor de costume do insumo e o preço atual.</li>
       </ul></div></details>
@@ -424,6 +520,7 @@
     rotular(el);
     const p = store.planoCompras();
     desenharLista(box);
+    const dp = $('#lPratos', el); if (dp) dp.addEventListener('toggle', () => { listaPratos = dp.open; });
     const redesenhar = () => setTimeout(() => {
       const a = document.activeElement, chave = a && a.dataset && a.dataset.est;
       desenharLista(box);
@@ -432,20 +529,19 @@
     el.addEventListener('change', e => {
       const t = e.target;
       if (t.dataset.porc) { const v = fmt.parse(t.value); if (v >= 0) p.qtd[t.dataset.porc] = v; else delete p.qtd[t.dataset.porc]; store.save(); redesenhar(); }
-      if (t.dataset.est) { const v = fmt.parse(t.value); if (v > 0) p.estoque[t.dataset.est] = v; else delete p.estoque[t.dataset.est]; store.save(); redesenhar(); }
-      if (t.id === 'lDlv') { const v = fmt.parse(t.value); if (v >= 0) { p.deliveryPct = Math.min(v, 100); p.dlvManual = true; } else p.dlvManual = false; store.save(); A.render(); }
+      if (t.dataset.est) { store.contar(t.dataset.est, t.value.trim() === '' ? NaN : fmt.parse(t.value), hoje()); redesenhar(); }
       if (t.id === 'lPer') { p.periodo = t.value; p.qtd = {}; store.save(); A.render(); }
     });
     el.addEventListener('click', e => {
       const t = e.target.closest('button'); if (!t) return;
       if (t.id === 'lMedia') { p.qtd = {}; store.save(); A.render(); }
-      if (t.id === 'lDlvCfg') { p.dlvManual = false; store.save(); A.render(); }
+      if (t.dataset.lcat != null) { const c = t.dataset.lcat, on = store.listaCompras().escolhidas; p.cats = !c ? [] : on.includes(c) ? on.filter(x => x !== c) : on.concat(c); store.save(); A.render(); return; }
       if (t.dataset.copiar) { const fo = store.fornecedor(t.dataset.copiar); const its = store.listaCompras().itens.filter(i => (i.fornecedorId || 'sem') === t.dataset.copiar && i.comprar > 0); copiar(mensagem(fo, its, 'pedido')); }
     });
   }
 
   /* Cotação: vários itens para vários fornecedores. A seleção fica na memória enquanto o app está aberto. */
-  const cot = { itens: null, forn: null, busca: '' };
+  const cot = { itens: null, forn: null, busca: '', cat: '', tudo: new Set() };
   function cotIniciar(S) {
     if (!cot.itens) {
       cot.itens = {};
@@ -456,6 +552,8 @@
     [...cot.forn].forEach(id => { if (!store.fornecedor(id)) cot.forn.delete(id); });
   }
   const cotSelecionados = () => ordenar(Object.keys(cot.itens).map(id => store.insumo(id)).filter(Boolean)).map(ins => ({ ins, qtd: cot.itens[ins.id] }));
+  /* Só o que este fornecedor vende. "Mandar todos" vale para quem ainda não tem as categorias marcadas. */
+  const itensDe = (fo, itens) => cot.tudo.has(fo.id) ? itens : itens.filter(x => store.fornece(fo, x.ins));
   function msgCotacao(fo, itens) {
     return `Olá${fo ? ', ' + fo.nome : ''}! Pode me passar o preço atual destes itens?\n\n` +
       itens.map(({ ins, qtd }) => `• ${ins.nome}${qtd > 0 ? ': ' + qtdTxt(qtd, ins.unidade) : ''}`).join('\n') + '\n\nObrigado!';
@@ -463,19 +561,20 @@
 
   function htmlCotacao(S) {
     cotIniciar(S);
-    const ins = ordenar(S.insumos);
+    const ins = ordenar(S.insumos.filter(store.filtroCozinha())), catsI = [...new Set(ins.map(store.catInsumo))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    if (!catsI.includes(cot.cat)) cot.cat = '';
     const linhas = ins.map(i => ({ i, precos: store.precosPorFornecedor(i.id) })).filter(x => x.precos.length)
       .sort((a, b) => (b.precos.length > 1) - (a.precos.length > 1) || a.i.nome.localeCompare(b.i.nome, 'pt-BR'));
     const delCot = p => p.origem === 'cotação' ? ` <button type="button" class="btn btn-fantasma btn-icone btn-mini" data-del-cot="${p.id}" aria-label="Excluir esta cotação">✕</button>` : '';
-    return `<section class="card"><div class="card-titulo"><h2>Pedir cotação${aj('pedirCotacao')}</h2><span class="small muted">vários itens, vários fornecedores</span></div>
+    return `${A.avisoCozinha()}<section class="card"><div class="card-titulo"><h2>Pedir cotação${aj('pedirCotacao')}</h2><span class="small muted">vários itens, vários fornecedores</span></div>
         ${!ins.length ? '<p class="muted small">Cadastre insumos primeiro.</p>' : `<div class="cot-passos">
           <div class="cot-passo"><h3>1. Itens <span class="small muted" id="cotN"></span></h3>
-            <div class="cot-barra"><input class="input" type="search" id="cotBusca" placeholder="Buscar insumo" aria-label="Buscar insumo" value="${esc(cot.busca)}">
+            <div class="cot-barra"><input class="input" type="search" id="cotBusca" placeholder="Buscar insumo" aria-label="Buscar insumo" value="${esc(cot.busca)}"><select class="input" id="cotCat" aria-label="Categoria"><option value="">Todas as categorias</option>${catsI.map(c => `<option ${c === cot.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
               <button type="button" class="btn btn-claro btn-sm" data-cot="lista">Usar a lista de compras</button><button type="button" class="btn btn-fantasma btn-sm" data-cot="limpar">Desmarcar todos</button></div>
-            <div class="cot-itens" id="cotItens">${ins.map(i => { const on = i.id in cot.itens; return `<div class="cot-item ${on ? 'on' : ''}" data-nome="${esc(semAcentoCot(i.nome))}">
+            <div class="cot-itens" id="cotItens">${ins.map(i => { const on = i.id in cot.itens; return `<div class="cot-item ${on ? 'on' : ''}" data-nome="${esc(semAcentoCot(i.nome))}" data-cat="${esc(store.catInsumo(i))}">
               <label><input type="checkbox" data-cot-ins="${i.id}" ${on ? 'checked' : ''}><span>${esc(i.nome)}${i.tipo === 'embalagem' ? ' <span class="selo selo-azul">embalagem</span>' : ''}</span></label>
               <span class="cot-qtd">${grupo(campoNum(`data-cot-qtd="${i.id}" aria-label="Quantidade de ${esc(i.nome)}" placeholder="qtd."`, on && cot.itens[i.id] > 0 ? cot.itens[i.id] : null), { suf: i.unidade })}</span></div>`; }).join('')}
-              <p class="muted small" id="cotVazio" hidden>Nenhum insumo com esse nome.</p></div>
+              <p class="muted small" id="cotVazio" hidden>Nenhum insumo com esse filtro.</p></div>
             <span class="ajuda">A quantidade é opcional. Sem ela, a mensagem pede só o preço.</span>
           </div>
           <div class="cot-passo"><h3>2. Fornecedores</h3>
@@ -512,6 +611,13 @@
   function montarCotacao(el) {
     rotular(el);
     const box = $('#cotItens', el);
+    /* escolheu quem respondeu: mostra só o que ele fornece (e o que já tiver preço digitado) */
+    const filtrarPrecos = () => {
+      const fo = store.fornecedor($('#cForn', el).value), ls = [...el.querySelectorAll('[data-rc]')];
+      const dele = fo ? ls.filter(i => store.fornece(fo, store.insumo(i.dataset.rc))) : [];
+      ls.forEach(i => { i.closest('tr').hidden = !!dele.length && !cot.tudo.has(fo.id) && !dele.includes(i) && !i.value.trim(); });
+    };
+    if ($('#cForn', el)) $('#cForn', el).addEventListener('change', filtrarPrecos);
     const desenharEnvio = () => {
       const itens = cotSelecionados();
       const n = $('#cotN', el); if (n) n.textContent = itens.length ? `· ${itens.length} marcado${itens.length === 1 ? '' : 's'}` : '';
@@ -519,10 +625,11 @@
       if (env) {
         const forns = ordenar(store.get().fornecedores.filter(f => cot.forn.has(f.id)));
         env.innerHTML = !itens.length ? '<p class="muted small">Marque pelo menos um item.</p>' : !forns.length ? '<p class="muted small">Marque pelo menos um fornecedor.</p>'
-          : `<div class="cot-envios">${forns.map(f => { const msg = msgCotacao(f, itens), url = linkWhats(f.telefone, msg); return `<div class="cot-envio"><b>${esc(f.nome)}</b>
-              <div class="ferramentas">${url ? `<a class="btn btn-ouro btn-sm" href="${url}" target="_blank" rel="noopener" data-enviado="${f.id}">Enviar no WhatsApp</a>` : ''}<button type="button" class="btn btn-claro btn-sm" data-cot-copiar="${f.id}">Copiar</button></div></div>`; }).join('')}</div>
-            <details class="de-onde"><summary>Ver a mensagem</summary><pre class="cot-previa">${esc(msgCotacao(forns[0], itens))}</pre></details>
-            <p class="tiny muted" style="margin:.5rem 0 0">O WhatsApp não deixa um site mandar sozinho para vários contatos: toque em cada botão. Cada fornecedor recebe a mensagem com o próprio nome.</p>`;
+          : `<div class="cot-envios">${forns.map(f => { const its = itensDe(f, itens), msg = msgCotacao(f, its), url = its.length && linkWhats(f.telefone, msg);
+              return `<div class="cot-envio"><div><b>${esc(f.nome)}</b><br><span class="tiny muted">${its.length ? `${its.length} de ${itens.length} ${itens.length === 1 ? 'item' : 'itens'}` : 'Nenhum dos itens marcados é dele'}</span></div>
+              <div class="ferramentas">${its.length ? `${url ? `<a class="btn btn-ouro btn-sm" href="${url}" target="_blank" rel="noopener" data-enviado="${f.id}">Enviar no WhatsApp</a>` : ''}<button type="button" class="btn btn-claro btn-sm" data-cot-copiar="${f.id}">Copiar</button>` : `<button type="button" class="btn btn-claro btn-sm" data-edit-forn="${f.id}">Escolher o que ele fornece</button><button type="button" class="btn btn-fantasma btn-sm" data-cot-tudo="${f.id}">Mandar todos</button>`}</div>
+              ${its.length ? `<details class="de-onde cot-msg"><summary>Ver a mensagem</summary><pre class="cot-previa">${esc(msg)}</pre><div class="ferramentas"><button type="button" class="btn btn-fantasma btn-sm" data-edit-forn="${f.id}">Mudar o que ele fornece</button>${cot.tudo.has(f.id) ? `<button type="button" class="btn btn-fantasma btn-sm" data-cot-tudo="${f.id}">Mandar só o que ele fornece</button>` : ''}</div></details>` : ''}</div>`; }).join('')}</div>
+            <p class="tiny muted" style="margin:.5rem 0 0">Cada fornecedor recebe só os itens que ele fornece, com o próprio nome. O WhatsApp não deixa um site mandar sozinho para vários contatos: toque em cada botão.</p>`;
       }
       const pr = $('#cotPrecos', el);
       if (pr) {
@@ -532,14 +639,16 @@
           </tbody></table></div>
           <div class="ferramentas" style="margin-top:.7rem"><button class="btn btn-primario" type="submit">Registrar preços</button><span class="tiny muted">Deixe em branco o que o fornecedor não passou.</span></div>`
           : '<p class="muted small">Marque os itens em "Pedir cotação" para digitar os preços de cada um aqui.</p>';
+        filtrarPrecos();
       }
     };
     if (box) {
       const filtrar = () => {
         const q = semAcentoCot(cot.busca).trim(); let vis = 0;
-        box.querySelectorAll('.cot-item').forEach(d => { const ok = !q || d.dataset.nome.includes(q); d.hidden = !ok; if (ok) vis++; });
+        box.querySelectorAll('.cot-item').forEach(d => { const ok = (!q || d.dataset.nome.includes(q)) && (!cot.cat || d.dataset.cat === cot.cat); d.hidden = !ok; if (ok) vis++; });
         $('#cotVazio', el).hidden = vis > 0;
       };
+      $('#cotCat', el).addEventListener('change', e => { cot.cat = e.target.value; filtrar(); });
       $('#cotBusca', el).addEventListener('input', e => { cot.busca = e.target.value; filtrar(); });
       filtrar();
       el.addEventListener('change', e => {
@@ -569,7 +678,9 @@
         A.render(); toast(`${L.length} itens da lista de compras marcados.`); return;
       }
       const c = e.target.closest('[data-cot-copiar]');
-      if (c) { copiar(msgCotacao(store.fornecedor(c.dataset.cotCopiar), cotSelecionados())); return; }
+      if (c) { const fo = store.fornecedor(c.dataset.cotCopiar); copiar(msgCotacao(fo, itensDe(fo, cotSelecionados()))); return; }
+      const td = e.target.closest('[data-cot-tudo]');
+      if (td) { const id = td.dataset.cotTudo; if (cot.tudo.has(id)) cot.tudo.delete(id); else cot.tudo.add(id); desenharEnvio(); return; }
       const t = e.target.closest('[data-del-cot]');
       if (t && await confirmar('Excluir cotação?', 'Ela sai do comparativo de preços.', 'Excluir', 'btn-perigo')) { const S = store.get(); S.cotacoes = store.cotacoes().filter(x => x.id !== t.dataset.delCot); store.save(); A.render(); }
     });

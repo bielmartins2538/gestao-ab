@@ -154,11 +154,11 @@
     if (params[0] && params[1] === 'imprimir') return telaImprimirFicha(params[0]);
     if (params[0]) return telaEditorFicha(params[0]);
     const S = store.get();
-    const cats = [...new Set(S.fichas.map(f => f.categoria).filter(Boolean))].sort();
+    const cats = [...new Set(S.fichas.filter(store.filtroCozinha()).map(f => f.categoria).filter(Boolean))].sort(); if (!cats.includes(filtroFichas.categoria)) filtroFichas.categoria = '';
     return {
       titulo: 'Fichas técnicas',
       topo: '<button class="btn btn-claro btn-sm" data-acao="colar" data-tipo="cardapio">' + FT.ic('colar') + 'Colar cardápio</button><button class="btn btn-primario btn-sm" data-nova-ficha>+ Nova ficha</button>',
-      html: `
+      html: `${A.avisoCozinha()}
       <div class="ferramentas">
         <input class="input busca" type="search" placeholder="Buscar ficha" aria-label="Buscar ficha" id="fBusca" value="${esc(filtroFichas.busca)}">
         <select class="input" style="width:auto" id="fCat" aria-label="Categoria"><option value="">Todas as categorias</option>${cats.map(c => `<option ${c === filtroFichas.categoria ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
@@ -168,7 +168,7 @@
       montar(el) {
         const desenhar = () => {
           const q = filtroFichas.busca.toLowerCase();
-          const itens = S.fichas.map(f => ({ f, s: store.fichaCalc(f, 'salao'), d: store.fichaCalc(f, 'delivery') }))
+          const itens = S.fichas.filter(store.filtroCozinha()).map(f => ({ f, s: store.fichaCalc(f, 'salao'), d: store.fichaCalc(f, 'delivery') }))
             .filter(x => (!q || x.f.nome.toLowerCase().includes(q)) && (!filtroFichas.categoria || x.f.categoria === filtroFichas.categoria))
             .filter(x => { const algum = k => x.s[k] || x.d[k]; return { margem: () => algum('margemBaixa'), cmv: () => algum('cmvAlto'), ok: () => !algum('abaixoMeta') }[filtroFichas.status]?.() ?? true; })
             .sort((a, b) => a.f.nome.localeCompare(b.f.nome, 'pt-BR'));
@@ -477,10 +477,10 @@
   const filtroCard = { canal: 'salao', categoria: '', abaixo: false, ordem: 'margem', busca: '' };
   telas.cardapio = () => {
     const S = store.get();
-    const cats = [...new Set(S.fichas.map(f => f.categoria).filter(Boolean))].sort();
+    const cats = [...new Set(S.fichas.filter(store.filtroCozinha()).map(f => f.categoria).filter(Boolean))].sort(); if (!cats.includes(filtroCard.categoria)) filtroCard.categoria = '';
     return {
       titulo: `Cardápio${aj('cardapio')}`,
-      html: `
+      html: `${A.avisoCozinha()}
       <div class="ferramentas">
         <div class="segmentado" role="group" aria-label="Canal">${CANAIS.map(([c, n]) => `<button type="button" data-canal="${c}" aria-pressed="${filtroCard.canal === c}">${n}</button>`).join('')}</div>
         <input class="input busca" type="search" placeholder="Buscar prato" aria-label="Buscar prato" id="cBusca" value="${esc(filtroCard.busca)}">
@@ -494,7 +494,7 @@
         $('#cOrdem', el).value = filtroCard.ordem;
         const desenhar = () => {
           const q = filtroCard.busca.toLowerCase();
-          let itens = S.fichas.map(f => ({ f, r: store.fichaCalc(f, filtroCard.canal) }))
+          let itens = S.fichas.filter(store.filtroCozinha()).map(f => ({ f, r: store.fichaCalc(f, filtroCard.canal) }))
             .filter(x => (!q || x.f.nome.toLowerCase().includes(q)) && (!filtroCard.categoria || x.f.categoria === filtroCard.categoria) && (!filtroCard.abaixo || x.r.abaixoMeta));
           itens.sort(filtroCard.ordem === 'nome' ? (a, b) => a.f.nome.localeCompare(b.f.nome, 'pt-BR') : filtroCard.ordem === 'lucro' ? (a, b) => (b.r.lucro || -1e9) - (a.r.lucro || -1e9) : (a, b) => (a.r.valido ? a.r.margem : 9) - (b.r.valido ? b.r.margem : 9));
           $('#cardGrid', el).innerHTML = itens.length ? itens.map(({ f, r }) => `

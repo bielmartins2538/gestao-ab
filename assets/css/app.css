@@ -474,3 +474,19 @@ body.tut-aberto { overflow: hidden; }
   .desp-linha { grid-template-columns: minmax(0, 1fr) 130px 40px; padding-bottom: .6rem; border-bottom: 1px solid var(--linha); }
   .desp-linha [data-d="nome"] { grid-column: 1 / -1; }
 }
+
+/* categorias, estoque e troca de unidade */
+.chips-f { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0; }
+.chips-f button, .chips-f label span { display: inline-flex; align-items: center; min-height: 40px; padding: .3rem .85rem; border: 1px solid var(--linha); border-radius: 999px; background: #fff; color: var(--tinta-2); font-family: inherit; font-weight: 600; font-size: .86rem; line-height: 1.2; cursor: pointer; }
+.chips-f button:hover, .chips-f label:hover span { border-color: var(--azul-300); }
+.chips-f button[aria-pressed=true], .chips-f input:checked + span { background: var(--azul-800); border-color: var(--azul-800); color: #fff; }
+.chips-f label { position: relative; } .chips-f input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; } .chips-f input:focus-visible + span { outline: 3px solid var(--azul-300); outline-offset: 2px; }
+.marca-cats { border: 0; padding: 0; margin: 0; min-width: 0; } .marca-cats legend, .rotulo-campo { display: block; font-size: .85rem; font-weight: 600; color: var(--tinta-2); padding: 0; }
+.est-campos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-top: .3rem; } .est-campos label { font-size: .8rem; }
+.conv-un { background: var(--azul-50); border-radius: var(--raio-sm); padding: .7rem; margin-top: .5rem; }
+.est-num { width: 8.5rem; } .tab-cont td:nth-child(5) { width: 11rem; } .input.invalido { border-color: #C8161D; }
+.linha-cx { display: flex; gap: .6rem; align-items: flex-start; cursor: pointer; } .linha-cx input { width: 20px; height: 20px; flex: none; accent-color: var(--azul-800); } .linha-cx small { display: block; font-weight: 400; color: var(--tinta-2); }
+.aviso-cozinha { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; background: var(--azul-50); border-radius: var(--raio-sm); padding: .5rem .9rem; margin-bottom: 1rem; font-size: .9rem; } .grade > .aviso-cozinha { margin: 0; }
+.cot-msg { flex: 1 1 100%; } .cot-barra select.input { flex: 0 1 200px; } tr[hidden] { display: none !important; }
+@media print { .aviso-cozinha { display: none; } }
+@media (max-width: 560px) { .est-campos { gap: .4rem; } .est-campos .input { padding-inline: .5rem; } .est-campos .sufixo { padding-inline: .4rem; } }

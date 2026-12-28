@@ -90,7 +90,7 @@
 /* Blocos que surgem ao rolar */
 (function () {
   if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const grupos = ['.ini-casas figure', '.ini-lista label', '.ini-passos li', '.ini-maos li', '.ini-faq details', '.ini-retrato', '.ini-nome', '.ini-bio', '.ini-comp li', '.ini-ext article', '.contato-card'];
+  const grupos = ['.ini-dupla', '.ini-acao', '.ini-lista label', '.ini-passos li', '.ini-maos li', '.ini-faq details', '.ini-retrato', '.ini-nome', '.ini-bio', '.ini-comp li', '.ini-braco > img', '.ini-ext article', '.contato-card'];
   const alvos = [...document.querySelectorAll('main .secao-cab')];
   grupos.forEach(g => document.querySelectorAll(g).forEach(e => {
     e.style.setProperty('--d', [...e.parentElement.children].indexOf(e) * .08 + 's');
@@ -217,7 +217,7 @@
     }));
     botao.textContent = sim.length ? 'Enviar a lista para o André' : 'Falar com o André';
     botao.href = FT.contato.linkWhats(sim.length
-      ? 'Olá, André! Marquei no site da Gestão A & B o que acontece na minha casa:\n' + sim.map(c => '- ' + c.value).join('\n') + '\nQuero conversar sobre a consultoria.'
+      ? 'Olá, André! Marquei no site da Gestão A & B o que acontece na minha operação:\n' + sim.map(c => '- ' + c.value).join('\n') + '\nQuero conversar sobre a consultoria.'
       : botao.dataset.whats);
   }
   caixas.forEach(c => c.addEventListener('change', atualizar));
