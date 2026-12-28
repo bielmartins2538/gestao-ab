@@ -19,7 +19,7 @@ Depois abra http://localhost:5360.
 
 | Arquivo | O que faz |
 |---|---|
-| `index.html` | Página inicial da Gestão A & B: a consultoria presencial, quem faz (André Cardoso) e as Soluções A&B (Fichas e CMV, Escala 5x2) |
+| `index.html` | Página inicial da Gestão A & B: as Soluções A&B (Fichas e CMV, Escala 5x2, Checklist), o trabalho presencial e quem faz (André Cardoso) |
 | `fichas.html` | Página do Fichas e CMV: demonstração interativa, recursos, como funciona, planos, quem faz, dúvidas |
 | `app.html` | App: painel, fichas, cardápio, combos, compras (com lista de compras e cotação entre fornecedores), despesas, nutrição, relatórios, configurações |
 | `assets/css/base.css` | Identidade visual compartilhada (azul, branco e dourado; botões e cards arredondados) |

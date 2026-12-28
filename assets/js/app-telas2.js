@@ -42,6 +42,8 @@
     const cats = [...new Set(S.insumos.map(i => i.categoria).filter(Boolean).concat(CATS_PRONTAS))];
     const converte = !novo && store.temHistorico(ins.id), cont = ins ? store.planoCompras().estoque[ins.id] : null;
     let salvo = null, tocouTaco = false;
+    const costume = ins ? store.fornecedoresDe(ins) : [];
+    const selForn = k => `<div><label for="iForn${k}">${k + 1}º fornecedor</label><select class="input" id="iForn${k}" data-iforn><option value="">Nenhum</option>${S.fornecedores.slice().sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).map(fo => `<option value="${fo.id}" ${fo.id === costume[k] ? 'selected' : ''}>${esc(fo.nome)}</option>`).join('')}</select></div>`;
     return modal({
       titulo: novo ? 'Novo insumo' : 'Editar insumo',
       corpo: `<div class="campos">
@@ -53,7 +55,8 @@
         <div class="campo largo"><label for="iPacQtd">Vem em embalagem fechada? Nome e quanto vem</label>${aj('pacote')}<div class="pacote-campos"><input class="input" id="iPacNome" value="${esc(d.pacoteNome || '')}" placeholder="pacote, caixa…" aria-label="Nome da embalagem fechada">${grupo(campoNum('id="iPacQtd" aria-label="Quanto vem nela"', d.pacoteQtd), { suf: `<span id="iPacUn">${d.unidade}</span>` })}</div><span class="ajuda">Ex.: pacote com 50 un, caixa com 12 un, saco com 5 kg. Opcional.</span></div>
         <div class="campo todo"><span class="rotulo-campo">Estoque${aj('estoqueMinMax')}</span><div class="est-campos">
           ${[['iMin', 'Mínimo', d.estMin], ['iMax', 'Máximo', d.estMax], ['iCont', 'Contagem', cont]].map(([id, n, v]) => `<div><label for="${id}">${n}</label>${grupo(campoNum(`id="${id}"`, v), { suf: `<span data-un>${d.unidade}</span>` })}</div>`).join('')}</div><span class="ajuda">Opcional. Quando a contagem chega no mínimo, a lista de compras completa até o máximo.</span></div>
-        <div class="campo largo"><label for="iForn">Fornecedor de costume</label><select class="input" id="iForn"><option value="">Nenhum</option>${S.fornecedores.map(fo => `<option value="${fo.id}" ${fo.id === d.fornecedorId ? 'selected' : ''}>${esc(fo.nome)}</option>`).join('')}</select><span class="ajuda">Já vem escolhido ao registrar a compra deste insumo.</span></div>
+        <div class="campo todo"><span class="rotulo-campo">Fornecedores de costume${aj('fornCostume')}</span><div class="forn-campos" id="iForns">${selForn(0)}${selForn(1)}${selForn(2)}${costume.slice(3).map((_, k) => selForn(k + 3)).join('')}</div>
+          ${S.fornecedores.length > 3 ? '<button type="button" class="btn btn-fantasma btn-sm" id="iFornMais">+ Mais um fornecedor</button>' : ''}<span class="ajuda">O 1º já vem escolhido ao registrar a compra. Todos entram na cotação deste insumo.</span></div>
         <div class="campo largo" id="iGunBox"><label for="iGun">Peso de 1 unidade</label>${aj('pesoUnidade')}${grupo(campoNum('id="iGun"', d.gUn), { suf: 'g' })}<span class="ajuda">Opcional, para a tabela nutricional.</span></div>
         <div class="campo todo"><label for="iTaco">Correspondência na tabela nutricional (TACO, IBGE ou USDA)</label>${aj('taco')}<input class="input" id="iTacoBusca" type="search" placeholder="Buscar entre ${FT.TACO.lista.length} alimentos (ex.: salmão cru)" autocomplete="off" style="margin-bottom:.4rem"><select class="input" id="iTaco">${opcoesTaco(d.tacoId)}</select><span class="ajuda" id="iTacoAjuda">Escolha só se o alimento for o mesmo (cru ou cozido também conta). Na dúvida, deixe sem correspondência.</span></div>
         <div class="campo todo"><details class="de-onde rotulo-ins" id="iRot" ${d.rotulo ? 'open' : ''}><summary>Ou use os valores do rótulo da embalagem${aj('rotulo')}</summary>
@@ -75,6 +78,8 @@
           if (x > 0) preencher(p.inverte ? 1 / x : x);
         };
         $('#iConvX', dlg).addEventListener('input', conv);
+        const mais = $('#iFornMais', dlg), nForn = () => dlg.querySelectorAll('[data-iforn]').length;
+        if (mais) { mais.hidden = nForn() >= S.fornecedores.length; mais.onclick = () => { $('#iForns', dlg).insertAdjacentHTML('beforeend', selForn(nForn())); $('#iForn' + (nForn() - 1), dlg).focus(); mais.hidden = nForn() >= S.fornecedores.length; }; }
         const ajusta = e => { const u = $('#iUn', dlg).value; $('#iGunBox', dlg).hidden = u !== 'un'; $('#iPacUn', dlg).textContent = u; dlg.querySelectorAll('[data-un]').forEach(x => { x.textContent = u; });
           if (e && converte) { preencher(1); const p = u !== d.unidade && perguntaUn(d.unidade, u); $('#iConvX', dlg).value = p && d.unidade === 'un' && u === 'kg' && d.gUn > 0 ? nCampo(d.gUn / 1000) : ''; conv(); if (p) $('#iConvX', dlg).focus(); } }; $('#iUn', dlg).onchange = ajusta; ajusta();
         const base = () => { $('#iRotPorcBox', dlg).hidden = $('#iRotBase', dlg).value === '100'; }; $('#iRotBase', dlg).onchange = base; base();
@@ -134,7 +139,9 @@
         else if (novo) { o.tacoId = null; o.tacoMatch = 'nenhuma'; }
         const pac = fmt.parse($('#iPacQtd', f).value);
         if (pac > 0) { o.pacoteQtd = pac; o.pacoteNome = $('#iPacNome', f).value.trim().slice(0, 30) || 'pacote'; } else { delete o.pacoteQtd; delete o.pacoteNome; }
-        if ($('#iForn', f).value) o.fornecedorId = $('#iForn', f).value; else delete o.fornecedorId;
+        const fs = [...new Set([...f.querySelectorAll('[data-iforn]')].map(x => x.value).filter(Boolean))];
+        if (fs.length) o.fornecedorId = fs[0]; else delete o.fornecedorId;
+        if (fs.length > 1) o.outrosFornecedores = fs.slice(1); else delete o.outrosFornecedores;
         if (est.iMin > 0) o.estMin = est.iMin; else delete o.estMin;
         if (est.iMax > 0) o.estMax = est.iMax; else delete o.estMax;
         o.tacoAuto = 1;
@@ -293,7 +300,7 @@
           }
           if (t.id === 'cNovoIns') { const ins = await A.editarInsumo(); if (ins) { const ss = $$('[data-cn="ins"]', el); ss.forEach(x => x.insertAdjacentHTML('beforeend', `<option value="${ins.id}">${esc(ins.nome)}</option>`)); const s = ss[ss.length - 1]; s.value = ins.id; s.dispatchEvent(new Event('change', { bubbles: true })); } }
           if (t.dataset.editForn) { if (await editarFornecedor(store.fornecedor(t.dataset.editForn))) A.render(); }
-          if (t.dataset.delForn) { const fo = store.fornecedor(t.dataset.delForn); if (await confirmar('Excluir fornecedor?', `<b>${esc(fo.nome)}</b> será removido. As compras continuam no histórico, sem fornecedor.`, 'Excluir', 'btn-perigo')) { S.compras.forEach(c => { if (c.fornecedorId === fo.id) c.fornecedorId = null; }); store.remove('fornecedores', fo.id); A.render(); } }
+          if (t.dataset.delForn) { const fo = store.fornecedor(t.dataset.delForn); if (await confirmar('Excluir fornecedor?', `<b>${esc(fo.nome)}</b> será removido. As compras continuam no histórico, sem fornecedor.`, 'Excluir', 'btn-perigo')) { S.compras.forEach(c => { if (c.fornecedorId === fo.id) c.fornecedorId = null; }); S.insumos.forEach(i => { const fs = store.fornecedoresDe(i).filter(id => id !== fo.id); delete i.fornecedorId; delete i.outrosFornecedores; if (fs.length) i.fornecedorId = fs[0]; if (fs.length > 1) i.outrosFornecedores = fs.slice(1); }); store.remove('fornecedores', fo.id); A.render(); } }
           if (t.dataset.delCompra) {
             if (await confirmar('Excluir compra?', 'Ela sai do histórico. Se o preço em uso for o desta compra, volta a valer o da compra anterior.', 'Excluir', 'btn-perigo')) {
               store.excluirCompra(t.dataset.delCompra); A.render();
@@ -329,7 +336,7 @@
             lerLinhas();
             const t = e.target;
             if (t.dataset.cn === 'ins') { const ins = store.insumo(t.value); const l = nota.linhas[+t.closest('[data-n]').dataset.n]; l.un = ins ? ins.unidade : '';
-              if (ins && ins.fornecedorId && !nota.forn && store.fornecedor(ins.fornecedorId)) { nota.forn = ins.fornecedorId; $('#cForn', el).value = ins.fornecedorId; }
+              if (ins && !nota.forn && store.fornecedoresDe(ins)[0]) { nota.forn = store.fornecedoresDe(ins)[0]; $('#cForn', el).value = nota.forn; }
               redesenharLinhas(); const q = $(`[data-n="${t.closest('[data-n]').dataset.n}"] [data-cn="qtd"]`, el); if (q) q.focus(); return; }
             previa();
           });
@@ -541,7 +548,12 @@
   }
 
   /* Cotação: vários itens para vários fornecedores. A seleção fica na memória enquanto o app está aberto. */
-  const cot = { itens: null, forn: null, busca: '', cat: '', tudo: new Set() };
+  const cot = { itens: null, forn: null, busca: '', cat: '', tudo: new Set(), abertos: new Set() };
+  A.zerar.push(() => {
+    Object.assign(cot, { itens: null, forn: null, busca: '', cat: '', tudo: new Set(), abertos: new Set() });
+    Object.assign(nota, { data: null, forn: '', linhas: [linhaVazia()] }); Object.assign(filtroCont, { busca: '', cat: '' });
+    ultimoImpacto = null; insumoHist = null; listaPratos = false;
+  });
   function cotIniciar(S) {
     if (!cot.itens) {
       cot.itens = {};
@@ -563,9 +575,6 @@
     cotIniciar(S);
     const ins = ordenar(S.insumos.filter(store.filtroCozinha())), catsI = [...new Set(ins.map(store.catInsumo))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
     if (!catsI.includes(cot.cat)) cot.cat = '';
-    const linhas = ins.map(i => ({ i, precos: store.precosPorFornecedor(i.id) })).filter(x => x.precos.length)
-      .sort((a, b) => (b.precos.length > 1) - (a.precos.length > 1) || a.i.nome.localeCompare(b.i.nome, 'pt-BR'));
-    const delCot = p => p.origem === 'cotação' ? ` <button type="button" class="btn btn-fantasma btn-icone btn-mini" data-del-cot="${p.id}" aria-label="Excluir esta cotação">✕</button>` : '';
     return `${A.avisoCozinha()}<section class="card"><div class="card-titulo"><h2>Pedir cotação${aj('pedirCotacao')}</h2><span class="small muted">vários itens, vários fornecedores</span></div>
         ${!ins.length ? '<p class="muted small">Cadastre insumos primeiro.</p>' : `<div class="cot-passos">
           <div class="cot-passo"><h3>1. Itens <span class="small muted" id="cotN"></span></h3>
@@ -582,42 +591,87 @@
             <button type="button" class="btn btn-fantasma btn-sm" id="novoForn">+ Fornecedor</button>
             <h3 style="margin-top:1rem">3. Enviar</h3>
             <div id="cotEnvio"></div>
+            <h3 style="margin-top:1rem">4. Comparar</h3>
+            <p class="small" style="margin:.2rem 0 .5rem">Quando eles responderem, digite os preços e veja quem está mais barato.</p>
+            <button type="button" class="btn btn-primario btn-sm" data-cot="comparar">Comparar os preços</button>
           </div>
         </div>`}
       </section>
 
-      <section class="card"><div class="card-titulo"><h2>Registrar os preços recebidos${aj('registrarPrecos')}</h2></div>
-        <form id="fCot" novalidate>
-          <div class="campos">
-            <div class="campo largo"><label for="cForn">Fornecedor que respondeu</label><select class="input" id="cForn" required><option value="">Escolha…</option>${ordenar(S.fornecedores).map(f => `<option value="${f.id}">${esc(f.nome)}</option>`).join('')}</select><button type="button" class="btn btn-fantasma btn-sm" id="cNovoForn">+ Fornecedor</button></div>
-            <div class="campo largo"><label for="cData">Data</label><input class="input" type="date" id="cData" value="${hoje()}" max="${hoje()}"></div>
-          </div>
-          <div id="cotPrecos" style="margin-top:.8rem"></div>
-        </form>
-        <p class="tiny muted" style="margin:.6rem 0 0">Cotação não muda o custo das fichas. Quando comprar, registre em Registrar compra.</p>
+      <section class="card" id="cotComparar" tabindex="-1"><div class="card-titulo"><h2>Comparar os preços${aj('registrarPrecos')}</h2><span class="small muted">o mais barato fica verde</span></div>
+        <div id="cotPrecos"></div>
+        <p class="tiny muted" style="margin:.6rem 0 0">Cada preço é salvo quando você sai do campo. Cotação não muda o custo das fichas. Quando comprar, registre em Registrar compra.</p>
       </section>
 
-      <section class="card"><div class="card-titulo"><h2>Comparativo de preços${aj('cotacao')}</h2><span class="small muted">último preço de cada fornecedor</span></div>
+      <section class="card" id="cotHist">${htmlUltimos(S)}</section>`;
+  }
+  /* Último preço de cada fornecedor, de todos os insumos (cotações e compras) */
+  function htmlUltimos(S) {
+    const ins = ordenar(S.insumos.filter(store.filtroCozinha()));
+    const linhas = ins.map(i => ({ i, precos: store.precosPorFornecedor(i.id) })).filter(x => x.precos.length)
+      .sort((a, b) => (b.precos.length > 1) - (a.precos.length > 1) || a.i.nome.localeCompare(b.i.nome, 'pt-BR'));
+    const delCot = p => p.origem === 'cotação' ? ` <button type="button" class="btn btn-fantasma btn-icone btn-mini" data-del-cot="${p.id}" aria-label="Excluir esta cotação">✕</button>` : '';
+    return `<div class="card-titulo"><h2>Últimos preços de cada fornecedor${aj('cotacao')}</h2><span class="small muted">de compras e cotações</span></div>
         ${linhas.length ? `<div class="tabela-wrap"><table class="tabela num tabela-empilhada"><thead><tr><th>Insumo</th><th class="dir">Preço nas fichas</th><th>Melhor oferta</th><th>Outros fornecedores</th></tr></thead><tbody>
         ${linhas.map(({ i, precos }) => { const m = precos[0], dif = i.preco > 0 ? m.precoUnit / i.preco - 1 : null; return `<tr>
           <td><b>${esc(i.nome)}</b></td><td class="dir">${fmt.brl(i.preco)}/${i.unidade}</td>
           <td><b class="${dif != null && dif < -0.0001 ? 'cor-ok' : ''}">${fmt.brl(m.precoUnit)}/${i.unidade}</b>${dif != null && dif < -0.0001 ? ` <span class="selo selo-ok">${fmt.pct(-dif)} mais barato</span>` : ''}${delCot(m)}<br><span class="tiny muted">${origemTxt(m)}</span></td>
           <td>${precos.slice(1).map(o => `<div>${fmt.brl(o.precoUnit)}/${i.unidade} <span class="cor-ruim tiny">+${fmt.pct(o.precoUnit / m.precoUnit - 1)}</span>${delCot(o)}<br><span class="tiny muted">${origemTxt(o)}</span></div>`).join('') || '<span class="tiny muted">Só um fornecedor. Peça cotação a outro.</span>'}</td></tr>`; }).join('')}
-        </tbody></table></div>` : '<p class="muted small">Registre compras ou cotações com fornecedor para comparar preços.</p>'}
-      </section>`;
+        </tbody></table></div>` : '<p class="muted small">Registre compras ou cotações com fornecedor para comparar preços.</p>'}`;
   }
   const semAcentoCot = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+  /* ---------- comparar: um item por linha, um fornecedor por coluna ---------- */
+  const vende = (f, ins) => itensDe(f, [{ ins }]).length > 0;
+  const celCot = (f, ins) => {
+    const p = store.precosPorFornecedor(ins.id).find(x => x.fornecedorId === f.id), k = ins.id + '|' + f.id;
+    if (!p && !vende(f, ins) && !cot.abertos.has(k)) return `<button type="button" class="btn btn-fantasma btn-sm" data-cot-abrir="${k}" aria-label="Pôr preço de ${esc(ins.nome)} em ${esc(f.nome)}">+ preço</button>`;
+    return `${grupo(campoNum(`data-pc="${ins.id}" data-pf="${f.id}" aria-label="Preço de ${esc(ins.nome)} em ${esc(f.nome)}"`, p ? p.precoUnit : null), { pre: 'R$', suf: '/' + ins.unidade })}<span class="tiny muted">${p ? `${p.origem} de ${fmt.data(p.data)}` : ''}</span>`;
+  };
+  function htmlComparar() {
+    const itens = cotSelecionados(), marcados = ordenar(store.get().fornecedores.filter(f => cot.forn.has(f.id)));
+    if (!itens.length) return '<p class="muted small">Marque os itens em "Pedir cotação" para comparar os preços aqui.</p>';
+    if (!marcados.length) return '<p class="muted small">Marque pelo menos um fornecedor em "Pedir cotação".</p>';
+    const vendem = marcados.filter(f => itens.some(x => vende(f, x.ins))), forns = vendem.length ? vendem : marcados;
+    return `<div class="tabela-wrap"><table class="tabela num cot-comp"><thead><tr><th>Item</th><th>Mais barato</th>${forns.map(f => `<th>${esc(f.nome)}</th>`).join('')}</tr></thead><tbody>
+      ${itens.map(({ ins, qtd }) => `<tr data-ci="${ins.id}"><td><b>${esc(ins.nome)}</b><br><span class="tiny muted">${qtd > 0 ? qtdTxt(qtd, ins.unidade) + ' · ' : ''}nas fichas ${fmt.brl(ins.preco)}/${ins.unidade}</span></td><td data-melhor data-rot="Mais barato"></td>${forns.map(f => `<td data-cel="${f.id}" data-rot="${esc(f.nome)}">${celCot(f, ins)}</td>`).join('')}</tr>`).join('')}
+      </tbody><tfoot><tr><td>Total<br><span class="tiny muted">só dos itens com preço e quantidade</span></td><td data-totm data-rot="Cada item no mais barato"></td>${forns.map(f => `<td data-tot="${f.id}" data-rot="${esc(f.nome)}"></td>`).join('')}</tr></tfoot></table></div>`;
+  }
+  /* Pinta o mais barato de cada linha e soma os totais, a partir do que está digitado */
+  function pintarComparar(el) {
+    const t = $('.cot-comp', el); if (!t) return;
+    const soma = {}, n = {}; let totM = 0, nM = 0, comQtd = 0;
+    [...t.tBodies[0].rows].forEach(tr => {
+      const ins = store.insumo(tr.dataset.ci), q = cot.itens[ins.id] || 0; if (q > 0) comQtd++;
+      const ps = [...tr.querySelectorAll('[data-pc]')].map(i => ({ td: i.closest('td'), f: i.dataset.pf, v: fmt.parse(i.value) })).filter(p => p.v > 0).sort((a, b) => a.v - b.v);
+      tr.querySelectorAll('.cot-melhor').forEach(x => x.classList.remove('cot-melhor'));
+      const m = ps[0], iguais = m ? ps.filter(p => p.v - m.v < 1e-9) : [], pior = ps[ps.length - 1];
+      if (ps.length > 1) iguais.forEach(p => p.td.classList.add('cot-melhor'));
+      $('[data-melhor]', tr).innerHTML = !m ? '<span class="tiny muted">sem preço ainda</span>' : ps.length < 2 ? '<span class="tiny muted">só um preço até agora</span>'
+        : `<b class="cor-ok">${iguais.map(p => esc(store.fornecedor(p.f).nome)).join(' e ')}</b><br><span class="tiny">${pior.v > m.v ? `${fmt.brl(pior.v - m.v)}/${ins.unidade} a menos que o mais caro` : 'mesmo preço em todos'}</span>`;
+      if (q > 0) { ps.forEach(p => { soma[p.f] = (soma[p.f] || 0) + p.v * q; n[p.f] = (n[p.f] || 0) + 1; }); if (m) { totM += m.v * q; nM++; } }
+    });
+    const cel = (v, k) => k ? `<b>${fmt.brl(v)}</b><br><span class="tiny muted">${k} de ${comQtd} ${comQtd === 1 ? 'item' : 'itens'}</span>` : '<span class="muted">—</span>';
+    t.querySelectorAll('[data-tot]').forEach(td => { td.innerHTML = cel(soma[td.dataset.tot], n[td.dataset.tot]); });
+    $('[data-totm]', t).innerHTML = cel(totM, nM); t.tFoot.hidden = !comQtd;
+  }
+  function salvarPrecoCot(el, inp) {
+    const ins = store.insumo(inp.dataset.pc), f = store.fornecedor(inp.dataset.pf), v = fmt.parse(inp.value), td = inp.closest('td');
+    const p = store.precosPorFornecedor(ins.id).find(x => x.fornecedorId === f.id), vazio = !inp.value.trim();
+    if (!vazio && !(v > 0)) { toast(`Confira o preço de ${esc(ins.nome)} em ${esc(f.nome)}.`, 'aviso'); return; }
+    if (vazio ? !p : inp.value.trim() === nCampo(p ? p.precoUnit : null)) return;
+    if (vazio) {
+      if (p.origem === 'compra') toast('Este preço veio de uma compra. Para tirar, exclua a compra em Registrar compra.', 'aviso');
+      else { const S = store.get(); S.cotacoes = store.cotacoes().filter(x => x.id !== p.id); store.save(); }
+      cot.abertos.add(ins.id + '|' + f.id);
+    } else store.registrarCotacao({ data: hoje(), insumoId: ins.id, fornecedorId: f.id, precoUnit: v });
+    td.innerHTML = celCot(f, ins); pintarComparar(el);
+    const h = $('#cotHist', el); h.innerHTML = htmlUltimos(store.get()); rotular(h);
+  }
 
   function montarCotacao(el) {
     rotular(el);
     const box = $('#cotItens', el);
-    /* escolheu quem respondeu: mostra só o que ele fornece (e o que já tiver preço digitado) */
-    const filtrarPrecos = () => {
-      const fo = store.fornecedor($('#cForn', el).value), ls = [...el.querySelectorAll('[data-rc]')];
-      const dele = fo ? ls.filter(i => store.fornece(fo, store.insumo(i.dataset.rc))) : [];
-      ls.forEach(i => { i.closest('tr').hidden = !!dele.length && !cot.tudo.has(fo.id) && !dele.includes(i) && !i.value.trim(); });
-    };
-    if ($('#cForn', el)) $('#cForn', el).addEventListener('change', filtrarPrecos);
     const desenharEnvio = () => {
       const itens = cotSelecionados();
       const n = $('#cotN', el); if (n) n.textContent = itens.length ? `· ${itens.length} marcado${itens.length === 1 ? '' : 's'}` : '';
@@ -631,17 +685,10 @@
               ${its.length ? `<details class="de-onde cot-msg"><summary>Ver a mensagem</summary><pre class="cot-previa">${esc(msg)}</pre><div class="ferramentas"><button type="button" class="btn btn-fantasma btn-sm" data-edit-forn="${f.id}">Mudar o que ele fornece</button>${cot.tudo.has(f.id) ? `<button type="button" class="btn btn-fantasma btn-sm" data-cot-tudo="${f.id}">Mandar só o que ele fornece</button>` : ''}</div></details>` : ''}</div>`; }).join('')}</div>
             <p class="tiny muted" style="margin:.5rem 0 0">Cada fornecedor recebe só os itens que ele fornece, com o próprio nome. O WhatsApp não deixa um site mandar sozinho para vários contatos: toque em cada botão.</p>`;
       }
-      const pr = $('#cotPrecos', el);
-      if (pr) {
-        const lista = itens.length ? itens : [];
-        pr.innerHTML = lista.length ? `<div class="tabela-wrap"><table class="tabela num"><thead><tr><th>Insumo</th><th class="dir">Preço nas fichas</th><th class="dir" style="width:12rem">Preço oferecido</th></tr></thead><tbody>
-            ${lista.map(({ ins }) => `<tr><td><b>${esc(ins.nome)}</b></td><td class="dir">${fmt.brl(ins.preco)}/${ins.unidade}</td><td class="dir">${grupo(campoNum(`data-rc="${ins.id}" aria-label="Preço oferecido de ${esc(ins.nome)}"`, null), { pre: 'R$', suf: '/' + ins.unidade })}</td></tr>`).join('')}
-          </tbody></table></div>
-          <div class="ferramentas" style="margin-top:.7rem"><button class="btn btn-primario" type="submit">Registrar preços</button><span class="tiny muted">Deixe em branco o que o fornecedor não passou.</span></div>`
-          : '<p class="muted small">Marque os itens em "Pedir cotação" para digitar os preços de cada um aqui.</p>';
-        filtrarPrecos();
-      }
+      $('#cotPrecos', el).innerHTML = htmlComparar(); pintarComparar(el);
     };
+    $('#cotPrecos', el).addEventListener('input', () => pintarComparar(el));
+    $('#cotPrecos', el).addEventListener('change', e => { if (e.target.dataset.pc) salvarPrecoCot(el, e.target); });
     if (box) {
       const filtrar = () => {
         const q = semAcentoCot(cot.busca).trim(); let vis = 0;
@@ -670,6 +717,9 @@
     }
     el.addEventListener('click', async e => {
       const b = e.target.closest('[data-cot]');
+      if (b && b.dataset.cot === 'comparar') { const c = $('#cotComparar', el); c.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); c.focus({ preventScroll: true }); return; }
+      const ab = e.target.closest('[data-cot-abrir]');
+      if (ab) { const [i, f] = ab.dataset.cotAbrir.split('|'), td = ab.closest('td'); cot.abertos.add(ab.dataset.cotAbrir); td.innerHTML = celCot(store.fornecedor(f), store.insumo(i)); $('input', td).focus(); return; }
       if (b && b.dataset.cot === 'limpar') { cot.itens = {}; A.render(); return; }
       if (b && b.dataset.cot === 'lista') {
         const L = store.listaCompras().itens.filter(i => i.comprar > 0);
@@ -683,19 +733,6 @@
       if (td) { const id = td.dataset.cotTudo; if (cot.tudo.has(id)) cot.tudo.delete(id); else cot.tudo.add(id); desenharEnvio(); return; }
       const t = e.target.closest('[data-del-cot]');
       if (t && await confirmar('Excluir cotação?', 'Ela sai do comparativo de preços.', 'Excluir', 'btn-perigo')) { const S = store.get(); S.cotacoes = store.cotacoes().filter(x => x.id !== t.dataset.delCot); store.save(); A.render(); }
-    });
-    const form = $('#fCot', el);
-    if (form) form.addEventListener('submit', e => {
-      e.preventDefault();
-      const fornecedorId = $('#cForn', el).value;
-      if (!fornecedorId) { $('#cForn', el).focus(); toast('Escolha o fornecedor que passou os preços.', 'aviso'); return; }
-      const campos = [...form.querySelectorAll('[data-rc]')].filter(i => i.value.trim());
-      if (!campos.length) { toast('Digite pelo menos um preço.', 'aviso'); return; }
-      const ruim = campos.find(i => !(fmt.parse(i.value) > 0));
-      if (ruim) { ruim.focus(); toast('Confira o preço destacado.', 'aviso'); return; }
-      const data = $('#cData', el).value || hoje();
-      campos.forEach(i => store.registrarCotacao({ data, insumoId: i.dataset.rc, fornecedorId, precoUnit: fmt.parse(i.value) }));
-      toast(`${campos.length} preço${campos.length === 1 ? '' : 's'} de ${esc(store.fornecedor(fornecedorId).nome)} registrado${campos.length === 1 ? '' : 's'}. O custo das fichas não mudou.`); A.render();
     });
     desenharEnvio();
   }

@@ -74,8 +74,8 @@
     return {
       titulo: 'Painel',
       html: `
-      <section class="card faixa-marca"><img src="assets/img/logo-512.png" alt="Gestão A&amp;B · Consultoria Alimentos e Bebidas" width="84" height="84">
-        <div><span class="marca-sub">Gestão A&amp;B · Consultoria em Alimentos e Bebidas</span><h2>${esc(c.negocio || 'Seu restaurante')}</h2><span class="marca-data">${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</span></div></section>
+      <section class="card faixa-marca"><img src="assets/img/logo-512.png" alt="Gestão A&amp;B · Alimentos e Bebidas" width="84" height="84">
+        <div><span class="marca-sub">Gestão A&amp;B · Soluções em Alimentos e Bebidas</span><h2>${esc(c.negocio || 'Seu restaurante')}</h2><span class="marca-data">${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</span></div></section>
       <div class="grade g4">
         <div class="card kpi"><span class="rot">CMV médio no salão${aj('cmvMedio')}</span><span class="val ${ms.cmvPct > c.metaCMV / 100 ? 'cor-atencao' : ''}">${fmt.pct(ms.cmvPct)}</span><span class="sub">ponderado pelo faturamento · teto de ${n2(c.metaCMV)}%</span></div>
         <div class="card kpi"><span class="rot">Margem média no salão${aj('margemMedia')}</span><span class="val ${ms.margem < c.metaMargem / 100 ? 'cor-atencao' : ''}">${fmt.pct(ms.margem)}</span><span class="sub">ponderada pelo faturamento · meta de ${n2(c.metaMargem)}%</span></div>
@@ -474,6 +474,7 @@
   }
 
   /* =================== CARDÁPIO =================== */
+  A.zerar.push(() => { buscaIns = ''; Object.assign(filtroFichas, { busca: '', categoria: '', status: '' }); Object.assign(filtroCard, { categoria: '', busca: '' }); });
   const filtroCard = { canal: 'salao', categoria: '', abaixo: false, ordem: 'margem', busca: '' };
   telas.cardapio = () => {
     const S = store.get();

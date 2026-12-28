@@ -40,8 +40,16 @@
   }
   const txt = v => v == null ? '' : String(v);
   const embOk = e => Object.assign(e, { canal: ['salao', 'delivery', 'ambos'].includes(e.canal) ? e.canal : 'ambos', porPedido: e.porPedido === true });
-  function higienizar(D) {
+  function higienizar(D, outra) {
     if (!D || typeof D !== 'object' || Array.isArray(D)) return null;
+    // outras casas do grupo: cada uma é um conjunto completo de dados e passa pela mesma conferência
+    if (outra) delete D.casas;
+    else if (D.casas !== undefined) {
+      const vistos = new Set([D.casaId]);
+      D.casas = (Array.isArray(D.casas) ? D.casas : []).map(c => higienizar(c, true)).filter(Boolean);
+      D.casas.forEach(c => { if (typeof c.casaId !== 'string' || vistos.has(c.casaId)) c.casaId = uid('casa'); vistos.add(c.casaId); });
+      if (!D.casas.length) delete D.casas;
+    }
     LISTAS.forEach(k => { if (!Array.isArray(D[k])) D[k] = []; });
     LISTAS.forEach(k => { if (k !== 'alertasLidos') D[k] = D[k].filter(x => x && typeof x === 'object' && !Array.isArray(x)); });
     D.alertasLidos = D.alertasLidos.filter(x => typeof x === 'string');
@@ -58,6 +66,7 @@
       // embalagem fechada do fornecedor (ex.: pacote com 50 un) e fornecedor de costume
       i.pacoteQtd = numOu(i.pacoteQtd, null); if (!(i.pacoteQtd > 0)) { delete i.pacoteQtd; delete i.pacoteNome; } else i.pacoteNome = txt(i.pacoteNome).slice(0, 30) || 'pacote';
       if (i.fornecedorId != null && typeof i.fornecedorId !== 'string') delete i.fornecedorId;
+      if (i.outrosFornecedores !== undefined) { i.outrosFornecedores = (Array.isArray(i.outrosFornecedores) ? i.outrosFornecedores : []).filter(x => typeof x === 'string'); if (!i.outrosFornecedores.length) delete i.outrosFornecedores; }
       // estoque mínimo e máximo (opcionais), na unidade de compra
       ['estMin', 'estMax'].forEach(k => { if (i[k] !== undefined && !(numOu(i[k], 0) > 0)) delete i[k]; });
       if (i.tipo === 'embalagem' && i.tacoId) { i.tacoId = null; i.tacoMatch = 'nenhuma'; }
@@ -133,12 +142,13 @@
   }
   /* Recarrega os exemplos de um segmento mantendo metas, taxas e segmentos cadastrados */
   function recarregarExemplos(segId) {
-    const cfg = S.cfg, extras = S.segmentosExtra || [];
+    const cfg = S.cfg, extras = S.segmentosExtra || [], { casas: outras, casaId } = S;
     const seg = FT.demo.SEGMENTOS.concat(extras).find(s => s.id === segId);
     const kit = seg ? (FT.demo.SEGMENTOS.some(s => s.id === segId) ? segId : seg.kit) : segId;
     S = novoEstado(kit);
     S.cfg = Object.assign({}, cfg, { segmento: segId });
     S.segmentosExtra = extras;
+    if (casaId) S.casaId = casaId; if (outras) S.casas = outras; // só a casa aberta recebe os exemplos
     save(); return S;
   }
   function limparTudo() { if (soMemoria) return; localStorage.removeItem(KEY); S = null; }
@@ -181,7 +191,7 @@
       const fo = ult ? ult.fornecedorId : mesmaCat ? mesmaCat.id : (S.fornecedores.find(f => f.categoria === 'Mercearia') || {}).id;
       if (fo) i.fornecedorId = fo;
     });
-    const fornUsados = new Set(compras.concat(cotacoes).map(c => c.fornecedorId).concat(insumos.map(i => i.fornecedorId)));
+    const fornUsados = new Set(compras.concat(cotacoes).map(c => c.fornecedorId).concat(insumos.flatMap(fornecedoresDe)));
     const fornecedores = S.fornecedores.filter(f => !f.demo || fornUsados.has(f.id));
     const saiu = { fichas: S.fichas.length - fichas.length, combos: S.combos.length - combos.length, insumos: S.insumos.length - insumos.length };
     mod.modelo = true;
@@ -200,7 +210,7 @@
     const idsIns = new Set(insumos.map(i => i.id));
     const compras = S.compras.filter(c => !c.demo && idsIns.has(c.insumoId));
     const cotacoes = (S.cotacoes || []).filter(c => !c.demo && idsIns.has(c.insumoId));
-    const fornUsados = new Set(compras.concat(cotacoes).map(c => c.fornecedorId).concat(insumos.map(i => i.fornecedorId)));
+    const fornUsados = new Set(compras.concat(cotacoes).map(c => c.fornecedorId).concat(insumos.flatMap(fornecedoresDe)));
     const fornecedores = S.fornecedores.filter(f => !f.demo || fornUsados.has(f.id));
     const despesas = S.despesas.filter(d => !d.demo);
     const novo = { fichas, combos, insumos, compras, cotacoes, fornecedores, despesas };
@@ -220,12 +230,69 @@
 
   const get = () => S;
 
+  /* =================== CASAS DO GRUPO ===================
+   * S é a casa aberta; as outras ficam em S.casas, cada uma com o conjunto completo de dados dela.
+   * Assim todas as telas e contas já enxergam só a casa aberta. O nome da casa é o nome do negócio dela. */
+  const nomeDe = D => txt(D.cfg && D.cfg.negocio).trim() || 'Casa sem nome';
+  const nomeCasa = () => nomeDe(S);
+  function casas() {
+    if (!S.casaId) S.casaId = uid('casa');
+    return [S].concat(S.casas || []).map(D => ({ id: D.casaId, nome: nomeDe(D), atual: D === S, fichas: D.fichas.length, insumos: D.insumos.length })).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  }
+  function trocarCasa(id) {
+    const alvo = (S.casas || []).find(c => c.casaId === id); if (!alvo) return false;
+    casas(); // garante o id da casa que está saindo
+    const antes = S, outras = S.casas.filter(c => c !== alvo).concat(antes);
+    delete antes.casas; alvo.casas = outras; S = alvo;
+    save(); return true;
+  }
+  function excluirCasa(id) {
+    if (!S.casas) return;
+    S.casas = S.casas.filter(c => c.casaId !== id); if (!S.casas.length) delete S.casas; save();
+  }
+  /* Cria uma casa e devolve o id. copiar: leva cópia dos insumos e fornecedores.
+   * catsFichas e catsInsumos: categorias que saem desta casa e vão para a nova. Insumo que as duas usam fica nas duas;
+   * ficha que está num combo que fica aqui também fica nas duas, para o combo não quebrar. */
+  function criarCasa({ nome, segmento, copiar, catsFichas = [], catsInsumos = [] }) {
+    const clone = x => JSON.parse(JSON.stringify(x));
+    casas();
+    const cf = new Set(catsFichas), ci = new Set(catsInsumos);
+    const usa = (fs, cs) => new Set(fs.flatMap(f => f.ingredientes.concat(f.embalagens)).concat(cs.flatMap(c => c.embalagens || [])).map(l => l.insumoId));
+    const vao = S.fichas.filter(f => cf.has(f.categoria)), idsVao = new Set(vao.map(f => f.id));
+    const combosVao = S.combos.filter(c => c.itens.length && c.itens.every(i => idsVao.has(i.fichaId)));
+    const combosFicam = S.combos.filter(c => !combosVao.includes(c)), presas = new Set(combosFicam.flatMap(c => c.itens.map(i => i.fichaId)));
+    const fichasFicam = S.fichas.filter(f => !idsVao.has(f.id) || presas.has(f.id));
+    const precisa = usa(vao, combosVao), aindaUsa = usa(fichasFicam, combosFicam);
+    const daNova = i => precisa.has(i.id) || ci.has(catInsumo(i));
+    const levados = S.insumos.filter(i => copiar || daNova(i)), idsLev = new Set(levados.map(i => i.id));
+    const saem = new Set(S.insumos.filter(i => daNova(i) && !aindaUsa.has(i.id)).map(i => i.id));
+    const p = S.planoCompras, plano = { periodo: 'semana', deliveryPct: null, qtd: {}, estoque: {}, contadoEm: {}, cats: [] };
+    if (p) {
+      const leva = (de, para, k) => { if (de && k in de) { para[k] = de[k]; delete de[k]; } };
+      saem.forEach(k => { leva(p.estoque, plano.estoque, k); leva(p.contadoEm, plano.contadoEm, k); });
+      idsVao.forEach(k => { if (!presas.has(k)) leva(p.qtd, plano.qtd, k); });
+    }
+    const N = {
+      versao: 1, demo: !!S.demo && vao.some(f => f.demo), casaId: uid('casa'), criadoEm: new Date().toISOString(), tutorial: 'feito', alertasLidos: [],
+      cfg: Object.assign(clone(S.cfg), { negocio: nome, segmento: segmento || S.cfg.segmento, soCozinha: false, segCats: {}, faturamentoMedio: 0 }),
+      segmentosExtra: clone(S.segmentosExtra || []), fichas: clone(vao), combos: clone(combosVao), insumos: clone(levados),
+      fornecedores: levados.length ? clone(S.fornecedores) : [],
+      compras: S.compras.filter(c => saem.has(c.insumoId)), cotacoes: clone(cotacoes().filter(c => idsLev.has(c.insumoId))), despesas: [], planoCompras: plano
+    };
+    S.fichas = fichasFicam; S.combos = combosFicam; S.insumos = S.insumos.filter(i => !saem.has(i.id));
+    S.compras = S.compras.filter(c => !saem.has(c.insumoId)); S.cotacoes = cotacoes().filter(c => !saem.has(c.insumoId));
+    S.casas = (S.casas || []).concat(N);
+    save(); return N.casaId;
+  }
+
   /* =================== COTAÇÕES E LISTA DE COMPRAS =================== */
   const cotacoes = () => S.cotacoes || (S.cotacoes = []);
   /* Cotação: preço informado pelo fornecedor. Não muda o custo das fichas (só a compra muda). */
   function registrarCotacao({ data, insumoId, fornecedorId, precoUnit }) {
     const c = { id: uid('cot'), data, insumoId, fornecedorId, precoUnit };
-    cotacoes().push(c); save(); return c;
+    // corrigir o preço no mesmo dia troca a cotação, não cria outra
+    S.cotacoes = cotacoes().filter(x => !(x.data === data && x.insumoId === insumoId && x.fornecedorId === fornecedorId));
+    S.cotacoes.push(c); save(); return c;
   }
   /* Último preço de cada fornecedor para um insumo, vindo de compra ou de cotação, do mais barato ao mais caro */
   function precosPorFornecedor(insumoId) {
@@ -288,8 +355,10 @@
     const ps = semAcento(fo.categoria).split(/[,;/]| e /).map(x => x.trim().replace(/s$/, '')).filter(x => x.length > 2);
     return ps.length ? categoriasInsumos().filter(c => { const a = semAcento(c); return ps.some(x => a.includes(x)); }) : [];
   }
+  /* Fornecedores de costume do insumo, o principal primeiro (só os que ainda existem) */
+  const fornecedoresDe = ins => [...new Set([ins.fornecedorId].concat(ins.outrosFornecedores || []))].filter(id => id && fornecedor(id));
   function fornece(fo, ins) {
-    if (ins.fornecedorId === fo.id || catsFornecedor(fo).some(c => semAcento(c) === semAcento(catInsumo(ins)))) return true;
+    if (fornecedoresDe(ins).includes(fo.id) || catsFornecedor(fo).some(c => semAcento(c) === semAcento(catInsumo(ins)))) return true;
     if (Array.isArray(fo.cats) && fo.cats.length) return false;
     return S.compras.concat(cotacoes()).some(c => c.fornecedorId === fo.id && c.insumoId === ins.id);
   }
@@ -371,7 +440,7 @@
       if (ins.pacoteQtd > 0 && comprar > 0) { pacotes = Math.ceil(comprar / ins.pacoteQtd - 1e-9); comprar = r2(pacotes * ins.pacoteQtd); }
       const precos = precosPorFornecedor(id), melhor = precos[0] || null;
       const preco = melhor ? melhor.precoUnit : (ins.preco || 0);
-      const fornecedorId = melhor ? melhor.fornecedorId : (ins.fornecedorId && fornecedor(ins.fornecedorId) ? ins.fornecedorId : null);
+      const fornecedorId = melhor ? melhor.fornecedorId : (fornecedoresDe(ins)[0] || null);
       return { ins, precisa, estoque, contado, repor, comprar, pacotes, melhor, precos, preco, fornecedorId, custo: r2(comprar * preco), economia: melhor ? r2(comprar * Math.max((ins.preco || 0) - melhor.precoUnit, 0)) : 0 };
     }).sort((a, b) => a.ins.nome.localeCompare(b.ins.nome, 'pt-BR'));
     return { itens, cats, escolhidas, dias: DIAS_PERIODO[p.periodo] || 7, total: r2(itens.reduce((s, i) => s + i.custo, 0)), economia: r2(itens.reduce((s, i) => s + i.economia, 0)) };
@@ -624,6 +693,6 @@
   function segmentos() { return FT.demo.SEGMENTOS.concat(S ? (S.segmentosExtra || []) : []); }
   function segmentoAtual() { return segmentos().find(s => s.id === S.cfg.segmento) || segmentos()[0]; }
 
-  FT.store = { custoExtra, modoExterno, substituir, cotacoes, registrarCotacao, precosPorFornecedor, planoCompras, porcoesPrevistas, listaCompras, contar, reporAte, converterUnidade, temHistorico, catInsumo, categoriasInsumos, categoriasFichas, catsCozinha, soCozinha, filtroCozinha, catsFornecedor, fornece, DIAS_PERIODO, KEY, uid, load, emMemoria, save, get, iniciar, recarregarExemplos, limparTudo, semDemo, planoSemDemo, fichaModelo, ficarSoModelo, insumo, ficha, fornecedor, upsert, remove,
+  FT.store = { casas, nomeCasa, trocarCasa, criarCasa, excluirCasa, fornecedoresDe, custoExtra, modoExterno, substituir, cotacoes, registrarCotacao, precosPorFornecedor, planoCompras, porcoesPrevistas, listaCompras, contar, reporAte, converterUnidade, temHistorico, catInsumo, categoriasInsumos, categoriasFichas, catsCozinha, soCozinha, filtroCozinha, catsFornecedor, fornece, DIAS_PERIODO, KEY, uid, load, emMemoria, save, get, iniciar, recarregarExemplos, limparTudo, semDemo, planoSemDemo, fichaModelo, ficarSoModelo, insumo, ficha, fornecedor, upsert, remove,
     precoCanal, fichaCalc, status, comboCalc, historico, variacao, variacaoPeriodo, embalagensCombo, faturamentoEstimado, ultimaCompra, fichasQueUsam, alertas, registrarCompra, excluirCompra, medias, composicaoMedia, equilibrio, segmentos, segmentoAtual };
 })();

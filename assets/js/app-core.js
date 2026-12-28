@@ -226,7 +226,7 @@
         <header class="barra-topo">
           <a class="logo-topo" href="#/painel" aria-label="Painel"><img src="assets/img/logo-160.png" alt="" width="34" height="34"></a><h1>${titulo}</h1><span class="esp"></span>${extraTopo}
           ${chipPlano()}
-          <a class="seg-chip" href="#/config" title="Tipo de cozinha">${esc(seg.nome)}</a>
+          <button type="button" class="seg-chip" data-acao="casas" aria-haspopup="dialog" title="Trocar de casa">${FT.ic('casa')}<span>${esc(S.casas ? store.nomeCasa() : seg.nome)}</span></button>
         </header>
         <main class="conteudo" id="conteudo">
           ${FT.suporte && FT.suporte.ativo ? FT.suporte.faixa() : ""}${S.demo ? `<div class="faixa-demo nao-imprimir" role="note"><span class="selo selo-demo">Demonstração</span><span><b>Você está vendo dados fictícios</b> de ${esc(seg.nome.toLowerCase())}. Edite à vontade ou apague os exemplos.</span><button class="btn btn-claro btn-sm" data-acao="sem-demo">Apagar os exemplos</button></div>` : ''}${avisoLocal()}
@@ -263,7 +263,7 @@
     if (!arq || arq.app !== 'Gestão A & B' || arq.tipo !== 'copia-de-seguranca' || !arq.dados || !Array.isArray(arq.dados.fichas)) { toast('Este arquivo não é uma cópia de segurança da Gestão A & B.', 'aviso'); return; }
     const d = arq.dados, quando = String(arq.geradoEm || '').slice(0, 10).split('-').reverse().join('/');
     const onde = N && N.usuario ? 'neste aparelho e na sua conta na nuvem' : 'neste navegador';
-    if (!(await confirmar('Restaurar a cópia?', `A cópia${quando ? ` de <b>${esc(quando)}</b>` : ''} tem ${d.fichas.length} fichas e ${(d.insumos || []).length} insumos.<br>Ela <b>substitui tudo</b> o que está ${onde} agora. Se não tiver certeza, baixe antes uma cópia do que está aqui.`, 'Restaurar', 'btn-perigo'))) return;
+    if (!(await confirmar('Restaurar a cópia?', `A cópia${quando ? ` de <b>${esc(quando)}</b>` : ''} tem ${d.fichas.length} fichas e ${(d.insumos || []).length} insumos${Array.isArray(d.casas) && d.casas.length ? ` na casa que estava aberta, e mais ${d.casas.length} casa${d.casas.length === 1 ? '' : 's'}` : ''}.<br>Ela <b>substitui tudo</b> o que está ${onde} agora. Se não tiver certeza, baixe antes uma cópia do que está aqui.`, 'Restaurar', 'btn-perigo'))) return;
     store.substituir(d); store.get().tutorial = 'feito'; store.save(); toast('Cópia restaurada.'); ir('painel');
   }
 
@@ -368,7 +368,7 @@
   function boasVindas() {
     let escolhido = 'sushi';
     $('#raiz').innerHTML = `<div class="boas-vindas"><div class="card">
-      <a class="logo-grande" href="index.html" aria-label="Gestão A &amp; B, voltar ao site"><img src="assets/img/logo-512.png" alt="Gestão A&amp;B · Consultoria Alimentos e Bebidas" width="120" height="120"></a>
+      <a class="logo-grande" href="index.html" aria-label="Gestão A &amp; B, voltar ao site"><img src="assets/img/logo-512.png" alt="Gestão A&amp;B · Alimentos e Bebidas" width="120" height="120"></a>
       <h1 style="margin-top:1rem;text-align:center;font-size:clamp(1.5rem,3vw,2rem)">Qual é o seu tipo de cozinha?</h1>
       <p class="muted">O app abre com insumos, fichas, compras e um combo de <b>demonstração</b> parecidos com o seu cardápio. Depois você edita, apaga ou começa do zero.</p>
       <div class="seg-grid" role="group" aria-label="Tipos de cozinha">
@@ -416,7 +416,7 @@
           <div class="campo largo"><label for="c_seg">Tipo de cozinha</label>${aj('tipoCozinha')}<select class="input" id="c_seg">${store.segmentos().map(s => `<option value="${s.id}" ${s.id === c.segmento ? 'selected' : ''}>${esc(s.nome)}</option>`).join('')}</select>
           <span class="ajuda">Trocar o tipo não apaga nada.</span></div>
           ${store.categoriasFichas().length > 1 ? `<div class="campo todo">
-            <label class="linha-cx"><input type="checkbox" id="c_so" ${c.soCozinha ? 'checked' : ''}><span>Mostrar só os itens desta cozinha<small>Em Fichas, Cardápio, Insumos, Lista de compras e Cotação. Painel, Despesas e Relatórios continuam somando tudo.</small></span></label>
+            <label class="linha-cx"><input type="checkbox" id="c_so" ${c.soCozinha ? 'checked' : ''}><span>Mostrar só os itens desta cozinha<small>Em Fichas, Cardápio, Insumos, Lista de compras e Cotação. Painel, Despesas e Relatórios continuam somando tudo. Para separar também as despesas, crie outra casa.</small></span></label>
             <span class="rotulo-campo" style="margin-top:.8rem">Categorias do cardápio que são de ${esc(store.segmentoAtual().nome)}</span>
             <div class="chips-f" role="group" aria-label="Categorias desta cozinha">${store.categoriasFichas().map(x => `<button type="button" data-segcat="${esc(x)}" aria-pressed="${store.catsCozinha().includes(x)}">${esc(x)}</button>`).join('')}</div>
             <span class="ajuda">${c.soCozinha && !store.catsCozinha().length ? 'Marque pelo menos uma categoria. Enquanto isso, o app mostra tudo.' : 'Toque para marcar ou desmarcar. Cada tipo de cozinha guarda a sua escolha.'}</span></div>` : ''}
@@ -427,6 +427,7 @@
           <button class="btn btn-primario btn-sm" id="verTutorial" data-acao="tutorial">${FT.ic('play')} Ver o tutorial de novo</button>
         </div>
       </section>
+      ${FT.casas ? FT.casas.secao() : ''}
       <section class="card"><div class="card-titulo"><h2>Metas</h2></div>
         <div class="campos">${num('metaMargem', 'Meta de margem', '%', '', 'Fichas com margem menor entram no alerta do Painel')}${num('metaCMV', 'CMV máximo desejado', '%', '', 'É o teto: o preço Ideal nunca deixa o CMV passar disso')}${num('alertaAumentoPct', 'Avisar aumento a partir de', '%', '', 'Entre as duas últimas compras registradas')}</div>
       </section>
@@ -463,7 +464,7 @@
         });
         $('#recarregar', el).onclick = async () => {
           const seg = store.segmentoAtual();
-          if (await confirmar('Carregar exemplos?', `Os dados atuais serão substituídos pelos exemplos de <b>${esc(seg.nome)}</b>. Metas e taxas continuam.`, 'Substituir pelos exemplos', 'btn-perigo')) {
+          if (await confirmar('Carregar exemplos?', `Os dados atuais${S.casas ? ` de <b>${esc(store.nomeCasa())}</b>` : ''} serão substituídos pelos exemplos de <b>${esc(seg.nome)}</b>. Metas e taxas continuam.`, 'Substituir pelos exemplos', 'btn-perigo')) {
             store.recarregarExemplos(seg.id); toast('Exemplos carregados.'); ir('painel');
           }
         };
@@ -482,7 +483,7 @@
           }
         };
         if ($('#apagarTudo', el)) $('#apagarTudo', el).onclick = async () => {
-          if (await confirmar('Apagar todos os dados?', 'Fichas, compras, combos, despesas, fotos e configurações deste navegador serão apagados. Não é possível desfazer.', 'Apagar tudo', 'btn-perigo')) { store.limparTudo(); location.hash = ''; render(); }
+          if (await confirmar('Apagar todos os dados?', (S.casas ? '<b>De todas as casas.</b> ' : '') + 'Fichas, compras, combos, despesas, fotos e configurações deste navegador serão apagados. Não é possível desfazer.', 'Apagar tudo', 'btn-perigo')) { store.limparTudo(); location.hash = ''; render(); }
         };
       }
     };
@@ -510,5 +511,5 @@
 
   /* Aviso nas telas filtradas por "Mostrar só os itens desta cozinha" */
   const avisoCozinha = () => store.soCozinha() ? `<div class="aviso-cozinha nao-imprimir" role="note"><span>Mostrando só <b>${esc(store.segmentoAtual().nome)}</b>.</span><span class="ferramentas"><a class="btn btn-fantasma btn-sm" href="#/config">Trocar de cozinha</a><button type="button" class="btn btn-claro btn-sm" data-acao="cozinha-tudo">Mostrar tudo</button></span></div>` : '';
-  FT.app = { avisoCozinha, telas, aj, iniciar, render, ir, toast, modal, confirmar, esc, n2, hoje, $, $$, nCampo, campoNum, grupo, seloStatus, corMargem, fotoHtml, miniFoto, lerFoto, barras };
+  FT.app = { zerar: [], avisoCozinha, telas, aj, iniciar, render, ir, toast, modal, confirmar, esc, n2, hoje, $, $$, nCampo, campoNum, grupo, seloStatus, corMargem, fotoHtml, miniFoto, lerFoto, barras };
 })();

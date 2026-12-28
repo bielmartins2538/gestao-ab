@@ -174,7 +174,7 @@
   });
 })();
 
-/* Áreas da consultoria: abas (sem JavaScript, as seis aparecem uma embaixo da outra) */
+/* Áreas do trabalho presencial: abas (sem JavaScript, as seis aparecem uma embaixo da outra) */
 (function () {
   const abas = [...document.querySelectorAll('.ini-abas [role=tab]')];
   const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -217,7 +217,7 @@
     }));
     botao.textContent = sim.length ? 'Enviar a lista para o André' : 'Falar com o André';
     botao.href = FT.contato.linkWhats(sim.length
-      ? 'Olá, André! Marquei no site da Gestão A & B o que acontece na minha operação:\n' + sim.map(c => '- ' + c.value).join('\n') + '\nQuero conversar sobre a consultoria.'
+      ? 'Olá, André! Marquei no site da Gestão A & B o que acontece na minha operação:\n' + sim.map(c => '- ' + c.value).join('\n') + '\nQuero conversar sobre as soluções.'
       : botao.dataset.whats);
   }
   caixas.forEach(c => c.addEventListener('change', atualizar));

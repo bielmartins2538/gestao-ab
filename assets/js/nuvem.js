@@ -159,10 +159,10 @@
     try { remoto = await baixar(); }
     catch (e) { mudar('offline'); return 'offline'; }
 
-    const localTemDados = !!(local && ((local.fichas || []).length || (local.insumos || []).length));
+    const localTemDados = !!(local && ((local.fichas || []).length || (local.insumos || []).length || (local.casas || []).length));
     const localDaConta = m && m.uid === usuario.id;
     const localPendente = localDaConta && m.pendente;
-    const itens = local ? [].concat(local.fichas || [], local.insumos || [], local.compras || []) : [];
+    const itens = local ? [local].concat(local.casas || []).flatMap(c => [].concat(c.fichas || [], c.insumos || [], c.compras || [])) : [];
     const soExemplos = itens.every(i => i && i.demo);
     // dados que outra conta deixou neste aparelho: nunca vão para esta conta
     const deOutraConta = !!(m && m.uid && m.uid !== usuario.id);
