@@ -1,5 +1,6 @@
 /* Gestão A & B · Importar fichas de um arquivo: planilha no modelo (.xlsx ou .csv, lida por planilha.js) ou .json de importação
- * Junta ao que já existe: insumos com o mesmo nome são aproveitados (o preço de quem já está no app não muda)
+ * Junta ao que já existe: insumos com o mesmo nome são aproveitados (o preço de quem já está no app não muda;
+ * só quem estava sem preço, na mesma unidade, recebe o do arquivo)
  * e fichas com um nome que já existe ficam de fora, para nada ser apagado ou duplicado.
  */
 (function () {
@@ -35,7 +36,7 @@
   function mesclar(S, imp, { apagarDemo }) {
     const N = JSON.parse(JSON.stringify(S));
     const uid = FT.store.uid;
-    const r = { insNovos: 0, insExistentes: 0, fichasNovas: 0, fichasRepetidas: [], semPreco: 0, exemplosMantidos: [] };
+    const r = { insNovos: 0, insExistentes: 0, fichasNovas: 0, fichasRepetidas: [], semPreco: 0, precosCompletados: [], exemplosMantidos: [] };
     if (apagarDemo) {
       /* Itens de exemplo que algo do próprio cliente ainda usa (uma compra, cotação, ficha ou combo dele)
        * ficam e viram itens normais; os outros exemplos saem. */
@@ -58,7 +59,12 @@
     const criados = new Set();
     imp.insumos.forEach(i => {
       const k = norm(i.nome);
-      if (porNome[k]) { if (!criados.has(k)) r.insExistentes++; return; }
+      if (porNome[k]) {
+        if (criados.has(k)) return;
+        const e = porNome[k]; r.insExistentes++;
+        if (!(e.preco > 0) && i.preco > 0 && e.unidade === i.unidade) { e.preco = i.preco; r.precosCompletados.push(e.nome); }
+        return;
+      }
       criados.add(k);
       const o = { id: uid('ins'), nome: i.nome, unidade: i.unidade, preco: i.preco, categoria: i.categoria, tipo: i.tipo, tacoId: null, tacoMatch: 'nenhuma', gUn: null };
       N.insumos.push(o); porNome[k] = o; r.insNovos++; if (!(i.preco > 0)) r.semPreco++;
@@ -106,13 +112,14 @@
       corpo: `<p>Arquivo: <b>${esc(f.name)}</b>${imp.origem ? `<br><span class="small muted">Feito a partir de ${esc(imp.origem)}</span>` : ''}</p>
         <ul class="small">
           <li><b>${prev.fichasNovas}</b> fichas novas${prev.fichasRepetidas.length ? ` · ${prev.fichasRepetidas.length} ficaram de fora porque já existe uma com o mesmo nome` : ''}</li>
-          <li><b>${prev.insNovos}</b> insumos novos${prev.insExistentes ? ` · ${prev.insExistentes} já existiam e foram aproveitados (o preço deles não muda)` : ''}</li>
+          <li><b>${prev.insNovos}</b> insumos novos${prev.insExistentes ? ` · ${prev.insExistentes} já existiam e foram aproveitados (preço já preenchido não muda)` : ''}</li>
+          ${prev.precosCompletados.length ? `<li><b>${prev.precosCompletados.length}</b> ${prev.precosCompletados.length === 1 ? 'insumo que estava sem preço recebe' : 'insumos que estavam sem preço recebem'} o preço do arquivo: ${prev.precosCompletados.map(x => esc(x)).join(', ')}.</li>` : ''}
           ${prev.exemplosMantidos.length ? `<li>Exemplos que ficam porque algo seu usa: ${prev.exemplosMantidos.map(x => esc(x)).join(', ')}.</li>` : ''}
           ${prev.semPreco ? `<li><b>${prev.semPreco}</b> insumos vêm sem preço: o custo das fichas que usam esses itens fica menor até você preencher.</li>` : ''}
         </ul>
         ${temDemo ? '<label class="check"><input type="checkbox" name="apagarDemo" checked> Apagar os dados de exemplo antes (recomendado)</label>' : ''}
         ${imp.avisos.length ? `<details class="small"><summary>Pontos para conferir na planilha (${imp.avisos.length})</summary><ul>${imp.avisos.map(a => `<li>${esc(a)}</li>`).join('')}</ul></details>` : ''}
-        <p class="tiny muted">Nada do que você já cadastrou é apagado ou alterado${temDemo ? ', fora os exemplos se a opção acima estiver marcada' : ''}.</p>`,
+        <p class="tiny muted">Nada do que você já preencheu é apagado ou alterado${temDemo ? ', fora os exemplos se a opção acima estiver marcada' : ''}.</p>`,
       acoes: [{ rotulo: 'Cancelar', classe: 'btn-claro', valor: null }, { rotulo: 'Importar', classe: 'btn-primario', valor: 'ok', submit: true }],
       aoConfirmar: form => { abrir.apagarDemo = !!(form.elements.apagarDemo && form.elements.apagarDemo.checked); }
     });
@@ -120,7 +127,7 @@
     const { N, r } = mesclar(store.get(), imp, { apagarDemo: temDemo && abrir.apagarDemo });
     store.substituir(N);
     if (!store.save()) return;
-    A.toast(`Importação feita: ${r.fichasNovas} fichas e ${r.insNovos} insumos novos.`);
+    A.toast(`Importação feita: ${r.fichasNovas} fichas e ${r.insNovos} insumos novos${r.precosCompletados.length ? `, ${r.precosCompletados.length} preços completados` : ''}.`);
     A.ir('fichas'); A.render();
   }
 
