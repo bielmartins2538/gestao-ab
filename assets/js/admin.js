@@ -1,4 +1,4 @@
-/* Gestão A & B · Área do administrador
+/* Soluções A & B · Área do administrador
  * Quem decide o acesso é o banco: todas as funções admin_* conferem a tabela "admins" no Supabase.
  * Esta página só mostra e organiza o que essas funções devolvem.
  */
@@ -82,7 +82,7 @@
         saida.push({ ...c, dados, pagamentos });
       }
       const arq = { app: 'Gestão A & B', tipo: 'copia-de-seguranca', versao: 1, gerado_em: new Date().toISOString(), por: N.usuario && N.usuario.email, clientes: saida };
-      const nomeArq = `gestao-ab-copia-de-seguranca-${hojeISO()}.json`;
+      const nomeArq = `solucoes-ab-copia-de-seguranca-${hojeISO()}.json`;
       baixar(nomeArq, JSON.stringify(arq), 'application/json');
       try { localStorage.setItem(CHAVE_BACKUP, arq.gerado_em); } catch (e) { /* sem armazenamento: só não lembra a data */ }
       telaPrincipal();
@@ -174,7 +174,7 @@
     const col = ['negocio', 'email', 'telefone', 'plano', 'valor', 'vence_em', 'situacao', 'ultimo_pagamento', 'criado_em', 'ultimo_login', 'fichas', 'insumos', 'confirmado', 'bloqueado'];
     const cel = v => { const s = v == null ? '' : String(v); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
     const linhas = clientes.map(c => col.map(k => cel(k === 'situacao' ? status(c).rot : k === 'valor' && c.valor != null ? (+c.valor).toFixed(2).replace('.', ',') : c[k])).join(';'));
-    baixar(`clientes-gestao-ab-${hojeISO()}.csv`, '﻿' + [col.join(';'), ...linhas].join('\n'), 'text/csv;charset=utf-8');
+    baixar(`clientes-solucoes-ab-${hojeISO()}.csv`, '﻿' + [col.join(';'), ...linhas].join('\n'), 'text/csv;charset=utf-8');
   }
 
   /* ---------- Janela do cliente ---------- */
@@ -212,8 +212,8 @@
       </dl>
       ${c.observacoes ? `<p class="small"><b>Anotações:</b> ${esc(c.observacoes)}</p>` : ''}
       <div class="adm-acoes">
-        ${c.telefone ? `<a class="btn btn-ouro btn-sm" target="_blank" rel="noopener" href="${whats(c.telefone, `Olá! Aqui é da Gestão A & B. Tudo certo com o app?`)}">Chamar no WhatsApp</a>` : ''}
-        <a class="btn btn-claro btn-sm" href="mailto:${esc(c.email)}?subject=${encodeURIComponent('Gestão A & B')}">Enviar e-mail</a>
+        ${c.telefone ? `<a class="btn btn-ouro btn-sm" target="_blank" rel="noopener" href="${whats(c.telefone, `Olá! Aqui é da Soluções A & B. Tudo certo com o app?`)}">Chamar no WhatsApp</a>` : ''}
+        <a class="btn btn-claro btn-sm" href="mailto:${esc(c.email)}?subject=${encodeURIComponent('Soluções A & B')}">Enviar e-mail</a>
         <button class="btn btn-claro btn-sm" id="verFichas" ${c.salvo_em ? '' : 'disabled'}>Ver fichas do cliente</button>
       </div>
       <div id="fichasCli"></div>
@@ -239,10 +239,10 @@
   function msgLiberado({ plano, valor, pagoEm, forma, ate }) {
     const prazo = ate ? `até ${dataBR(ate)}` : (/vital/i.test(plano) ? 'sem data de vencimento' : '');
     return `Olá! Recebemos o seu pagamento de ${brl(valor)}${forma ? ' (' + forma + ')' : ''} em ${dataBR(pagoEm)}. ✅\n\n`
-      + `Seu acesso à Gestão A & B está liberado no plano ${plano}${prazo ? ', ' + prazo : ''}.\n\n`
+      + `Seu acesso à Soluções A & B está liberado no plano ${plano}${prazo ? ', ' + prazo : ''}.\n\n`
       + `Para entrar: ${linkApp()}\n\nObrigado pela confiança!`;
   }
-  const msgRecibo = (p, plano) => `Olá! Confirmamos o recebimento de ${brl(p.valor)} em ${dataBR(p.pago_em)}${p.forma ? ' (' + p.forma + ')' : ''}${p.referencia ? ', referente a ' + p.referencia : ''}. Plano: ${plano}.\n\nObrigado! Gestão A & B`;
+  const msgRecibo = (p, plano) => `Olá! Confirmamos o recebimento de ${brl(p.valor)} em ${dataBR(p.pago_em)}${p.forma ? ' (' + p.forma + ')' : ''}${p.referencia ? ', referente a ' + p.referencia : ''}. Plano: ${plano}.\n\nObrigado! Soluções A & B`;
   let liberado = null; // { cliente, msg }: o último pagamento registrado, para mostrar a mensagem depois de recarregar
 
   function caixaMensagem(c, msg, titulo, sub) {
@@ -274,8 +274,8 @@
     const pago = PLANOS.filter(p => p[1] != null);
     const inicial = atual && atual[1] != null ? atual : pago[0];
     const msgCobranca = c.vence_em ? (s.id === 'atrasado'
-      ? `Olá! Aqui é da Gestão A & B. O plano ${c.plano}${c.valor != null ? ' de ' + brl(c.valor) : ''} venceu em ${dataBR(c.vence_em)}. Consegue acertar? Qualquer dúvida, é só responder.`
-      : `Olá! Aqui é da Gestão A & B. Passando para lembrar que o plano ${c.plano}${c.valor != null ? ' de ' + brl(c.valor) : ''} vence em ${dataBR(c.vence_em)}.`) : '';
+      ? `Olá! Aqui é da Soluções A & B. O plano ${c.plano}${c.valor != null ? ' de ' + brl(c.valor) : ''} venceu em ${dataBR(c.vence_em)}. Consegue acertar? Qualquer dúvida, é só responder.`
+      : `Olá! Aqui é da Soluções A & B. Passando para lembrar que o plano ${c.plano}${c.valor != null ? ' de ' + brl(c.valor) : ''} vence em ${dataBR(c.vence_em)}.`) : '';
     const situacao = vitalicio(c) ? (c.ultimo_pagamento ? 'sem vencimento' : 'aguardando o pagamento')
       : c.vence_em ? `vence em ${dataBR(c.vence_em)}` : 'sem vencimento cadastrado';
     el.innerHTML = `
@@ -419,7 +419,7 @@
       agir(ft.querySelector('[type=submit]'), async () => {
         await N.rpc('admin_salvar_assinatura', { p_cliente: c.user_id, p_plano: p[0], p_valor: v, p_vence: ate, p_telefone: c.telefone || '', p_observacoes: c.observacoes || '', p_cancelado: false });
         const nomeP = p[0].replace(' (teste)', '');
-        liberado = { cliente: c.user_id, tit: 'Plano alterado', msg: `Olá! Seu plano na Gestão A & B agora é o ${nomeP}${ate ? ', com acesso liberado até ' + dataBR(ate) : (/vital/i.test(p[0]) ? ', sem data de vencimento' : '')}.\n\nPara entrar: ${linkApp()}\n\nQualquer dúvida, é só responder.` };
+        liberado = { cliente: c.user_id, tit: 'Plano alterado', msg: `Olá! Seu plano na Soluções A & B agora é o ${nomeP}${ate ? ', com acesso liberado até ' + dataBR(ate) : (/vital/i.test(p[0]) ? ', sem data de vencimento' : '')}.\n\nPara entrar: ${linkApp()}\n\nQualquer dúvida, é só responder.` };
         await recarregarCliente();
         toast(`Plano trocado para ${nomeP}.`);
       });

@@ -1,4 +1,4 @@
-/* Gestão A & B · Conta e salvamento na nuvem (Supabase)
+/* Soluções A & B · Conta e salvamento na nuvem (Supabase)
  * Depende de: nuvem-config.js. A biblioteca supabase-js é baixada só quando o Supabase está configurado.
  * Sem configuração, FT.nuvem.ativo = false e nada muda: o app segue só no navegador.
  *
@@ -76,7 +76,7 @@
   }
   async function criarConta(email, senha) {
     await exigir();
-    const { data, error } = await sb.auth.signUp({ email: email.trim(), password: senha, options: { emailRedirectTo: base() + 'conta.html#confirmada' } });
+    const { data, error } = await sb.auth.signUp({ email: email.trim(), password: senha, options: { emailRedirectTo: base() + 'conta.html#confirmada', data: { termos_aceitos: '2026-12-28' } /* versão dos termos e da privacidade: trocar junto com a data das páginas */ } });
     if (error) throw traduzir(error);
     if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) throw new Error('Já existe uma conta com este e-mail. Use Entrar ou Esqueci a senha.');
     if (data.session) { trocarDeConta(data.user.id); usuario = data.user; mudar('salvo'); }

@@ -1,4 +1,4 @@
-/* Gestão A & B · Site público: menu, demonstração interativa e recursos calculados ao vivo */
+/* Soluções A & B · Site público: menu, demonstração interativa e recursos calculados ao vivo */
 (function () {
   const { fmt, calc, store, demo } = FT;
   const $ = (s, el = document) => el.querySelector(s);
@@ -348,6 +348,6 @@
       <div class="preco">${p.preco ? fmt.brl(p.preco) : 'Grátis'}<small>${esc(p.periodo)}</small></div>
       <ul>${p.itens.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
       ${p.link ? `<a class="btn btn-claro" href="${p.link}">${esc(p.botao)}</a>`
-        : `<a class="btn ${p.destaque ? 'btn-ouro' : 'btn-primario'}" href="conta.html#criar" data-whats="Olá! Quero assinar o plano ${esc(p.nome)} da Gestão A & B (${fmt.brl(p.preco)}).">Assinar pelo WhatsApp</a>`}
+        : `<a class="btn ${p.destaque ? 'btn-ouro' : 'btn-primario'}" href="conta.html#criar" data-whats="Olá! Quero assinar o plano ${esc(p.nome)} da Soluções A & B (${fmt.brl(p.preco)}).">Assinar pelo WhatsApp</a>`}
     </article>`).join('');
 })();

@@ -1,4 +1,4 @@
-/* Gestão A & B · Tutorial guiado
+/* Soluções A & B · Tutorial guiado
  * Um passo por vez: o destaque anda até o lugar certo da tela e o cartão explica em até duas frases.
  * Aparece sozinho só na primeira entrada (S.tutorial === 'pendente'); depois de concluir ou pular, só pelo botão
  * "Ver o tutorial de novo" em Configurações. Ao terminar na primeira vez, as fichas de exemplo dão lugar a 1 prato modelo completo.
@@ -21,7 +21,7 @@
 
   /* rota: para onde o app vai; alvo: o que fica em destaque (sem alvo, o cartão fica no meio) */
   const PASSOS = [
-    { rota: 'painel', titulo: 'Bem-vindo à Gestão A & B', texto: 'Aqui você descobre <b>quanto sobra de verdade em cada prato</b>. Em um minuto a gente mostra tudo.' },
+    { rota: 'painel', titulo: 'Bem-vindo à Soluções A & B', texto: 'Aqui você descobre <b>quanto sobra de verdade em cada prato</b>. Em um minuto a gente mostra tudo.' },
     { rota: 'painel', alvo: () => $('#tela .grade.g4'), titulo: 'Seu resumo', texto: '<b>CMV</b> é quanto do preço vai em ingredientes e embalagens. <b>Margem</b> é o que sobra no bolso depois de pagar tudo.' },
     { rota: 'painel', alvo: () => $('#tela .alerta') && $('#tela .alerta').closest('section, .card') || porTitulo('Aumentos de insumos'), titulo: 'O app avisa você', texto: 'Quando um prato sai da meta ou um insumo sobe de preço, o aviso aparece aqui sozinho.' },
     { rota: 'compras/insumos', alvo: () => primeiras('#tela tbody tr', 4), titulo: 'Insumos e preços', texto: 'Aqui fica o preço que você paga em cada coisa. Mudou o preço? <b>Todas as fichas que usam aquele insumo se recalculam na hora.</b>' },

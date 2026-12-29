@@ -28,7 +28,7 @@ if (CONFERIR) {
 const js = s => "'" + s.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
 const v = x => x == null ? 'null' : String(x);
 const corpo = rows.map(r => `    [${r[0]}, ${js(r[1])}, ${r.slice(2, 10).map(v).join(', ')}, ${r[10]}]`).join(',\n');
-fs.writeFileSync(OUT, `/* Gestão A & B · TACO completa (Tabela Brasileira de Composição de Alimentos)
+fs.writeFileSync(OUT, `/* Soluções A & B · TACO completa (Tabela Brasileira de Composição de Alimentos)
  * Fonte: NEPA/UNICAMP, TACO 4ª edição revisada e ampliada (2011), ${rows.length} alimentos.
  * Valores por 100 g de parte comestível, gerados automaticamente (não digitados à mão) a partir do conjunto
  * de dados público github.com/raulfdm/taco-api (licença MIT; references/csv: food, nutrients, fatty-acids, categories).

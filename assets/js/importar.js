@@ -1,4 +1,4 @@
-/* Gestão A & B · Importar fichas de um arquivo: planilha no modelo (.xlsx ou .csv, lida por planilha.js) ou .json de importação
+/* Soluções A & B · Importar fichas de um arquivo: planilha no modelo (.xlsx ou .csv, lida por planilha.js) ou .json de importação
  * Junta ao que já existe: insumos com o mesmo nome são aproveitados (o preço de quem já está no app não muda;
  * só quem estava sem preço, na mesma unidade, recebe o do arquivo)
  * e fichas com um nome que já existe ficam de fora, para nada ser apagado ou duplicado.
@@ -15,7 +15,7 @@
   /* Confere o arquivo e devolve só o que interessa, já limpo */
   function ler(arq) {
     if (!arq || arq.app !== 'Gestão A & B' || arq.tipo !== 'importacao-fichas' || !Array.isArray(arq.insumos) || !Array.isArray(arq.fichas)) {
-      throw new Error('Este arquivo não é uma importação de fichas da Gestão A & B.');
+      throw new Error('Este arquivo não é uma importação de fichas da Soluções A & B.');
     }
     const insumos = arq.insumos.filter(i => i && i.nome).slice(0, 3000).map(i => ({
       nome: texto(i.nome, 120).trim(), unidade: UN.includes(i.unidade) ? i.unidade : 'un', preco: Math.max(0, num(i.preco, 0)),
@@ -102,7 +102,7 @@
       if (f.size > 5 * 1024 * 1024) throw new Error('Arquivo grande demais (máximo 5 MB).');
       imp = ler(FT.planilha ? await FT.planilha.lerArquivo(f) : JSON.parse(await f.text()));
     } catch (e) {
-      await A.modal({ titulo: 'Não deu para importar', corpo: `<p>${esc(e.message && !/JSON|Unexpected token/.test(e.message) ? e.message : 'Não consegui ler o arquivo. Use o modelo de planilha (.xlsx ou .csv).')}</p><p class="small"><a href="assets/modelo-importacao-gestao-ab.xlsx" download>Baixar o modelo de planilha</a></p>`, acoes: [{ rotulo: 'Fechar', classe: 'btn-primario', valor: null }] });
+      await A.modal({ titulo: 'Não deu para importar', corpo: `<p>${esc(e.message && !/JSON|Unexpected token/.test(e.message) ? e.message : 'Não consegui ler o arquivo. Use o modelo de planilha (.xlsx ou .csv).')}</p><p class="small"><a href="assets/modelo-importacao-solucoes-ab.xlsx" download>Baixar o modelo de planilha</a></p>`, acoes: [{ rotulo: 'Fechar', classe: 'btn-primario', valor: null }] });
       return;
     }
     const S = store.get(); const temDemo = LISTAS.some(k => (S[k] || []).some(x => x.demo));

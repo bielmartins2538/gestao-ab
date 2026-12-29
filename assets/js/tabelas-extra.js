@@ -1,4 +1,4 @@
-/* Gestão A & B · Tabelas que completam a TACO na tabela nutricional (geradas por ferramentas/gerar-tabelas.py, não digitadas à mão)
+/* Soluções A & B · Tabelas que completam a TACO na tabela nutricional (geradas por ferramentas/gerar-tabelas.py, não digitadas à mão)
  * IBGE: Tabelas de Composição Nutricional dos Alimentos Consumidos no Brasil, POF 2008-2009 (IBGE, 2011),
  *   1971 alimentos e preparações. Sódio = sódio do próprio alimento (o sal da receita entra como ingrediente na ficha).
  * USDA: FoodData Central, SR Legacy (abril de 2018), domínio público (CC0). 194 itens escolhidos

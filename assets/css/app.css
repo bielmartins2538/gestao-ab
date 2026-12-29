@@ -1,4 +1,4 @@
-/* Gestão A & B · App */
+/* Soluções A & B · App */
 .app { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; }
 
 /* Barra lateral */
@@ -511,3 +511,13 @@ button.seg-chip { font-family: inherit; cursor: pointer; max-width: 46vw; } butt
   .cot-comp td[data-rot]::before { content: attr(data-rot); font-size: .85rem; font-weight: 600; color: var(--tinta-2); grid-row: span 2; }
   .cot-comp td[data-rot] > * { grid-column: 2; } .cot-comp td[data-rot] > br { display: none; } .cot-comp td[data-cel] > .tiny:empty { display: none; }
 }
+
+/* Excluir direto na lista de fichas e de combos */
+.btn-icone.exc { color: var(--ruim); }
+.com-exc { position: relative; display: grid; }
+.com-exc > .btn-icone.exc { position: absolute; top: .6rem; right: .6rem; }
+.com-exc > .cartao-ficha, .com-exc > .card { padding-right: 3.6rem; }
+@media print { .btn-icone.exc { display: none; } }
+.tab-fichas th, .tab-fichas td { padding-left: .4rem; padding-right: .4rem; }
+.tab-fichas th:last-child, .tab-fichas td:last-child { width: 40px; padding-left: 0; padding-right: 0; }
+@media (max-width: 1279px) { .tabela-wrap.so-desktop { display: none; } .lista-mobile { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); } }

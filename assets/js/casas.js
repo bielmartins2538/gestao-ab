@@ -1,4 +1,4 @@
-/* Gestão A & B · Casas do grupo
+/* Soluções A & B · Casas do grupo
  * Uma conta pode ter várias casas. O app trabalha sempre em uma: fichas, insumos, compras, despesas, metas e taxas são só dela.
  * As outras ficam guardadas dentro dos mesmos dados (store.casas), e trocar de casa troca tudo de uma vez. */
 (function () {

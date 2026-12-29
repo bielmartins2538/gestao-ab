@@ -1,4 +1,4 @@
--- Gestão A & B · Banco de dados no Supabase
+-- Soluções A & B · Banco de dados no Supabase
 -- Rode este arquivo inteiro uma vez em: Supabase › SQL Editor › New query › Run.
 -- Cada conta tem uma linha com todos os dados do negócio (fichas, compras, cotações etc.).
 

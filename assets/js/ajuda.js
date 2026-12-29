@@ -1,4 +1,4 @@
-/* Gestão A & B · textos dos botões "?" (cartõezinhos de ajuda)
+/* Soluções A & B · textos dos botões "?" (cartõezinhos de ajuda)
  * Cada item: t = título; h(S, c) = texto em HTML, montado na hora com os números atuais do restaurante.
  * Os textos seguem as fórmulas de calc.js e store.js. Ao mudar uma fórmula, atualize o texto aqui.
  */

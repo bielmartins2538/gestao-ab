@@ -1,4 +1,4 @@
-/* Gestão A & B · Núcleo do app: navegação, layout, componentes, boas-vindas e configurações */
+/* Soluções A & B · Núcleo do app: navegação, layout, componentes, boas-vindas e configurações */
 (function () {
   const { fmt, store } = FT;
   const $ = (s, el = document) => el.querySelector(s);
@@ -173,8 +173,8 @@
   }
   function linhaPlano() {
     const i = infoPlano(); if (!i) return '';
-    const msg = i.renovar ? 'Olá! Quero renovar o meu plano ' + i.curto + ' da Gestão A & B. Conta: ' + N.usuario.email
-      : /gr[aá]tis/i.test(i.nome) ? 'Olá! Quero assinar um plano da Gestão A & B. Conta: ' + N.usuario.email : '';
+    const msg = i.renovar ? 'Olá! Quero renovar o meu plano ' + i.curto + ' da Soluções A & B. Conta: ' + N.usuario.email
+      : /gr[aá]tis/i.test(i.nome) ? 'Olá! Quero assinar um plano da Soluções A & B. Conta: ' + N.usuario.email : '';
     const w = msg && FT.contato && FT.contato.linkWhats(msg);
     return `<div class="plano-linha"><span class="plano-chip ${i.cls}"><span class="pt" aria-hidden="true"></span>${esc(i.chip)}</span>${aj('meuPlano')}<span class="small">${esc(i.det)}</span>
         ${w ? `<a class="btn btn-ouro btn-sm" target="_blank" rel="noopener" href="${w}">${i.renovar ? 'Renovar pelo WhatsApp' : 'Assinar pelo WhatsApp'}</a>` : ''}<a class="btn btn-fantasma btn-sm" href="index.html#planos">Ver os planos</a></div>`;
@@ -198,7 +198,7 @@
   }
   function secaoConta() {
     if (FT.suporte && FT.suporte.ativo) return FT.suporte.secaoConta();
-    const botoesLocais = '<button class="btn btn-claro btn-sm" data-acao="importar">' + FT.ic('importar') + 'Importar planilha de fichas</button><a class="btn btn-fantasma btn-sm" href="assets/modelo-importacao-gestao-ab.xlsx" download>⬇️ Baixar modelo de planilha</a>' + aj('importarPlanilha') + '<button class="btn btn-claro btn-sm" data-acao="colar" data-tipo="insumos">' + FT.ic('colar') + 'Colar lista de insumos</button><button class="btn btn-claro btn-sm" data-acao="colar" data-tipo="cardapio">' + FT.ic('colar') + 'Colar cardápio</button><button class="btn btn-claro btn-sm" data-acao="backup">' + FT.ic('baixar') + 'Baixar cópia de segurança</button><button class="btn btn-claro btn-sm" data-acao="restaurar">Restaurar cópia</button><button class="btn btn-claro btn-sm" data-acao="sem-demo">Apagar só os exemplos</button>';
+    const botoesLocais = '<button class="btn btn-claro btn-sm" data-acao="importar">' + FT.ic('importar') + 'Importar planilha de fichas</button><a class="btn btn-fantasma btn-sm" href="assets/modelo-importacao-solucoes-ab.xlsx" download>⬇️ Baixar modelo de planilha</a>' + aj('importarPlanilha') + '<button class="btn btn-claro btn-sm" data-acao="colar" data-tipo="insumos">' + FT.ic('colar') + 'Colar lista de insumos</button><button class="btn btn-claro btn-sm" data-acao="colar" data-tipo="cardapio">' + FT.ic('colar') + 'Colar cardápio</button><button class="btn btn-claro btn-sm" data-acao="backup">' + FT.ic('baixar') + 'Baixar cópia de segurança</button><button class="btn btn-claro btn-sm" data-acao="restaurar">Restaurar cópia</button><button class="btn btn-claro btn-sm" data-acao="sem-demo">Apagar só os exemplos</button>';
     if (!N || !N.ativo) return `<section class="card"><div class="card-titulo"><h2>Dados deste navegador</h2></div>
         <p class="muted small">Ainda não há contas. Tudo fica no armazenamento local do navegador.</p>
         <div class="ferramentas">${botoesLocais}<button class="btn btn-perigo btn-sm" id="apagarTudo">Apagar todos os dados</button></div></section>`;
@@ -218,13 +218,13 @@
     const item = ([id, ic, nome]) => `<li><a href="#/${id}" class="${atual === id ? 'ativo' : ''}" ${atual === id ? 'aria-current="page"' : ''}><span class="ic" aria-hidden="true">${FT.ic(ic)}</span>${nome}${id === 'compras' && alertasN ? `<span class="cont" aria-label="${alertasN} alertas">${alertasN}</span>` : ''}</a></li>`;
     return `<div class="app">
       <aside class="lateral" aria-label="Menu principal">
-        <a class="logo" href="index.html"><img class="logo-img" src="assets/img/logo-160.png" alt="" width="40" height="40">Gestão <b>A&nbsp;&amp;&nbsp;B</b></a>
+        <a class="logo" href="index.html"><img class="logo-img" src="assets/img/logo-160.png?v=2" alt="" width="40" height="40">Soluções <b>A&nbsp;&amp;&nbsp;B</b></a>
         <nav><ul class="menu">${MENU.map(item).join('')}</ul></nav>
         <div class="lateral-rodape"><span id="nuvemStatus">${statusNuvem()}</span><br><a href="index.html">Voltar ao site</a> · <a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos</a></div>
       </aside>
       <div class="principal">
         <header class="barra-topo">
-          <a class="logo-topo" href="#/painel" aria-label="Painel"><img src="assets/img/logo-160.png" alt="" width="34" height="34"></a><h1>${titulo}</h1><span class="esp"></span>${extraTopo}
+          <a class="logo-topo" href="#/painel" aria-label="Painel"><img src="assets/img/logo-160.png?v=2" alt="" width="34" height="34"></a><h1>${titulo}</h1><span class="esp"></span>${extraTopo}
           ${chipPlano()}
           <button type="button" class="seg-chip" data-acao="casas" aria-haspopup="dialog" title="Trocar de casa">${FT.ic('casa')}<span>${esc(S.casas ? store.nomeCasa() : seg.nome)}</span></button>
         </header>
@@ -252,7 +252,7 @@
     const arq = { app: 'Gestão A & B', tipo: 'copia-de-seguranca', versao: 1, geradoEm: new Date().toISOString(), dados: S };
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(arq)], { type: 'application/json' }));
-    a.download = `gestao-ab-copia-${hoje()}.json`; document.body.append(a); a.click(); a.remove();
+    a.download = `solucoes-ab-copia-${hoje()}.json`; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     toast('Cópia baixada. Guarde o arquivo: com ele você volta tudo em Configurações › Restaurar cópia.');
   }
@@ -260,7 +260,7 @@
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json'; inp.hidden = true; document.body.append(inp);
     const f = await new Promise(r => { inp.onchange = () => r(inp.files && inp.files[0]); inp.click(); }); inp.remove(); if (!f) return;
     let arq; try { if (f.size > 20 * 1024 * 1024) throw 0; arq = JSON.parse(await f.text()); } catch (e) { arq = null; }
-    if (!arq || arq.app !== 'Gestão A & B' || arq.tipo !== 'copia-de-seguranca' || !arq.dados || !Array.isArray(arq.dados.fichas)) { toast('Este arquivo não é uma cópia de segurança da Gestão A & B.', 'aviso'); return; }
+    if (!arq || arq.app !== 'Gestão A & B' || arq.tipo !== 'copia-de-seguranca' || !arq.dados || !Array.isArray(arq.dados.fichas)) { toast('Este arquivo não é uma cópia de segurança da Soluções A & B.', 'aviso'); return; }
     const d = arq.dados, quando = String(arq.geradoEm || '').slice(0, 10).split('-').reverse().join('/');
     const onde = N && N.usuario ? 'neste aparelho e na sua conta na nuvem' : 'neste navegador';
     if (!(await confirmar('Restaurar a cópia?', `A cópia${quando ? ` de <b>${esc(quando)}</b>` : ''} tem ${d.fichas.length} fichas e ${(d.insumos || []).length} insumos${Array.isArray(d.casas) && d.casas.length ? ` na casa que estava aberta, e mais ${d.casas.length} casa${d.casas.length === 1 ? '' : 's'}` : ''}.<br>Ela <b>substitui tudo</b> o que está ${onde} agora. Se não tiver certeza, baixe antes uma cópia do que está aqui.`, 'Restaurar', 'btn-perigo'))) return;
@@ -333,7 +333,7 @@
     const t = def(params) || {};
     $('#raiz').innerHTML = layout(telas[tela] ? tela : 'painel', t.titulo || '', t.topo || '');
     $('#tela').innerHTML = t.html || '';
-    document.title = (t.titulo ? t.titulo.replace(/<[^>]+>/g, '').replace('←', '').trim() + ' · ' : '') + 'Gestão A & B';
+    document.title = (t.titulo ? t.titulo.replace(/<[^>]+>/g, '').replace('←', '').trim() + ' · ' : '') + 'Soluções A & B';
     if (t.montar) t.montar($('#tela'), params);
     if (!t.manterScroll) window.scrollTo(0, 0);
     if (S.tutorial === 'pendente' && FT.tutorial && !FT.tutorial.ativo && !(FT.suporte && FT.suporte.ativo)) setTimeout(() => FT.tutorial.iniciar({ primeiraVez: true }), 250);
@@ -368,7 +368,7 @@
   function boasVindas() {
     let escolhido = 'sushi';
     $('#raiz').innerHTML = `<div class="boas-vindas"><div class="card">
-      <a class="logo-grande" href="index.html" aria-label="Gestão A &amp; B, voltar ao site"><img src="assets/img/logo-512.png" alt="Gestão A&amp;B · Alimentos e Bebidas" width="120" height="120"></a>
+      <a class="logo-grande" href="index.html" aria-label="Soluções A &amp; B, voltar ao site"><img src="assets/img/logo-512.png?v=2" alt="Soluções A&amp;B · Alimentos e Bebidas" width="120" height="120"></a>
       <h1 style="margin-top:1rem;text-align:center;font-size:clamp(1.5rem,3vw,2rem)">Qual é o seu tipo de cozinha?</h1>
       <p class="muted">O app abre com insumos, fichas, compras e um combo de <b>demonstração</b> parecidos com o seu cardápio. Depois você edita, apaga ou começa do zero.</p>
       <div class="seg-grid" role="group" aria-label="Tipos de cozinha">

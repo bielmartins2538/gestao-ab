@@ -1,4 +1,4 @@
-/* Gestão A & B · Fotos ilustrativas dos pratos (assets/img/pratos; créditos em creditos.html)
+/* Soluções A & B · Fotos ilustrativas dos pratos (assets/img/pratos; créditos em creditos.html)
  * Expõe: FT.pratos.MODELOS, FT.pratos.modeloDe(item), FT.pratos.src(id)
  */
 (function () {

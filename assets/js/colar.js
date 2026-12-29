@@ -1,4 +1,4 @@
-/* Gestão A & B · Colar uma lista em texto (do WhatsApp, do bloco de notas, do Excel) e cadastrar de uma vez
+/* Soluções A & B · Colar uma lista em texto (do WhatsApp, do bloco de notas, do Excel) e cadastrar de uma vez
  * Insumos: uma linha por produto, com nome, preço e unidade ("Salmão 72,90 kg", "Arroz; 15,90; kg", "Cebola - R$ 5,49/kg").
  * Cardápio: uma linha por prato com o preço ("Temaki de salmão 32,90" ou "Temaki; 32,90; 36,90" para salão e delivery);
  * uma linha sem preço vira a categoria dos pratos de baixo. Tudo aparece para revisar antes de salvar; nada é apagado.

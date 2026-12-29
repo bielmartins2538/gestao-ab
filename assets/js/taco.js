@@ -1,4 +1,4 @@
-/* Gestão A & B · TACO completa (Tabela Brasileira de Composição de Alimentos)
+/* Soluções A & B · TACO completa (Tabela Brasileira de Composição de Alimentos)
  * Fonte: NEPA/UNICAMP, TACO 4ª edição revisada e ampliada (2011), 597 alimentos.
  * Valores por 100 g de parte comestível, gerados automaticamente (não digitados à mão) a partir do conjunto
  * de dados público github.com/raulfdm/taco-api (MIT License, Copyright 2022 Raul de Melo;

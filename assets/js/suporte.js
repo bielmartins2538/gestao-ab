@@ -1,4 +1,4 @@
-/* Gestão A & B · Modo suporte
+/* Soluções A & B · Modo suporte
  * O administrador abre a conta de um cliente no app (app.html?suporte=<id do cliente>) sem saber a senha dele.
  * Ele continua logado como administrador: os dados do cliente ficam só na memória desta aba
  * (os dados do próprio administrador neste navegador não são tocados) e cada mudança é enviada
@@ -37,7 +37,7 @@
     return `<section class="card"><div class="card-titulo"><h2>Conta do cliente</h2></div>
       <p class="small">Modo suporte na conta <b>${esc(st.cliente.email)}</b>. Para mexer na sua própria conta, saia do modo suporte.</p>
       <p class="tiny muted">Antes da primeira mudança, a versão anterior do cliente é guardada. Se algo der errado, volte em Administração › cliente › Suporte › Ver versões.</p>
-      <div class="ferramentas"><button class="btn btn-claro btn-sm" data-acao="importar">${FT.ic('importar')}Importar planilha de fichas</button><a class="btn btn-fantasma btn-sm" href="assets/modelo-importacao-gestao-ab.xlsx" download>⬇️ Baixar modelo de planilha</a><button class="btn btn-claro btn-sm" data-acao="sem-demo">Apagar exemplos e começar do zero</button><a class="btn btn-fantasma btn-sm" href="admin.html">Sair do modo suporte</a></div></section>`;
+      <div class="ferramentas"><button class="btn btn-claro btn-sm" data-acao="importar">${FT.ic('importar')}Importar planilha de fichas</button><a class="btn btn-fantasma btn-sm" href="assets/modelo-importacao-solucoes-ab.xlsx" download>⬇️ Baixar modelo de planilha</a><button class="btn btn-claro btn-sm" data-acao="sem-demo">Apagar exemplos e começar do zero</button><a class="btn btn-fantasma btn-sm" href="admin.html">Sair do modo suporte</a></div></section>`;
   }
 
   function mudar(e) {

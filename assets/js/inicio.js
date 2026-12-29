@@ -1,4 +1,4 @@
-/* Gestão A & B · Página inicial: menu, fotos, conta do prato e movimento */
+/* Soluções A & B · Página inicial: menu, fotos, conta do prato e movimento */
 (function () {
   const menu = document.getElementById('menu');
   document.getElementById('menuBtn').addEventListener('click', () => menu.showModal());
@@ -130,7 +130,7 @@
   const script = src => new Promise((ok, erro) => { const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = erro; document.head.appendChild(t); });
   // só baixa o módulo de login quando a pessoa clica em Entrar
   function carregar() {
-    if (!carga) carga = script('assets/js/nuvem-config.js?v=78').then(() => script('assets/js/nuvem.js?v=78')).then(() => FT.nuvem).catch(e => { carga = null; throw e; });
+    if (!carga) carga = script('assets/js/nuvem-config.js?v=105').then(() => script('assets/js/nuvem.js?v=105')).then(() => FT.nuvem).catch(e => { carga = null; throw e; });
     return carga;
   }
   async function abrir(e) {
@@ -217,7 +217,7 @@
     }));
     botao.textContent = sim.length ? 'Enviar a lista para o André' : 'Falar com o André';
     botao.href = FT.contato.linkWhats(sim.length
-      ? 'Olá, André! Marquei no site da Gestão A & B o que acontece na minha operação:\n' + sim.map(c => '- ' + c.value).join('\n') + '\nQuero conversar sobre as soluções.'
+      ? 'Olá, André! Marquei no site da Soluções A & B o que acontece na minha operação:\n' + sim.map(c => '- ' + c.value).join('\n') + '\nQuero conversar sobre as soluções.'
       : botao.dataset.whats);
   }
   caixas.forEach(c => c.addEventListener('change', atualizar));

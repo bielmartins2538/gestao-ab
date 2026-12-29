@@ -1,4 +1,4 @@
-/* Gestão A & B · proteção contra clickjacking
+/* Soluções A & B · proteção contra clickjacking
  * O GitHub Pages não permite o cabeçalho X-Frame-Options nem frame-ancestors (a meta CSP ignora essa regra).
  * Se a página for aberta dentro de um iframe de outro site, ela some e tenta abrir a página de verdade. */
 (function () {

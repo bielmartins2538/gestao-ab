@@ -1,4 +1,4 @@
-/* Gestão A & B · Página inicial (usa base.css e site.css) */
+/* Soluções A & B · Página inicial (usa base.css e site.css) */
 /* Topo da página inicial: 3 barrinhas, marca e casinha */
 .inicio .topo-in { justify-content: flex-start; }
 .ini-barras { gap: .5rem; min-height: 44px; padding-inline: .8rem; }

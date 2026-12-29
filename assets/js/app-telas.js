@@ -1,4 +1,4 @@
-/* Gestão A & B · Telas: Painel, Fichas técnicas, Cardápio e Combos */
+/* Soluções A & B · Telas: Painel, Fichas técnicas, Cardápio e Combos */
 (function () {
   const { fmt, calc, store } = FT;
   const A = FT.app;
@@ -74,8 +74,8 @@
     return {
       titulo: 'Painel',
       html: `
-      <section class="card faixa-marca"><img src="assets/img/logo-512.png" alt="Gestão A&amp;B · Alimentos e Bebidas" width="84" height="84">
-        <div><span class="marca-sub">Gestão A&amp;B · Soluções em Alimentos e Bebidas</span><h2>${esc(c.negocio || 'Seu restaurante')}</h2><span class="marca-data">${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</span></div></section>
+      <section class="card faixa-marca"><img src="assets/img/logo-512.png?v=2" alt="Soluções A&amp;B · Alimentos e Bebidas" width="84" height="84">
+        <div><span class="marca-sub">Soluções A&amp;B · Alimentos e Bebidas</span><h2>${esc(c.negocio || 'Seu restaurante')}</h2><span class="marca-data">${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</span></div></section>
       <div class="grade g4">
         <div class="card kpi"><span class="rot">CMV médio no salão${aj('cmvMedio')}</span><span class="val ${ms.cmvPct > c.metaCMV / 100 ? 'cor-atencao' : ''}">${fmt.pct(ms.cmvPct)}</span><span class="sub">ponderado pelo faturamento · teto de ${n2(c.metaCMV)}%</span></div>
         <div class="card kpi"><span class="rot">Margem média no salão${aj('margemMedia')}</span><span class="val ${ms.margem < c.metaMargem / 100 ? 'cor-atencao' : ''}">${fmt.pct(ms.margem)}</span><span class="sub">ponderada pelo faturamento · meta de ${n2(c.metaMargem)}%</span></div>
@@ -148,6 +148,18 @@
     };
   };
 
+  const btExcluir = (tipo, x) => `<button type="button" class="btn btn-fantasma btn-icone exc" data-exc-${tipo}="${x.id}" aria-label="Excluir ${esc(x.nome)}" title="Excluir">${FT.ic('lixeira')}</button>`;
+  async function excluirFicha(f) {
+    const combos = store.get().combos.filter(c => c.itens.some(i => i.fichaId === f.id));
+    if (!await confirmar('Excluir ficha?', `<b>${esc(f.nome)}</b> será apagada.${combos.length ? ` Ela também sairá de ${combos.length} combo(s).` : ''}`, 'Excluir', 'btn-perigo')) return false;
+    combos.forEach(c => { c.itens = c.itens.filter(i => i.fichaId !== f.id); });
+    store.remove('fichas', f.id); toast('Ficha excluída.'); return true;
+  }
+  async function excluirCombo(cb) {
+    if (!await confirmar('Excluir combo?', `<b>${esc(cb.nome)}</b> será apagado. As fichas dele continuam.`, 'Excluir', 'btn-perigo')) return false;
+    store.remove('combos', cb.id); toast('Combo excluído.'); return true;
+  }
+
   /* =================== FICHAS: LISTA =================== */
   const filtroFichas = { busca: '', categoria: '', status: '' };
   telas.fichas = (params) => {
@@ -175,7 +187,7 @@
           const rank = r => r.prejuizo ? 0 : r.abaixoMeta ? 1 : 2;
           const pior = x => [x.s, x.d].filter(r => r.vende).sort((a, b) => rank(a) - rank(b))[0] || x.s;
           $('#listaFichas', el).innerHTML = !itens.length ? `<div class="vazio"><div class="ic">${FT.ic('fichas')}</div>${S.fichas.length ? 'Nenhuma ficha com esses filtros.' : 'Você ainda não tem fichas. Crie a primeira com o prato que mais vende.'}<br><button class="btn btn-primario btn-sm" style="margin-top:1rem" data-nova-ficha>+ Nova ficha</button></div>` : `
-            <div class="tabela-wrap so-desktop"><table class="tabela num"><thead><tr><th>Ficha</th><th>Categoria</th><th class="dir">Custo${aj('custoLista')}</th><th class="dir">Preço salão</th><th class="dir">CMV${aj('cmv')}</th><th class="dir">Margem salão${aj('margem')}</th><th class="dir">Preço delivery</th><th class="dir">Margem delivery</th><th>Situação${aj('situacao')}</th></tr></thead>
+            <div class="tabela-wrap so-desktop"><table class="tabela num tab-fichas"><thead><tr><th>Ficha</th><th>Categoria</th><th class="dir">Custo${aj('custoLista')}</th><th class="dir">Preço salão</th><th class="dir">CMV${aj('cmv')}</th><th class="dir">Margem salão${aj('margem')}</th><th class="dir">Preço delivery</th><th class="dir">Margem delivery</th><th>Situação${aj('situacao')}</th><th><span class="sr-only">Excluir</span></th></tr></thead>
             <tbody>${itens.map(x => `<tr>
               <td><a class="ficha-nome" href="#/fichas/${x.f.id}">${miniFoto(x.f)}${esc(x.f.nome)}</a></td>
               <td>${esc(x.f.categoria || '—')}</td>
@@ -185,14 +197,15 @@
               <td class="dir ${corMargem(x.s)}"><b>${fmt.pct(x.s.margem)}</b></td>
               <td class="dir">${x.d.vende ? fmt.brl(x.d.preco) : '—'}</td>
               <td class="dir ${corMargem(x.d)}"><b>${x.d.vende ? fmt.pct(x.d.margem) : '—'}</b></td>
-              <td>${seloStatus(pior(x))}</td></tr>`).join('')}</tbody></table></div>
-            <div class="lista-mobile">${itens.map(x => `<a class="card cartao-ficha" href="#/fichas/${x.f.id}"><span class="ficha-nome">${miniFoto(x.f)}</span><div><b>${esc(x.f.nome)}</b><div class="small muted">${esc(x.f.categoria || '')}</div></div>
-              <div class="mets num small"><div><span class="muted">Custo</span><br><b>${fmt.brl(x.s.cmv)}</b></div><div><span class="muted">Salão</span><br><b class="${corMargem(x.s)}">${fmt.pct(x.s.margem)}</b></div><div><span class="muted">Delivery</span><br><b class="${corMargem(x.d)}">${x.d.vende ? fmt.pct(x.d.margem) : '—'}</b></div></div></a>`).join('')}</div>`;
+              <td>${seloStatus(pior(x))}</td><td>${btExcluir('ficha', x.f)}</td></tr>`).join('')}</tbody></table></div>
+            <div class="lista-mobile">${itens.map(x => `<div class="com-exc"><a class="card cartao-ficha" href="#/fichas/${x.f.id}"><span class="ficha-nome">${miniFoto(x.f)}</span><div><b>${esc(x.f.nome)}</b><div class="small muted">${esc(x.f.categoria || '')}</div></div>
+              <div class="mets num small"><div><span class="muted">Custo</span><br><b>${fmt.brl(x.s.cmv)}</b></div><div><span class="muted">Salão</span><br><b class="${corMargem(x.s)}">${fmt.pct(x.s.margem)}</b></div><div><span class="muted">Delivery</span><br><b class="${corMargem(x.d)}">${x.d.vende ? fmt.pct(x.d.margem) : '—'}</b></div></div></a>${btExcluir('ficha', x.f)}</div>`).join('')}</div>`;
         };
         desenhar();
         $('#fBusca', el).oninput = e => { filtroFichas.busca = e.target.value; desenhar(); };
         $('#fCat', el).onchange = e => { filtroFichas.categoria = e.target.value; desenhar(); };
         $('#fStatus', el).onchange = e => { filtroFichas.status = e.target.value; desenhar(); };
+        $('#listaFichas', el).onclick = async e => { const b = e.target.closest('[data-exc-ficha]'), f = b && store.ficha(b.dataset.excFicha); if (f && await excluirFicha(f)) desenhar(); };
       }
     };
   };
@@ -434,11 +447,7 @@
           if (t.id === 'eSemFoto') { f.foto = null; store.save(); A.render(); }
           if (t.id === 'duplicar') { const c = JSON.parse(JSON.stringify(f)); c.id = store.uid('fic'); c.nome = f.nome + ' (cópia)'; delete c.demo; store.upsert('fichas', c); toast('Ficha duplicada.'); ir('fichas/' + c.id); }
           if (t.id === 'excluir') {
-            const combos = store.get().combos.filter(c => c.itens.some(i => i.fichaId === f.id));
-            if (await confirmar('Excluir ficha?', `<b>${esc(f.nome)}</b> será apagada.${combos.length ? ` Ela também sairá de ${combos.length} combo(s).` : ''}`, 'Excluir', 'btn-perigo')) {
-              combos.forEach(c => { c.itens = c.itens.filter(i => i.fichaId !== f.id); });
-              store.remove('fichas', f.id); toast('Ficha excluída.'); ir('fichas');
-            }
+            if (await excluirFicha(f)) ir('fichas');
           }
         });
       }
@@ -551,13 +560,14 @@
       topo: '<button class="btn btn-primario btn-sm" id="novoCombo">+ Novo combo</button>',
       html: S.combos.length ? `<div class="grade g2">${S.combos.map(cb => {
         const rs = store.comboCalc(cb, 'salao'), rd = store.comboCalc(cb, 'delivery');
-        return `<a class="card" href="#/combos/${cb.id}" style="text-decoration:none;color:inherit;display:grid;gap:.6rem">
+        return `<div class="com-exc"><a class="card" href="#/combos/${cb.id}" style="text-decoration:none;color:inherit;display:grid;gap:.6rem">
           <div class="card-titulo" style="margin:0"><h2>${esc(cb.nome)}</h2>${cb.demo ? '<span class="selo selo-demo">Demo</span>' : ''}</div>
           <div class="small muted">${cb.itens.map(i => { const f = store.ficha(i.fichaId); return f ? `${i.qtd}× ${esc(f.nome)}` : ''; }).filter(Boolean).join(' · ')}</div>
           <div class="comparativo num small">${[[rs, 'Salão'], [rd, 'Delivery']].map(([r, n]) => `<div class="card" style="padding:.7rem;box-shadow:none;background:var(--fundo)"><b>${n}</b><div>${fmt.brl(r.preco)} <span class="muted">(avulso ${fmt.brl(r.avulso)})</span></div><div>Economia: <b>${r.desconto != null ? fmt.brl(r.desconto) : '—'}</b></div><div>Margem: <b class="${corMargem(r)}">${fmt.pct(r.margem)}</b></div></div>`).join('')}</div>
-        </a>`;
+        </a>${btExcluir('combo', cb)}</div>`;
       }).join('')}</div>` : '<div class="card vazio"><div class="ic">' + FT.ic('combos') + '</div>Nenhum combo ainda. Junte pratos e veja a margem que sobra.</div>',
-      montar() {
+      montar(el) {
+        el.addEventListener('click', async e => { const b = e.target.closest('[data-exc-combo]'), cb = b && store.get().combos.find(c => c.id === b.dataset.excCombo); if (cb && await excluirCombo(cb)) A.render(); });
         $('#novoCombo').onclick = () => { const cb = { id: store.uid('cmb'), nome: 'Novo combo', emoji: '🎁', itens: [], precoSalao: null, precoDelivery: null }; store.upsert('combos', cb); ir('combos/' + cb.id); };
       }
     };
@@ -641,7 +651,7 @@
           if (t.dataset.remCe != null) { cb.embalagens.splice(+t.dataset.remCe, 1); redesenharEmbC(); atualizar(); salvarDepois(marcar); }
           if (t.dataset.rem != null) { cb.itens.splice(+t.dataset.rem, 1); redesenhar(); salvarDepois(marcar); }
           if (t.dataset.aplicarCombo) { const [c, v] = t.dataset.aplicarCombo.split('|'); cb[c === 'delivery' ? 'precoDelivery' : 'precoSalao'] = +v; $('#cp_' + c, el).value = n2(+v); atualizar(); salvarDepois(marcar); }
-          if (t.id === 'cbExcluir' && await confirmar('Excluir combo?', `<b>${esc(cb.nome)}</b> será apagado.`, 'Excluir', 'btn-perigo')) { store.remove('combos', cb.id); ir('combos'); }
+          if (t.id === 'cbExcluir' && await excluirCombo(cb)) ir('combos');
         });
       }
     };

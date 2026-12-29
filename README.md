@@ -1,4 +1,4 @@
-# Gestão A & B · protótipo
+# Soluções A & B · protótipo
 
 Site público + app web para donos de restaurantes, bares e delivery saberem quanto sobra em cada prato.
 HTML, CSS e JavaScript puros, sem dependências nem etapa de build. Interface em português do Brasil, valores em R$.
@@ -19,7 +19,7 @@ Depois abra http://localhost:5360.
 
 | Arquivo | O que faz |
 |---|---|
-| `index.html` | Página inicial da Gestão A & B: as Soluções A&B (Fichas e CMV, Escala 5x2, Checklist), o trabalho presencial e quem faz (André Cardoso) |
+| `index.html` | Página inicial da Soluções A & B: as Soluções A&B (Fichas e CMV, Escala 5x2, Checklist), o trabalho presencial e quem faz (André Cardoso) |
 | `fichas.html` | Página do Fichas e CMV: demonstração interativa, recursos, como funciona, planos, quem faz, dúvidas |
 | `app.html` | App: painel, fichas, cardápio, combos, compras (com lista de compras e cotação entre fornecedores), despesas, nutrição, relatórios, configurações |
 | `assets/css/base.css` | Identidade visual compartilhada (azul, branco e dourado; botões e cards arredondados) |

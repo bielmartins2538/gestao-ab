@@ -1,4 +1,4 @@
-/* Gestão A & B · Lê planilhas (.xlsx e .csv) no próprio navegador, sem biblioteca de fora,
+/* Soluções A & B · Lê planilhas (.xlsx e .csv) no próprio navegador, sem biblioteca de fora,
  * e transforma o modelo de importação (abas "Insumos" e "Fichas") no mesmo formato do .json de importação.
  * .xlsx é um arquivo .zip com XML dentro: o zip é aberto com DecompressionStream e o XML com DOMParser.
  */

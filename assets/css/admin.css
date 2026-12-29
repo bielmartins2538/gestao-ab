@@ -1,4 +1,4 @@
-/* Gestão A & B · Área do administrador */
+/* Soluções A & B · Área do administrador */
 body { background: var(--fundo); color: var(--tinta); font-family: var(--fonte); margin: 0; }
 .adm-topo { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; padding: .8rem clamp(1rem, 3vw, 2rem); background: var(--azul-900); color: #fff; position: sticky; top: 0; z-index: 5; }
 .adm-topo .logo { color: #fff; }

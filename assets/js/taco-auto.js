@@ -1,4 +1,4 @@
-/* Gestão A & B · Ligação automática dos insumos com a TACO
+/* Soluções A & B · Ligação automática dos insumos com a TACO
  * Procura o alimento da TACO mais parecido com o nome do insumo. Regras:
  * - a palavra principal do alimento da TACO (ex.: "Salmão" em "Salmão, sem pele, fresco, cru") precisa aparecer no insumo;
  * - entre os candidatos, vale o que tem mais palavras em comum; empate: o cru/in natura, depois o nome mais curto;
