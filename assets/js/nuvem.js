@@ -76,7 +76,7 @@
   }
   async function criarConta(email, senha) {
     await exigir();
-    const { data, error } = await sb.auth.signUp({ email: email.trim(), password: senha, options: { emailRedirectTo: base() + 'conta.html#confirmada', data: { termos_aceitos: '2026-12-30' } /* versão dos termos e da privacidade: trocar junto com a data das páginas */ } });
+    const { data, error } = await sb.auth.signUp({ email: email.trim(), password: senha, options: { emailRedirectTo: base() + 'conta.html#confirmada', data: { termos_aceitos: '2026-12-31' } /* versão dos termos e da privacidade: trocar junto com a data das páginas */ } });
     if (error) throw traduzir(error);
     if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) throw new Error('Já existe uma conta com este e-mail. Use Entrar ou Esqueci a senha.');
     if (data.session) { trocarDeConta(data.user.id); usuario = data.user; mudar('salvo'); }
@@ -92,12 +92,22 @@
     const { error } = await sb.auth.updateUser({ password: senha });
     if (error) throw traduzir(error);
   }
+  /* A Escala 5x2 usa esta mesma sessão e guarda uma cópia aqui. Se ela ainda tem mudança para subir, fica até a pessoa entrar de novo. */
+  function limparEscala(tudo) {
+    try {
+      const uid = usuario && usuario.id; if (!uid || (!tudo && localStorage.getItem('escala5x2:pendente') === uid)) return;
+      ['v1', 'base', 'antesExemplo'].forEach(k => localStorage.removeItem('escala5x2:' + k + ':' + uid));
+      if (localStorage.getItem('escala5x2:levado') === uid) ['v1', 'levado'].forEach(k => localStorage.removeItem('escala5x2:' + k));
+      ['conta', 'pendente'].forEach(k => localStorage.removeItem('escala5x2:' + k));
+    } catch (e) { /* sem acesso ao armazenamento */ }
+  }
   /* Sair: encerra a sessão e tira os dados deste aparelho (eles continuam na conta) */
   async function sair() {
     await pronto;
     if (!sb) return;
     clearTimeout(timer);
     try { await sb.auth.signOut(); } catch (e) { /* mesmo sem internet, limpa o aparelho */ }
+    limparEscala(false);
     usuario = null; adminCache = null; gravarMarca(null);
     if (FT.store) FT.store.limparTudo(); else localStorage.removeItem('ft360:v1');
     mudar('local');
@@ -115,6 +125,7 @@
     }
     const { error } = await sb.rpc('apagar_minha_conta');
     if (error) throw traduzir(error);
+    limparEscala(true);
     await sair();
   }
   const aoMudarSessao = fn => pronto.then(() => sb && sb.auth.onAuthStateChange((evento, s) => { usuario = s ? s.user : null; fn(evento, s); }));

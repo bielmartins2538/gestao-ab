@@ -130,7 +130,7 @@
   const script = src => new Promise((ok, erro) => { const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = erro; document.head.appendChild(t); });
   // só baixa o módulo de login quando a pessoa clica em Entrar
   function carregar() {
-    if (!carga) carga = script('assets/js/nuvem-config.js?v=106').then(() => script('assets/js/nuvem.js?v=106')).then(() => FT.nuvem).catch(e => { carga = null; throw e; });
+    if (!carga) carga = script('assets/js/nuvem-config.js?v=107').then(() => script('assets/js/nuvem.js?v=107')).then(() => FT.nuvem).catch(e => { carga = null; throw e; });
     return carga;
   }
   async function abrir(e) {

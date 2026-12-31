@@ -228,6 +228,7 @@ html:has(.ini-login[open]) { overflow: hidden; }
 .ini-login .small a { color: var(--azul-700); padding: .4rem 0; }
 #loginDentro { text-align: center; }
 #loginDentro b { overflow-wrap: anywhere; }
+#loginDentro .btn + .btn { width: 100%; min-height: 48px; margin-top: 8px; }
 #loginDentro .small { justify-content: center; margin-top: .6rem; }
 @media (max-width: 860px) {
   .ini-abre, .ini-area, .ini-sinais { grid-template-columns: 1fr; }

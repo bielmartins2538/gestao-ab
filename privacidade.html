@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://mcpdhiulbminfylyyutk.supabase.co wss://mcpdhiulbminfylyyutk.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <script src="assets/js/quadro.js?v=106"></script>
+  <script src="assets/js/quadro.js?v=107"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Política de privacidade · Soluções A &amp; B</title>
   <link rel="icon" type="image/png" href="assets/img/logo-64.png?v=2">
@@ -13,14 +13,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/base.css?v=106">
-  <link rel="stylesheet" href="assets/css/pagina.css?v=106">
+  <link rel="stylesheet" href="assets/css/base.css?v=107">
+  <link rel="stylesheet" href="assets/css/pagina.css?v=107">
 </head>
 <body>
   <main>
     <p><a class="btn btn-claro" href="index.html">‹ Voltar ao site</a></p>
     <h1>Política de privacidade</h1>
-    <p class="atualizado">Última atualização: 30 de dezembro de 2026 (criptografia dos dados no banco)</p>
+    <p class="atualizado">Última atualização: 31 de dezembro de 2026 (Escala 5x2 na conta)</p>
     <article class="texto-legal">
       <h2>1. Resumo em poucas linhas</h2>
       <ul>
@@ -48,7 +48,7 @@
       </ul>
       <p><b>Sem conta:</b> esses dados ficam só no navegador do seu aparelho e não são enviados para nenhum servidor. Eles somem se você limpar os dados do navegador, usar uma janela anônima ou trocar de aparelho. Você pode apagá-los em <b>Configurações › Apagar todos os dados</b>, dentro do app.</p>
       <p><b>Com conta:</b> os dados continuam no seu aparelho e também são enviados, pela internet e de forma criptografada (https), para o banco de dados da sua conta no Supabase. Usamos esses dados só para guardar e mostrar as suas informações a você, para executar o serviço que você pediu ao criar a conta (art. 7º, V, da LGPD).</p>
-      <p><b>Criptografia no banco:</b> as fichas, os preços, os fornecedores, os dados do Checklist e o seu telefone de contato são guardados já criptografados (AES-256), e só abrem para a sua conta ou, no suporte, para o administrador. O e-mail de login, os dados do plano e as fotos do Checklist não passam por essa camada: ficam protegidos pelas regras de acesso da conta e pela criptografia de disco do Supabase.</p>
+      <p><b>Criptografia no banco:</b> as fichas, os preços, os fornecedores, os dados do Checklist, a Escala 5x2 e o seu telefone de contato são guardados já criptografados (AES-256), e só abrem para a sua conta ou, no suporte, para o administrador. O e-mail de login, os dados do plano e as fotos do Checklist não passam por essa camada: ficam protegidos pelas regras de acesso da conta e pela criptografia de disco do Supabase.</p>
 
       <p><b>Checklist CVS 3:</b> guarda o nome, a função e o PIN embaralhado de quem registra, as datas do último exame de saúde e do curso de Boas Práticas de quem manipula alimentos, a validade dos documentos do estabelecimento, os registros da rotina (temperatura, limpeza, recebimento) e as fotos tiradas. Sem conta, tudo isso fica só no aparelho. Se você entrar com a conta, também fica guardado nela.</p>
       <ul>
@@ -56,7 +56,7 @@
         <li>As fotos são da tarefa feita. Evite mostrar o rosto das pessoas.</li>
         <li>Quando o gestor exclui um funcionário, o PIN e as datas de exame e de curso são apagados. Os registros que a pessoa já fez continuam com o nome dela, porque a fiscalização pode pedir esse histórico.</li>
       </ul>
-      <p><b>Escala 5x2:</b> guarda nomes, funções, horários, folgas, férias e ausências só no navegador do seu aparelho. Nós não recebemos nada disso. Não escreva o motivo do atestado.</p>
+      <p><b>Escala 5x2:</b> guarda nomes, funções, setores, horários, folgas, férias e ausências da equipe. <b>Sem entrar</b>, tudo isso fica só no navegador do seu aparelho, e nós não recebemos nada. <b>Se você entrar com a conta</b>, a escala também fica guardada nela, criptografada, para abrir nos seus outros aparelhos. A escala que já estava no aparelho só vai para a conta se você escolher levar. Não escreva o motivo do atestado.</p>
 
       <h2>3.1. Dados da conta</h2>
       <ul>
@@ -73,7 +73,7 @@
         <li>O banco de dados tem regras de acesso por linha: cada conta só consegue ler e alterar os próprios dados.</li>
         <li>O acesso ao painel do banco e à área de administração é restrito ao responsável do item 2. Para atendimento e cobrança, a administração mostra o e-mail, o nome do negócio, as datas de cadastro e de acesso e a quantidade de fichas. O conteúdo das fichas só é aberto para resolver um problema seu, e cada acesso fica registrado. Quando você pede, o suporte também pode fazer alterações por você (por exemplo, importar fichas de uma planilha): cada alteração fica registrada, e a versão anterior dos seus dados é guardada.</li>
         <li>Para recuperar dados apagados por engano, guardamos até 15 versões anteriores dos dados de cada conta (no máximo uma a cada 3 horas de uso). Elas são apagadas junto com a conta.</li>
-        <li>Você pode <b>apagar a conta e todos os dados</b> a qualquer momento em <b>Configurações › Apagar minha conta e todos os dados</b>. A exclusão é imediata no banco principal. Isso inclui o que o Checklist guardou na conta. Depois disso, fica só o registro interno dos atendimentos de suporte e da exclusão, para comprovar o que foi feito.</li>
+        <li>Você pode <b>apagar a conta e todos os dados</b> a qualquer momento em <b>Configurações › Apagar minha conta e todos os dados</b>. A exclusão é imediata no banco principal. Isso inclui o que o Checklist e a Escala 5x2 guardaram na conta. Depois disso, fica só o registro interno dos atendimentos de suporte e da exclusão, para comprovar o que foi feito.</li>
         <li>Guardamos os dados enquanto a conta existir. Você pode baixar uma cópia deles quando quiser, dentro de cada app.</li>
         <li><b>Se houver um incidente de segurança</b> que possa causar risco ou dano relevante, avisamos você e a ANPD nos prazos da norma, dizendo o que aconteceu, quais dados foram atingidos e o que fazer.</li>
         <li>Ao <b>sair da conta</b>, os dados saem do aparelho e continuam guardados na conta.</li>
@@ -104,6 +104,6 @@
     </article>
     <nav class="rodape-pagina" aria-label="Outras páginas"><a href="termos.html">Termos de uso</a><a href="creditos.html">Créditos das fotos</a><a href="index.html#contato" data-se-contato="algum">Contato</a></nav>
   </main>
-  <script src="assets/js/contato.js?v=106"></script>
+  <script src="assets/js/contato.js?v=107"></script>
 </body>
 </html>
