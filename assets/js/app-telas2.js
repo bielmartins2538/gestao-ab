@@ -1012,7 +1012,7 @@
           const cab = ['Ficha', 'Categoria', 'Custo (R$)', 'Preço salão (R$)', 'CMV salão (%)', 'Lucro salão (R$)', 'Margem salão (%)', 'Preço delivery (R$)', 'CMV delivery (%)', 'Lucro delivery (R$)', 'Margem delivery (%)'];
           const nb = v => (v == null || !isFinite(v)) ? '' : String(Math.round(v * 100) / 100).replace('.', ',');
           const linhasCsv = linhas.map(x => [x.f.nome, x.f.categoria || '', nb(x.s.cmv), nb(x.s.preco), nb(x.s.cmvPct * 100), nb(x.s.lucro), nb(x.s.margem * 100), x.d.vende ? nb(x.d.preco) : '', x.d.vende ? nb(x.d.cmvPct * 100) : '', x.d.vende ? nb(x.d.lucro) : '', x.d.vende ? nb(x.d.margem * 100) : '']);
-          const csv = '﻿' + [cab, ...linhasCsv].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+          const csv = '﻿' + [cab, ...linhasCsv].map(r => r.map(v => { let s = String(v); if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(,\d+)?$/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; }).join(';')).join('\r\n');
           const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
           a.download = 'diagnostico-cardapio.csv'; document.body.appendChild(a); a.click(); a.remove();
           toast('Planilha CSV gerada (separador ponto e vírgula).');

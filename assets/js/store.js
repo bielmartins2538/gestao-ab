@@ -39,9 +39,25 @@
     return Math.round(n('qtd') * n('dias') * (n('diaria') + n('adicional')) * 100 + 1e-9) / 100;
   }
   const txt = v => v == null ? '' : String(v);
+  /* Um arquivo ou uma conta adulterados podem trazer pedaços de HTML em campos que as telas usam sem escapar (ids, tipos, chaves).
+   * Fora dos textos que a pessoa digita, os sinais que abrem uma tag viram parecidos, sempre iguais, para as ligações entre os dados não quebrarem. */
+  const TEXTO_LIVRE = /^(nome|categoria|porcaoDesc|modoPreparo|telefone|contato|negocio|pacoteNome|obs|observacao|observacoes|alertasLidos|cats|foto)$/;
+  const SINAIS = { '<': '‹', '>': '›', '"': '”', "'": '’', '`': '´' };
+  const semSinais = v => v.replace(/[<>"'`]/g, x => SINAIS[x]);
+  function semHtml(v, k) {
+    if (typeof v === 'string') return TEXTO_LIVRE.test(k) ? v : semSinais(v);
+    if (Array.isArray(v)) { for (let i = 0; i < v.length; i++) v[i] = semHtml(v[i], k); return v; }
+    if (v && typeof v === 'object') Object.keys(v).forEach(c => {
+      const x = semHtml(v[c], c), n = /[<>]/.test(c) ? semSinais(c) : c;
+      if (n !== c) delete v[c];
+      if (n !== c || x !== v[c]) v[n] = x;
+    });
+    return v;
+  }
   const embOk = e => Object.assign(e, { canal: ['salao', 'delivery', 'ambos'].includes(e.canal) ? e.canal : 'ambos', porPedido: e.porPedido === true });
   function higienizar(D, outra) {
     if (!D || typeof D !== 'object' || Array.isArray(D)) return null;
+    if (!outra) semHtml(D, '');
     // outras casas do grupo: cada uma é um conjunto completo de dados e passa pela mesma conferência
     if (outra) delete D.casas;
     else if (D.casas !== undefined) {

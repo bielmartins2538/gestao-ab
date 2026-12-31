@@ -4,8 +4,8 @@
  *
  * Como os dados andam:
  *  - O app continua salvando no navegador a cada mudança (funciona sem internet).
- *  - Com a pessoa logada, cada mudança também sobe para a tabela "negocios" (uma linha por conta),
- *    1,5 s depois da última alteração.
+ *  - Com a pessoa logada, cada mudança também sobe para a conta, 1,5 s depois da última alteração.
+ *    O banco guarda tudo criptografado; o site só fala com ele por funções (supabase/criptografia.sql).
  *  - Ao abrir o app, ele compara o que está no aparelho com o que está na conta e usa o mais novo.
  *    Se os dois mudaram, pergunta qual manter.
  */
@@ -76,7 +76,7 @@
   }
   async function criarConta(email, senha) {
     await exigir();
-    const { data, error } = await sb.auth.signUp({ email: email.trim(), password: senha, options: { emailRedirectTo: base() + 'conta.html#confirmada', data: { termos_aceitos: '2026-12-28' } /* versão dos termos e da privacidade: trocar junto com a data das páginas */ } });
+    const { data, error } = await sb.auth.signUp({ email: email.trim(), password: senha, options: { emailRedirectTo: base() + 'conta.html#confirmada', data: { termos_aceitos: '2026-12-30' } /* versão dos termos e da privacidade: trocar junto com a data das páginas */ } });
     if (error) throw traduzir(error);
     if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) throw new Error('Já existe uma conta com este e-mail. Use Entrar ou Esqueci a senha.');
     if (data.session) { trocarDeConta(data.user.id); usuario = data.user; mudar('salvo'); }
@@ -121,13 +121,12 @@
 
   /* ---------- Dados ---------- */
   async function baixar() {
-    const { data, error } = await sb.from('negocios').select('dados, atualizado_em').eq('user_id', usuario.id).maybeSingle();
+    const { data, error } = await sb.rpc('negocio_ler');
     if (error) throw error;
-    return data;
+    return (data && data[0]) || null;
   }
   async function enviar(dados) {
-    const em = new Date().toISOString();
-    const { error } = await sb.from('negocios').upsert({ user_id: usuario.id, dados, atualizado_em: em });
+    const { data: em, error } = await sb.rpc('negocio_salvar', { p_dados: dados });
     if (error) throw error;
     gravarMarca({ uid: usuario.id, em, pendente: false });
     return em;
