@@ -519,5 +519,23 @@ button.seg-chip { font-family: inherit; cursor: pointer; max-width: 46vw; } butt
 .com-exc > .cartao-ficha, .com-exc > .card { padding-right: 3.6rem; }
 @media print { .btn-icone.exc { display: none; } }
 .tab-fichas th, .tab-fichas td { padding-left: .4rem; padding-right: .4rem; }
-.tab-fichas th:last-child, .tab-fichas td:last-child { width: 40px; padding-left: 0; padding-right: 0; }
+.tab-fichas th:last-child, .tab-fichas td:last-child { width: 84px; padding-left: 0; padding-right: 0; white-space: nowrap; }
+
+/* Etiqueta de validade (etiqueta.js): as medidas em "em" crescem com o tamanho do papel */
+.com-exc > .etq-bt { position: absolute; top: 3.5rem; right: .6rem; }
+.etq-med { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.etq-form [hidden] { display: none; }
+.etq-prev { display: flex; justify-content: center; margin-top: 1rem; padding: 1rem; background: var(--fundo); border-radius: 12px; }
+.etq-prev .etq { box-shadow: 0 0 0 1px var(--linha); border-radius: 3px; max-width: 100%; }
+.etq { box-sizing: border-box; overflow: hidden; padding: .8em; background: #fff; color: #000; line-height: 1.25; font-family: Arial, Helvetica, sans-serif; }
+.etq strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 1.5em; line-height: 1.1; margin-bottom: .15em; overflow-wrap: anywhere; }
+.etq p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .etq-val b { font-size: 1.7em; line-height: 1.15; } .etq .etq-casa { font-size: .85em; }
+#impressaoEtq { display: none; }
+@media print {
+  .etq-bt { display: none; }
+  body.imprime-etq { margin: 0; padding: 0; } body.imprime-etq > *:not(#impressaoEtq) { display: none !important; }
+  body.imprime-etq::before, body.imprime-etq::after { content: none !important; display: none !important; } /* sem a marca d'água, que borraria a etiqueta */
+  .imprime-etq #impressaoEtq { display: block; } #impressaoEtq .etq { break-inside: avoid; } #impressaoEtq:not(.a4) .etq { break-after: page; } #impressaoEtq:not(.a4) .etq:last-child { break-after: auto; }
+  .imprime-etq #impressaoEtq.a4 { display: grid; grid-template-columns: repeat(3, 60mm); gap: 3mm; } #impressaoEtq.a4 .etq { border: 1px dashed #888; }
+}
 @media (max-width: 1279px) { .tabela-wrap.so-desktop { display: none; } .lista-mobile { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); } }

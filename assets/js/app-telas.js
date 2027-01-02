@@ -187,7 +187,7 @@
           const rank = r => r.prejuizo ? 0 : r.abaixoMeta ? 1 : 2;
           const pior = x => [x.s, x.d].filter(r => r.vende).sort((a, b) => rank(a) - rank(b))[0] || x.s;
           $('#listaFichas', el).innerHTML = !itens.length ? `<div class="vazio"><div class="ic">${FT.ic('fichas')}</div>${S.fichas.length ? 'Nenhuma ficha com esses filtros.' : 'Você ainda não tem fichas. Crie a primeira com o prato que mais vende.'}<br><button class="btn btn-primario btn-sm" style="margin-top:1rem" data-nova-ficha>+ Nova ficha</button></div>` : `
-            <div class="tabela-wrap so-desktop"><table class="tabela num tab-fichas"><thead><tr><th>Ficha</th><th>Categoria</th><th class="dir">Custo${aj('custoLista')}</th><th class="dir">Preço salão</th><th class="dir">CMV${aj('cmv')}</th><th class="dir">Margem salão${aj('margem')}</th><th class="dir">Preço delivery</th><th class="dir">Margem delivery</th><th>Situação${aj('situacao')}</th><th><span class="sr-only">Excluir</span></th></tr></thead>
+            <div class="tabela-wrap so-desktop"><table class="tabela num tab-fichas"><thead><tr><th>Ficha</th><th>Categoria</th><th class="dir">Custo${aj('custoLista')}</th><th class="dir">Preço salão</th><th class="dir">CMV${aj('cmv')}</th><th class="dir">Margem salão${aj('margem')}</th><th class="dir">Preço delivery</th><th class="dir">Margem delivery</th><th>Situação${aj('situacao')}</th><th><span class="sr-only">Etiqueta e excluir</span></th></tr></thead>
             <tbody>${itens.map(x => `<tr>
               <td><a class="ficha-nome" href="#/fichas/${x.f.id}">${miniFoto(x.f)}${esc(x.f.nome)}</a></td>
               <td>${esc(x.f.categoria || '—')}</td>
@@ -197,9 +197,9 @@
               <td class="dir ${corMargem(x.s)}"><b>${fmt.pct(x.s.margem)}</b></td>
               <td class="dir">${x.d.vende ? fmt.brl(x.d.preco) : '—'}</td>
               <td class="dir ${corMargem(x.d)}"><b>${x.d.vende ? fmt.pct(x.d.margem) : '—'}</b></td>
-              <td>${seloStatus(pior(x))}</td><td>${btExcluir('ficha', x.f)}</td></tr>`).join('')}</tbody></table></div>
+              <td>${seloStatus(pior(x))}</td><td>${FT.etiqueta.botao(x.f)}${btExcluir('ficha', x.f)}</td></tr>`).join('')}</tbody></table></div>
             <div class="lista-mobile">${itens.map(x => `<div class="com-exc"><a class="card cartao-ficha" href="#/fichas/${x.f.id}"><span class="ficha-nome">${miniFoto(x.f)}</span><div><b>${esc(x.f.nome)}</b><div class="small muted">${esc(x.f.categoria || '')}</div></div>
-              <div class="mets num small"><div><span class="muted">Custo</span><br><b>${fmt.brl(x.s.cmv)}</b></div><div><span class="muted">Salão</span><br><b class="${corMargem(x.s)}">${fmt.pct(x.s.margem)}</b></div><div><span class="muted">Delivery</span><br><b class="${corMargem(x.d)}">${x.d.vende ? fmt.pct(x.d.margem) : '—'}</b></div></div></a>${btExcluir('ficha', x.f)}</div>`).join('')}</div>`;
+              <div class="mets num small"><div><span class="muted">Custo</span><br><b>${fmt.brl(x.s.cmv)}</b></div><div><span class="muted">Salão</span><br><b class="${corMargem(x.s)}">${fmt.pct(x.s.margem)}</b></div><div><span class="muted">Delivery</span><br><b class="${corMargem(x.d)}">${x.d.vende ? fmt.pct(x.d.margem) : '—'}</b></div></div></a>${btExcluir('ficha', x.f)}${FT.etiqueta.botao(x.f)}</div>`).join('')}</div>`;
         };
         desenhar();
         $('#fBusca', el).oninput = e => { filtroFichas.busca = e.target.value; desenhar(); };
@@ -370,6 +370,7 @@
 
           <div class="ferramentas nao-imprimir">
             <a class="btn btn-claro btn-sm" href="#/fichas/${f.id}/imprimir">${FT.ic('imprimir')} Imprimir ficha</a>
+            <button type="button" class="btn btn-claro btn-sm" data-etiqueta="${f.id}">${FT.ic('etiqueta')} Imprimir etiqueta</button>
             <a class="btn btn-claro btn-sm" href="#/nutricao/${f.id}">${FT.ic('nutricao')} Tabela nutricional</a>
             <button class="btn btn-claro btn-sm" id="duplicar">Duplicar</button>
             <button class="btn btn-perigo btn-sm" id="excluir">Excluir ficha</button>
@@ -465,7 +466,7 @@
       ${r.sugeridoMeta ? `<tr><td>Preço sugerido (ideal)</td><td class="dir"><b>${fmt.brl(r.sugeridoMeta)}</b></td></tr>` : ''}</tbody></table></div>`;
     return {
       titulo: `<a href="#/fichas/${f.id}" class="btn btn-fantasma btn-icone" aria-label="Voltar">←</a> Imprimir ficha`,
-      topo: '<button class="btn btn-primario btn-sm" data-imprimir>' + FT.ic('imprimir') + 'Imprimir ou salvar PDF</button>',
+      topo: '<button type="button" class="btn btn-claro btn-sm" data-etiqueta="' + f.id + '">' + FT.ic('etiqueta') + 'Etiqueta</button><button class="btn btn-primario btn-sm" data-imprimir>' + FT.ic('imprimir') + 'Imprimir ou salvar PDF</button>',
       html: `<div class="grade">
         <section class="card">
           <div class="relatorio-cab"><div><span class="small muted">${esc(S.cfg.negocio)} · Ficha técnica</span><h2 style="margin:.2rem 0">${esc(f.nome)}</h2><span class="small">${esc(f.categoria || '')} · Rendimento: ${n2(f.rendimento)} porção(ões) · ${esc(f.porcaoDesc || '')}${f.pesoFinal ? ` · Peso final: ${n2(f.pesoFinal)} g` : ''}</span></div><span class="small muted">Emitida em ${new Date().toLocaleDateString('pt-BR')}${f.demo ? ' · DADOS DE DEMONSTRAÇÃO' : ''}</span></div>

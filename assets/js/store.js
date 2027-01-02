@@ -167,7 +167,7 @@
     if (casaId) S.casaId = casaId; if (outras) S.casas = outras; // só a casa aberta recebe os exemplos
     save(); return S;
   }
-  function limparTudo() { if (soMemoria) return; localStorage.removeItem(KEY); S = null; }
+  function limparTudo() { if (soMemoria) return; localStorage.removeItem(KEY); localStorage.removeItem('ft360:etiqueta'); S = null; }
   /* Começar do zero: tira só o que veio dos exemplos (marcado com demo) e mantém o que a pessoa cadastrou.
    * Um insumo de exemplo usado numa ficha ou combo da pessoa fica (vira dela), para a ficha não quebrar.
    * Devolve o que sai e o que fica, para a tela mostrar antes de confirmar. */
